@@ -1,7 +1,7 @@
 ---
 name: simyard
 description: >-
-  Keep every agent on a Mac to one shared pool of at most 8 iOS simulators: lease a device before building or testing, pass its UDID everywhere, release it when the task ends, and never boot, create or clone a simulator outside the pool. Use whenever work on an iPhone or iPad app will build to, boot, install on, run on, tap through, record or screenshot a simulator — xcodebuild, xcrun simctl, the Xcode MCP server (xcrun mcpbridge), XcodeBuildMCP, RocketSim, Maestro or UI tests — and when several agents test iOS apps in parallel, when simulators are eating disk or memory, when a Mac running iOS work is hot or slow, or when setting up a Mac or a project so coding agents can use Xcode and the simulator. Not for physical devices, and not for whole-disk cleanup beyond simulators (use mac-doctor:mac-doctor).
+  Keep every agent on a Mac to one shared pool of at most 8 iOS simulators: lease a device before building or testing (through the simyard MCP server's queue when it is available, which grants time-boxed turns and tells you when it is yours), pass its UDID everywhere, release it when the task ends, and never boot, create or clone a simulator outside the pool. Use whenever work on an iPhone or iPad app will build to, boot, install on, run on, tap through, record or screenshot a simulator — xcodebuild, xcrun simctl, the Xcode MCP server (xcrun mcpbridge), XcodeBuildMCP, RocketSim, Maestro or UI tests — and when several agents test iOS apps in parallel, when simulators are eating disk or memory, when a Mac running iOS work is hot or slow, or when setting up a Mac or a project so coding agents can use Xcode and the simulator. Not for physical devices, and not for whole-disk cleanup beyond simulators (use mac-doctor:mac-doctor).
 ---
 
 # simyard
@@ -21,6 +21,38 @@ The pool, the preflight and the wipe-on-release come from sim-guard
 from 2 to 8 and leases added so two agents never share a device. The disk rules
 come from a disk-space guide for iOS developers, and the Xcode access steps from
 Apple's documentation. `references/evidence.md` traces each rule to its source.
+
+## Use the queue when it is there
+
+The simyard MCP server (<https://github.com/fledgeling-co/simyard-mcp>) runs the same
+pool as a queue, and when its tools are available, get your simulator from it rather
+than from the script. It is the better path once several agents test at once: it
+holds a line for up to 32 waiting agents, grants each turn for the minutes asked for,
+tells a waiting agent the moment its turn comes, and hands a device on when a turn
+runs out. Through an MCP router its tools appear as `simyard__request_simulator` and
+so on; registered directly, as `request_simulator`. It shares the pool file and the
+leases with the script, so the two never hand out the same device.
+
+1. **Ask for the time you need.** `request_simulator(agent, minutes, device)`, with a
+   stable `agent` name (your worktree or session) and an honest estimate: 20 minutes
+   for a build and a test run, longer for a UI walkthrough. One simulator per agent;
+   asking again returns the request you already have.
+2. **If you are queued, check in before the TTL.** Call `wait_for_simulator(request_id)`,
+   which holds the call open up to 45 s and returns as soon as it is your turn, and
+   call it again while the answer is still `queued`. A request that is not checked
+   in on before its `expires_at` is dropped. `cancel_request` if you stop needing it.
+3. **Extend before your time runs out.** `extend_lease(lease_id, minutes)` before
+   `lease_expires_at`. When the time is up and another agent is waiting, your turn
+   ends: the simulator is wiped and handed on, and your next call says
+   `turn_over`. Stop using that UDID when it does.
+4. **Release as soon as you are done for now.** `release_simulator(lease_id)` wipes
+   and hands it on. Don't hold a simulator while you read code or wait on review;
+   ask again when you next need one.
+
+`queue_status` shows every device, its holder and time left, and the whole queue.
+`init_pool` makes the pool if it is missing. Use the script below for everything
+the server does not do (`retire`, `tidy`, `status --memory`), and for leasing when
+the server is not available.
 
 ## The script
 
@@ -62,6 +94,9 @@ else the working directory), `SIMSLIM_EXCEPT` (`store,web`).
    in that repo follows the pool.
 
 ## Every task that touches a simulator
+
+With the MCP server, steps 1 and 2 are `request_simulator` and `wait_for_simulator`,
+and step 5 is `release_simulator`; the rest holds as written.
 
 1. **Preflight.** `simyard.py preflight` before building to or booting anything.
    On exit 1, boot nothing: reuse the device you already hold, wait, or ask the

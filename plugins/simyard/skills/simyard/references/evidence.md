@@ -14,6 +14,8 @@ these. "Measured here" is the reference Mac (Xcode 27.2, build 27B52; iOS 26.5,
 | Apple, *Extending and customizing agents* | Allowed Commands and Allowed Tools under Permissions; built-in skills and slash commands; config folders under `~/Library/Developer/Xcode/CodingAssistant` (`ClaudeAgentConfig`, `codex`, `gemini`) that affect only agents launched in Xcode; plug-ins via the Plug-ins row |
 | RocketSim Agent Skill, <https://github.com/AvdLee/RocketSim-Agent-Skill> (README and the `rocketsim-setup` bridge skill; all rights reserved, so summarised rather than copied) | The skill and CLI ship inside the app and stay version-matched; install from Settings > CLI & Agent; the bridge skill for `npx skills`; RocketSim does not build, install or launch apps; the bundled skill (read locally) selects the single booted simulator and needs `--udid` when several are booted |
 
+| simyard-mcp, <https://github.com/fledgeling-co/simyard-mcp> (MIT), 0.1.0 | The queue: time-boxed turns, check-in TTLs, the long-poll wait, `turn_over`, one simulator per agent and one agent per simulator as SQLite unique indexes; shares this skill's pool file and leases. Its tests: 16 pass, including 20 agents on one queue file; one real-simulator run passed |
+
 ## Measured here
 
 | Measurement | Value | Used for |

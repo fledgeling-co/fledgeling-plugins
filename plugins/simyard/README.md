@@ -31,6 +31,8 @@ An agent working on an iPhone or iPad app follows four steps:
 3. **Keep it to yourself.** The lease means no other agent gets that simulator, and nobody can wipe it out from under you.
 4. **Give it back.** `simyard.py release` removes the apps it installed, resets the keychain, shuts it down and clears the wallpaper cache.
 
+When lots of agents test at once, pair it with [simyard-mcp](https://github.com/fledgeling-co/simyard-mcp), the same pool run as a queue: an agent asks for a simulator for so many minutes, gets one now or a place in line with a time to check back, and is told when its turn is up. The skill tells agents to use it whenever its tools are there.
+
 Two more commands deal with the mess already on the Mac. `retire` lists every simulator outside the pool that's been idle for a day and isn't named in your project's scripts, and deletes them only once you've said yes. `tidy` clears wallpaper caches and simulators whose iOS version is genuinely gone.
 
 **It never touches a running simulator it doesn't own.** A simulator carries no owner tag, so there's no way to tell a forgotten one from one a UI test is halfway through. simyard tells you about it and leaves the call to you.

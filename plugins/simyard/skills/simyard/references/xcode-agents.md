@@ -88,8 +88,10 @@ Add the lines for the rules the user picked to the project's `AGENTS.md` or
 ```markdown
 ## Simulators and builds
 
-- Simulators come from the shared simyard pool (8 on this Mac). Before booting or building
-  to one, run `python3 ~/path/to/simyard/scripts/simyard.py preflight`; on exit 1, wait.
+- Simulators come from the shared simyard pool (8 on this Mac). When the simyard MCP tools are
+  available, get one with `request_simulator(agent, minutes)`, wait with `wait_for_simulator`,
+  extend with `extend_lease` before your time runs out, and `release_simulator` when you are done
+  for now. Without them, run `python3 ~/path/to/simyard/scripts/simyard.py preflight`; on exit 1, wait.
 - Get a device with `simyard.py acquire` (`--kind ipad` for iPad) and pass the printed UDID to
   xcodebuild (`-destination 'id=<udid>'`), the Xcode MCP server and `rocketsim --udid`.
 - Never create, clone or boot another simulator. Release yours with
