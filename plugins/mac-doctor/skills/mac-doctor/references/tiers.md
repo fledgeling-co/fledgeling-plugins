@@ -1,8 +1,12 @@
 # Tiers
 
 Each tier includes everything the shorter tiers do. Sizes quoted are what was
-measured on the machine this skill was built for (2026-08-09, 94% full) — they
-are there to show which targets are worth the risk, not as expectations.
+measured on the machine this skill was built for (2026-08-09, 94% full; the
+simulator figures on 2026-11-29) — they are there to show which targets are
+worth the risk, not as expectations.
+
+Booted simulators are outside every tier: no tier shuts one down, erases it or
+clears files inside it. See `simulators.md`.
 
 ## Thresholds
 
@@ -47,7 +51,10 @@ Cheap, silent, no judgement calls. Should complete in seconds.
   (server → browser → renderers), SIGTERM then SIGKILL. Chromium ignores
   SIGTERM; that escalation is normal.
 - Temp dirs from finished runs: `/tmp/playwright-*`, `/tmp/.org.chromium.*`,
-  `$TMPDIR/claude-*` older than 24h with no live owner.
+  `$TMPDIR/claude-*` with nothing inside modified in 24 hours, nothing inside
+  held open (`lsof +D`), and no git repository anywhere inside. A folder holding
+  a repository is kept and recorded in the ledger's `kept` array, because
+  whether its commits are pushed is a judgement this band does not make.
 - Emit a threshold alert if free space crossed a band since the last run.
 
 ## 1h — sweep
@@ -83,6 +90,10 @@ Adds shared caches. Dry-run first, report the total, then execute.
   `ms-playwright`, `typescript`, `go-build`, `pip`, `deno`, `electron`,
   `org.swift.swiftpm`. CocoaPods (13G, the largest single cache) refills slowly
   over a metered network — propose it at 7d rather than pruning it here.
+  Skip any whose app is running.
+- Updater caches holding installers for updates already applied: Google
+  Updater's `~/Library/Application Support/Google/GoogleUpdater/crx_cache`
+  (780M on 2026-11-29).
 - Rotate `~/.claude/shell-snapshots` and `~/.claude/paste-cache` beyond 7 days.
 
 ## 1d — deep
@@ -93,7 +104,15 @@ Adds things that are unreferenced but not free to rebuild.
   with 30 active). A named volume holding a dev database is unused whenever its
   container is down, so check `~/.claude/mac-doctor/protected` first and report
   named volumes separately from anonymous ones.
-- `xcrun simctl delete unavailable` — devices whose runtime is gone.
+- Devices whose runtime is gone: unavailable **and** with no image for that
+  runtime in `xcrun simctl runtime list -j`, deleted one UDID at a time. Never
+  `xcrun simctl delete unavailable`: on 2026-11-29 it would have deleted 16
+  working devices whose runtime image was installed but briefly unmatched
+  (`simulators.md`).
+- Wallpaper snapshot caches (`SnapshotCache.cachedb`) on simulators that are
+  shut down, unused for 24 hours, and hold nothing open. 18.9 GB on 20 such
+  devices on 2026-11-29, of 38.9 GB in all. Command and provenance in
+  `simulators.md`.
 - Agent-CLI state rotation: `~/.claude/file-history` (401M),
   `~/.claude/security` (349M), and the equivalents under `~/.codex` (5.6G),
   `~/.cursor` (3.3G), `~/.grok`, `~/.gemini`. Rotate by age, keep the newest.
@@ -115,8 +134,16 @@ sizes and a recommendation.
   does not guess.
 - **node_modules in dormant repos** — 264 directories under ~/Dev; offer those
   in repos untouched for 30+ days, with the reinstall command.
-- **Old simulator runtimes** (19G in CoreSimulator) — list by iOS version so the
-  user keeps the ones they test against.
+- **Simulators** — 42 devices holding 171.8 GB on 2026-11-29, ranked by
+  `scripts/simulators.py`. Propose erasing shut-down devices unused for a day,
+  stock-named ones first; deleting only devices no project names; runtimes with
+  no devices left (6 images, 47.9 GB); and iOS DeviceSupport versions no
+  attached device runs. Rules in `simulators.md`.
+- **Chrome's on-device model** — `~/Library/Application Support/Google/Chrome/OptGuideOnDeviceModel`,
+  4.0G on 2026-11-29. Chrome downloads it again if it is only deleted. The
+  policy `defaults write com.google.Chrome GenAILocalFoundationalModelSettings -int 1`
+  and a Chrome restart stop that, and also turn off Chrome's built-in AI
+  features, so it is proposed only, with that cost named.
 - **Session transcripts** — 13G across 23,214 `.jsonl` files. Offer archival of
   transcripts older than 90 days to a compressed tarball, not deletion; they are
   the record this skill mined its own evidence from.

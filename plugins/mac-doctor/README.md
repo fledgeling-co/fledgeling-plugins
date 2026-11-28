@@ -4,7 +4,7 @@
 
 <h1 align="center"><img src="assets/icon.svg" alt="" width="34" valign="middle" /> mac-doctor</h1>
 <p align="center">
-  <img alt="Version 1.1.1" src="https://img.shields.io/badge/version-1.1.1-D33C21">
+  <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-D33C21">
   <img alt="SWE skill: maintenance" src="https://img.shields.io/badge/SWE_skill-maintenance-434A55">
   <img alt="Cadences: 5" src="https://img.shields.io/badge/cadences-5-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">
@@ -33,8 +33,8 @@ What each run may do on its own widens as the gap between runs grows. A 15-minut
 | 15 min | Runaway and orphaned processes, exited containers, finished-run temp files | Yes, quietly |
 | 1 hour | Build output in repos nobody's working in | Yes, quietly |
 | 12 hours | Package caches, dangling Docker images | Dry run, then yes |
-| 1 day | Unused Docker volumes, dead simulators, CLI state | Dry run, then yes |
-| 7 days | Worktrees, node_modules, transcripts, simulator runtimes | Asks you first |
+| 1 day | Unused Docker volumes, dead simulators, simulator wallpaper caches, CLI state | Dry run, then yes |
+| 7 days | Worktrees, node_modules, transcripts, simulators and their runtimes | Asks you first |
 
 **Running low doesn't unlock anything.** When the disk gets tight it runs the bigger jobs sooner and puts the pending suggestions in front of you. It doesn't start deleting things it would normally ask about; a nearly-full disk is exactly when a mistake is hardest to undo.
 
@@ -68,6 +68,8 @@ Then:
 /mac-doctor:mac-doctor report      # measure everything, change nothing
 /mac-doctor:mac-doctor status      # what's scheduled, when it last ran
 /mac-doctor:mac-doctor worktrees   # audit worktrees only
+/mac-doctor:mac-doctor simulators  # simulators by size, runtimes, booted memory
+/mac-doctor:mac-doctor free        # measure, ask what goes, clear only that
 ```
 
 `report` is the safe first move. It measures and explains without touching anything.

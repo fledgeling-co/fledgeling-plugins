@@ -202,6 +202,16 @@ CANDIDATES=$(ps -Ao pid=,ppid=,stat=,uid=,rss=,time=,etime=,command= 2>/dev/null
                             || c ~ /--user-data-dir=(\/tmp|\/var\/folders|\/private\/var\/folders)/) }
   function is_browser(c){ return (c ~ /(Google Chrome|Chromium|chrome-headless-shell|chromedriver|geckodriver|msedgedriver|playwright|puppeteer|obscura)/) }
   function is_system(c){ return (c ~ /^\/(System|usr\/libexec|usr\/sbin|sbin|Library\/Apple|Library\/PrivateFrameworks)\//) }
+  # A booted simulator is a whole iOS userland -- about 250 processes -- under
+  # one launchd_sim, and launchd_sim is parented to launchd. By parentage alone
+  # every process in it is an orphan: in the ledger to 28 Nov 2026, simulator
+  # processes were recorded as idle orphans over 10,000 times (idle-orphan:iOS,
+  # SimMetalHost, SimRenderServer, launchd_sim, assetsd), and a game or a UI
+  # test spinning inside one would have been killed as runaway-cpu. A simulator
+  # has no owner tag, so nothing here can tell whether an agent is mid-run on
+  # it; booted simulators are reported by simulators.py and never signalled.
+  function is_sim(c){ return (c ~ /^([^ ]*\/)?launchd_sim( |$)/ \
+                           || c ~ /\/Library\/Developer\/(CoreSimulator\/|PrivateFrameworks\/CoreSimulator\.framework\/)/) }
   # Orphan-family membership. Direct reparenting to launchd, or descent from an
   # ancestor that is itself reparented -- but a session leader (stat contains
   # "s") or a non-automation GUI app anywhere up the chain means the process has
@@ -214,6 +224,7 @@ CANDIDATES=$(ps -Ao pid=,ppid=,stat=,uid=,rss=,time=,etime=,command= 2>/dev/null
       if (!(a in pp)) return 1                                   # parent vanished mid-scan
       if (st[a] ~ /s/) return 0                                  # session leader: owned
       if (is_gui(cm[a]) && !is_auto(cm[a])) return 0             # the user own app: owned
+      if (is_sim(cm[a])) return 0                                # inside a booted simulator: owned
       if (pp[a] == 1) return 1
       a = pp[a]
     }
@@ -235,6 +246,7 @@ CANDIDATES=$(ps -Ao pid=,ppid=,stat=,uid=,rss=,time=,etime=,command= 2>/dev/null
       if (st[pid] ~ /\+/) continue                               # foreground of a tty: interactive
       if (st[pid] ~ /^Z/) continue                               # zombie: the parent reaps it, not us
       if (is_system(cmd)) continue
+      if (is_sim(cmd)) continue                                  # a booted simulator, see is_sim
       if (is_gui(cmd) && !is_auto(cmd)) continue                 # the user own application
       if (!orphaned(pid)) continue
 

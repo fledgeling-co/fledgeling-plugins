@@ -7,7 +7,7 @@ settings. Apply a route-out recommendation only with evidence for the serving
 model or an explicit user policy. The owner's Gemini 3.8 implementation preference
 after Opus 5 intake, triage and plan takes priority over a historical Flash ranking.
 
-`SKILL.md` and the five files under `references/` still govern; the canon
+`SKILL.md` and the seven files under `references/` still govern; the canon
 transfers. What changes is how six of their rules get *executed*, because each is
 stated in prose and this family's measured failures are prose rules that nothing
 reads back. Other skills this layer covers produce an artifact somebody can look
@@ -65,7 +65,8 @@ open question and the `thinking_level` default differs by model.
 
 **Lands on:** the reclaim tables in `references/reclaim.md`, the three-class table
 in `references/processes.md`, and `SKILL.md`'s *What is never touched*. This skill
-states more prohibitions than requirements — 59 across the six files — which
+states more prohibitions than requirements — 59 across the six files when this
+was written, before `simulators.md` and `prevention.md` added more — which
 inverts the usual risk. **[measured-family]** classifying every failing UI
 assertion in the benchmark by whether it states a **bound** or asks for a
 **thing**: Gemini's failures were 58% bound-shaped at `medium` and 86% at `high`,
@@ -89,6 +90,8 @@ report `N of N within bound` before `--apply`.
 | `idle-orphan` reported only, never killed | ledger `action` is `observed` | `jq` the `processes` array for that id prefix | all `observed` | yes |
 | `--apply` only where the band permits | absent in `report` mode | `grep -c -- '--apply' cmds.log` | 0 | yes |
 | at most one subagent (`SKILL.md` *Scope*) | ≤ 1 spawn | spawn calls this run | 1 | yes |
+| no booted simulator shut down, erased or deleted (`simulators.md`) | `simctl` mutations name shut-down UDIDs only | each UDID in `grep simctl cmds.log` against the survey's `simulators.device_list` states | 0 booted | yes |
+| Chrome AI policy only after the user picked it (`reclaim.md`) | absent unless picked | `grep -c GenAILocalFoundationalModelSettings cmds.log` | 0 | yes |
 
 Those values are the worked example, not a recorded run. **[docs]** Google treats
 constraints as a named prompt component ("Restrictions on what the model must
@@ -114,7 +117,7 @@ many tasks: "If the prompt asks the model to perform several distinct cognitive
 actions in a single pass … it is likely trying to accomplish too much."
 
 A tier is a categorical scope: `Each tier may do everything the shorter tiers may
-do, plus its own band` reads as one instruction and enumerates to 25 targets at
+do, plus its own band` reads as one instruction and enumerates to 28 targets at
 `7d`. Write the ledger first, one row per target ending `reclaimed`, `kept`,
 `proposed` or `n/a: <reason>`; report the fraction.
 
@@ -122,10 +125,10 @@ do, plus its own band` reads as one instruction and enumerates to 25 targets at
 |---|--:|--:|---|
 | 15m — pulse | 6 | 6 | — |
 | 1h — sweep | 3 | 2 | 1 n/a: no repo under `~/Dev` untouched 7 days |
-| 12h — prune | 5 | 4 | 1 n/a: `command -v container` absent here |
-| 1d — deep | 5 | 5 | — |
-| 7d — audit | 6 | 6 | — |
-| **7d total** | **25** | **23** | 2 n/a, both stated |
+| 12h — prune | 6 | 5 | 1 n/a: `command -v container` absent here |
+| 1d — deep | 6 | 6 | — |
+| 7d — audit | 7 | 7 | — |
+| **7d total** | **28** | **26** | 2 n/a, both stated |
 
 Three counts a prose reading collapses to one: the worktree gate is **four** checks
 per worktree, not one verdict per repo; the process gate is **four** conditions, and
@@ -180,7 +183,7 @@ and a consumer totalling `size_kb or 0` once reported **77 GB for a 620 GB set**
 
 ## Override 5 — read the reference, then answer
 
-**Lands on:** the five `references/` files `SKILL.md` treats as binding.
+**Lands on:** the seven `references/` files `SKILL.md` treats as binding.
 **[measured-family]** Asked a question naming three skills, one run answered from
 memory without loading any; asked to fix that, it inverted the error and launched a
 skill instead of answering. There is no stable mapping from *named in the prompt*
@@ -188,8 +191,8 @@ to *loaded*; the workable rule is two ordered steps, read then answer, neither
 substituting for the other. Concretely: the per-tier target lists live in
 `references/tiers.md`, not in `SKILL.md`'s summary table, so a `12h` planned from
 the one-line band description covers a fraction of five targets and reports a tick.
-Load `tiers.md`, `reclaim.md` and `processes.md` before the first destructive
-command, `ledger.md` before writing the record. **[docs]** The same holds for
+Load `tiers.md`, `reclaim.md`, `processes.md` and `simulators.md` before the
+first destructive command, `ledger.md` before writing the record. **[docs]** The same holds for
 published values — "The knowledge cutoff date for Gemini 3.7 Flash is March
 2026" — so a flag or `launchctl` subcommand is read from `--help`, never recalled.
 
@@ -247,8 +250,8 @@ prompt, especially the constraints and response format, at the end of the prompt
 
 1. Fill the bound ledger from `cmds.log` and report `N of N within bound` before
    `--apply`: never `system prune -a`, never `pkill`/`killall`, never kill an
-   `idle-orphan`, never delete a transcript.
-2. Write the coverage ledger before acting — 25 target rows at `7d` — with a
+   `idle-orphan`, never delete a transcript, never touch a booted simulator.
+2. Write the coverage ledger before acting — 28 target rows at `7d` — with a
    reason on every `n/a`, and report the fraction.
 3. Every number carries its command and that command's output; a gate that could
    not run reports `unverifiable`, and absent is never zero.

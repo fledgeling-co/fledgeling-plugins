@@ -4,6 +4,16 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-11-29
+
+### mac-doctor 1.2.0: simulators, a session reclaim that asks first, and two unattended gates fixed
+
+The rules come from sim-guard (github.com/annayal-consumerxai/sim-guard), which keeps parallel agents to a small pool of reused simulators, and from a disk-space guide for iOS developers, checked against the reference machine on 29 November. That machine held 42 simulators with 171.8 GB of device data, 47.9 GB of runtime images outside the home folder, and 5 booted devices using 8.6 to 11.3 GB of memory each; the skill had last measured CoreSimulator at 19 GB. A new `scripts/simulators.py` sizes devices and runtimes from simctl's own figures in 0.6 s, sizes each device's wallpaper snapshot cache (38.9 GB here, 18.9 GB of it on shut-down devices unused for a day), and reads booted memory with `footprint`, because summed RSS read 27.6 GB for a device whose footprint was 10.8 GB. `survey.sh` uses it in place of a `du` of CoreSimulator and adds memory and swap. `references/simulators.md` sets the rules: booted devices are never touched at any tier, devices whose runtime is gone and snapshot caches go at 1d, and erases, runtimes and device support are 7d proposals. "Unavailable" is not taken to mean gone: during the change the iOS 27.1 image was re-registered and unmounted while staying installed, its 16 devices read unavailable, and `xcrun simctl delete unavailable` would have destroyed them, so a device is deleted only when no image for its runtime exists, by UDID.
+
+Two defects in the unattended scripts are fixed. Every booted simulator's ~250 processes sit under a `launchd_sim` parented to launchd, so `runaway.sh` treated them as orphans: the ledger recorded them as idle orphans more than 10,000 times, and with thresholds at zero 1,191 of them were kill candidates, including the app under test. It now skips them. And `reclaim.sh`'s temp-folder rule checked only the folder's own mtime and `lsof` on the folder itself; on a fixture, 1.1.1 would have deleted a folder holding a git repository, one written to that minute and one with a file held open. It now checks for writes anywhere inside in the last 24 hours, runs `lsof +D` behind a bound that counts as held when it fires, keeps any folder holding a repository, and records what it kept in a new `kept` array in the ledger. Build output written to today is kept too.
+
+SKILL.md gains a session reclaim (`free`): measure, report in three groups with a size, reason and command per item, ask, rescan each chosen item before deleting it, scan again minutes later and run `git status` in each repository touched. `references/prevention.md` holds the rules to offer afterwards (a git-ignored `DerivedData.noindex` per project, one named simulator per project, sim-guard's pool for parallel agents), and `reclaim.md` adds the measurements that mislead, temp folders, Chrome's on-device model and the items to leave alone.
+
 ## 2026-11-28
 
 ### duo-craft 0.7.0: opening the Duo brings a pushed detail back into its pane
