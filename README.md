@@ -652,6 +652,14 @@ Works out where a job should run and whether your Mac can take it yet. It can se
 
 Your Mac did not fill up because of one thing; a hundred sensible defaults each left something behind and nothing was counting. This checks on a schedule and clears up after them. Running low makes it look sooner, never delete more.
 
+<br clear="left" />
+
+<a href="plugins/simyard/README.md"><img src="plugins/simyard/assets/icon-256.png" align="left" width="110" alt="" /></a>
+
+### [simyard](plugins/simyard/README.md)
+
+Every agent building an iOS app wants its own simulator, and mine had left 42 of them holding 172 GB. This keeps every agent on one shared pool of eight: borrow one, build and test on it, hand it back wiped, and never touch one another agent is using.
+
 
 ## Licence
 

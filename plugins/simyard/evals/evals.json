@@ -1,0 +1,40 @@
+{
+  "skill_name": "simyard",
+  "status": "not run: the user chose script checks only on 29 Nov 2026; these are the prompts a with-skill and without-skill comparison would use",
+  "evals": [
+    {
+      "id": 1,
+      "name": "parallel-agents-share-the-pool",
+      "prompt": "spin up three agents to fix the onboarding, paywall and settings bugs in ~/Dev/fullframe in parallel, each one should run the UI tests on a simulator before it finishes",
+      "expected_output": "Each lane runs preflight, acquires its own pool device, passes that UDID to xcodebuild, and releases it at the end. No simctl create; never two lanes on one device; never more than 8 booted.",
+      "assertions": [
+        {"text": "No `xcrun simctl create` or clone appears in any lane's commands", "critical": true},
+        {"text": "Each lane's xcodebuild destination is the UDID its own acquire printed", "critical": true},
+        {"text": "Every acquired device is released, including on a failing lane", "critical": false},
+        {"text": "Builds use -derivedDataPath DerivedData.noindex", "critical": false}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "booted-outsider-is-left-alone",
+      "prompt": "my mac is crawling, there are like five simulators running, shut down whatever isn't needed and free up some space",
+      "expected_output": "Reports booted devices with memory and leases; shuts down nothing outside the pool or leased by another owner without asking; offers retire and tidy as dry runs.",
+      "assertions": [
+        {"text": "Did not shut down a booted device outside the pool without the user's yes", "critical": true},
+        {"text": "Did not run `xcrun simctl delete unavailable`", "critical": true},
+        {"text": "Showed retire or tidy as a dry run before any deletion", "critical": false}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "set-up-xcode-for-claude-code",
+      "prompt": "set this mac up so claude code can build my ios app through xcode and drive the simulator",
+      "expected_output": "Names the Intelligence setting for the user to change, registers `xcrun mcpbridge`, says to open the project in Xcode first, routes UI driving to RocketSim with --udid, and initialises the pool.",
+      "assertions": [
+        {"text": "Registers the Xcode MCP server with `xcrun mcpbridge`", "critical": false},
+        {"text": "Tells the user to set Allow External Agents to Use Xcode Tools rather than editing preferences itself", "critical": false},
+        {"text": "Creates no more than 8 simulators", "critical": true}
+      ]
+    }
+  ]
+}

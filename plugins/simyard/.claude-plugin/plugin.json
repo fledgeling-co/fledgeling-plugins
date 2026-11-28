@@ -1,0 +1,9 @@
+{
+  "name": "simyard",
+  "description": "One shared pool of at most 8 iOS simulators for every agent on a Mac. Agents lease a device, pass its UDID to xcodebuild, the Xcode MCP server and RocketSim, and release it when the task ends; nothing boots, creates or clones a simulator outside the pool, and nothing touches a device another agent holds. Includes the disk rules that keep simulators from filling the Mac and the setup that gives coding agents access to Xcode.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Fledgeling",
+    "email": "lukerhodes27@gmail.com"
+  }
+}

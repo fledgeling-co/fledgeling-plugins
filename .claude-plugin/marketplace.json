@@ -169,6 +169,17 @@
       "category": "development"
     },
     {
+      "name": "simyard",
+      "description": "One shared pool of at most 8 iOS simulators for every agent on a Mac. Agents lease a device, pass its UDID to xcodebuild, the Xcode MCP server and RocketSim, and release it when the task ends; nothing boots, creates or clones a simulator outside the pool, and nothing touches a device another agent holds. Includes the disk rules that keep simulators from filling the Mac and the setup that gives coding agents access to Xcode.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Fledgeling",
+        "email": "lukerhodes27@gmail.com"
+      },
+      "source": "./plugins/simyard",
+      "category": "development"
+    },
+    {
       "name": "discipline",
       "description": "Session-start operating defaults that cut token spend without cutting task success, tuned for Claude Opus 5 agentic coding. Ships a byte-stable 220-token block for the cached system prefix plus the measured evidence behind every clause, including a paired 106-task benchmark showing that caveman-style response compression cost 7.6 points of task score on Opus 5, with 78% of its apparent saving coming from the agent taking fewer steps rather than writing more tersely.",
       "version": "4.3.1",

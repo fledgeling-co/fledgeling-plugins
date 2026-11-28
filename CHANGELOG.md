@@ -4,6 +4,12 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-11-29
+
+### simyard 0.1.0: one shared pool of eight simulators for every agent
+
+A new plugin that keeps every agent on a Mac to one pool of at most 8 iOS simulators. `scripts/simyard.py` creates the pool (6 iPhone and 2 iPad by default, each on the newest runtime that supports its type), leases a device per agent with an atomic lock, boots it, and on release uninstalls user apps, resets the keychain, shuts it down and clears its wallpaper snapshot cache. `preflight` refuses a boot at 8 booted or under 25% free memory; `retire` lists shut-down devices outside the pool for deletion behind `--apply`; `tidy` deletes only devices whose runtime image is missing, by UDID, after the iOS 27.1 image on the reference Mac was re-registered and unmounted while installed and its 16 devices read unavailable. The design is sim-guard's (MIT) with the limit raised from 2 to 8 and leases added; the Xcode steps follow Apple's two agent articles, and UI driving routes to RocketSim's bundled skill. The user chose script checks only: 14 self-tests against a fake `xcrun` pass, 4 mutants of the safety guards are each caught, and no with-skill comparison was run, which `EVALS.md` says.
+
 ## 2026-11-28
 
 ### duo-craft 0.7.0: opening the Duo brings a pushed detail back into its pane

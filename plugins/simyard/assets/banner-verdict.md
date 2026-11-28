@@ -1,0 +1,9 @@
+**Ships.** The banner restates the icon at the scale of the pool itself: exactly eight berths in a row at the lower right, the third one leased in ember with a warm pool of light under it, the rest navy and fading toward the edge. The icon says "a yard of eight, one in use"; the motif says the same thing in a line rather than a grid, so it does not compete with the icon as a second copy of it.
+
+Wordmark is Schibsted Grotesk at 700, linked from Google Fonts, the face harbourmaster already wears in the machine group, at harbourmaster's size and tracking (132px, -0.038em). The renderer measured its advance at 1.254 against the fallback, so it loaded rather than falling back, even though `document.fonts.check()` reported false.
+
+Derived from `build_icon.py`: each berth is the icon's `SLAB_W` x `SLAB_H` (128 x 232) at 0.30, radius `SLAB_R` 30 at 0.30, with the Dynamic Island cue at the same position; the navy and ember ramps are `NAVY_TOP/MID/BOT` and `EM_TOP/MID/BOT` unchanged; the halo is `HALO` #F0582A; `LIT` is the third position, as in the icon. Ground and lockup geometry follow the family's porcelain banner.
+
+At 400px the wordmark, the tagline and all eight berths still read, with the ember berth clearly the one in use. At 200px the tagline is a texture and the berths are a row of dots with one warm one, which still says "one of several".
+
+Known liabilities. The fade across the berths reads as distance, but it can also read as "unavailable", which is not what the pool means; a flat row would be more literal and less composed. The tagline's middle phrase ("every agent") sits in the grey register between two bold phrases, following harbourmaster's bold-emphasis pattern, and reads slightly choppy at full size. Rows 4 to 6 and 8 to 11 of the sheet are one person's assessment, not a panel's.

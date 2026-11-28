@@ -55,7 +55,7 @@
       "id": "machine",
       "label": "Looking after your Mac",
       "blurb": "Stop it grinding to a halt while all this is running.",
-      "count": 2
+      "count": 3
     }
   ],
   "skills": [
@@ -611,7 +611,45 @@
         "references": 5,
         "defer": false
       },
-      "neighbours": []
+      "neighbours": [
+        "simyard"
+      ]
+    },
+    {
+      "name": "simyard",
+      "version": "0.1.0",
+      "group": "machine",
+      "groupLabel": "Looking after your Mac",
+      "description": "One shared pool of at most 8 iOS simulators for every agent on a Mac. Agents lease a device, pass its UDID to xcodebuild, the Xcode MCP server and RocketSim, and release it when the task ends; nothing boots, creates or clones a simulator outside the pool, and nothing touches a device another agent holds. Includes the disk rules that keep simulators from filling the Mac and the setup that gives coding agents access to Xcode.",
+      "trigger": "Keep every agent on a Mac to one shared pool of at most 8 iOS simulators: lease a device before building or testing, pass its UDID everywhere, release it when the task ends, and never boot, create or clone a simulator outside the pool. Use whenever work on an iPhone or iPad app will build to, boot, install on, run on, tap through, record or screenshot a simulator — xcodebuild, xcrun simctl, the Xcode MCP server (xcrun mcpbridge), XcodeBuildMCP, RocketSim, Maestro or UI tests — and when several agents test iOS apps in parallel, when simulators are eating disk or memory, when a Mac running iOS work is hot or slow, or when setting up a Mac or a project so coding agents can use Xcode and the simulator. Not for physical devices, and not for whole-disk cleanup beyond simulators (use mac-doctor:mac-doctor).",
+      "blurb": "Every agent building an iOS app wants its own simulator, and mine had left 42 of them holding 172 GB. This keeps every agent on one shared pool of eight: borrow one, build and test on it, hand it back wiped, and never touch one another agent is using.",
+      "readme": "simyard gives every coding agent on a Mac one shared pool of **eight iOS simulators**. An agent borrows a simulator, builds and tests on it, and hands it back wiped; nobody makes a new one for a task, and nobody touches one another agent is using.\n\n## Why it exists\n\nEvery agent that builds an iOS app wants its own simulator, and none of them clean up after themselves.\n\nOn my Mac on 29 November I counted **42 simulators holding 172 GB**. Five were running at once, using between 8.6 and 11.3 GB of memory each. 38.9 GB of that disk was a wallpaper snapshot cache that iOS writes on every boot and never deletes. Xcode's build folders had 342 entries, and 261 of them were one project, because Xcode keeps a separate copy for every checkout an agent works in.\n\nNone of that was a bug. It's what you get when every agent does the sensible thing for itself.\n\n## How it works\n\nThe pool is eight simulators, made once: six iPhones and two iPads by default, on the newest iOS that supports each. Eight is also the most that can run at once.\n\nAn agent working on an iPhone or iPad app follows four steps:\n\n1. **Check there's room.** `simyard.py preflight` says no when eight simulators are already running, or when less than 25% of the Mac's memory is free.\n2. **Borrow one.** `simyard.py acquire` leases a free simulator, boots it and prints its ID. The agent passes that ID to everything: `xcodebuild`, Xcode's own MCP server, and RocketSim for tapping through the app.\n3. **Keep it to yourself.** The lease means no other agent gets that simulator, and nobody can wipe it out from under you.\n4. **Give it back.** `simyard.py release` removes the apps it installed, resets the keychain, shuts it down and clears the wallpaper cache.\n\nTwo more commands deal with the mess already on the Mac. `retire` lists every simulator outside the pool that's been idle for a day and isn't named in your project's scripts, and deletes them only once you've said yes. `tidy` clears wallpaper caches and simulators whose iOS version is genuinely gone.\n\n**It never touches a running simulator it doesn't own.** A simulator carries no owner tag, so there's no way to tell a forgotten one from one a UI test is halfway through. simyard tells you about it and leaves the call to you.\n\n## One thing it caught while I was building it\n\nPartway through, the iOS 27.1 runtime on my Mac got re-registered and unmounted while still installed. Its 16 iPhone Duo simulators started showing as \"unavailable\". The standard cleanup advice, `xcrun simctl delete unavailable`, would have deleted all 16 working simulators, about 74 GB of app state.\n\nSo simyard only deletes a simulator when the iOS version it runs on is actually missing from the Mac, and it does it one simulator at a time.\n\n## Install\n\n```text\n/plugin marketplace add fledgeling-co/fledgeling-plugins\n/plugin install simyard@fledgeling-plugins\n```\n\nThen, once per Mac:\n\n```bash\npython3 <skill folder>/scripts/simyard.py init                                  # 6 iPhones, 2 iPads\npython3 <skill folder>/scripts/simyard.py init --spec \"iphone:5,ipad:2,iPhone Duo:1\"\npython3 <skill folder>/scripts/simyard.py retire --code ~/Dev                   # what can go, nothing deleted yet\n```\n\nNote: if [simslim](https://github.com/MobAI-App/simslim) is installed, `init` slims each simulator, which sim-guard measured at 382 MB and 57 processes idle against about 3.5 GB and 130 for a stock one. If it isn't, simyard runs stock simulators and tells you once how to add it.\n\nThe skill also covers giving Claude Code or Codex access to Xcode (`xcrun mcpbridge`, plus the Intelligence setting you flip yourself), and a block to drop into each project's `AGENTS.md` so every agent in that repo uses the pool.\n\n## Does it actually work?\n\nThe honest answer: the scripts are tested; the skill's effect on an agent hasn't been measured yet.\n\nI chose not to run a comparison of agents with and without the skill for this first version. What was checked:\n\n- All 14 self-tests pass against a fake `xcrun`. They cover pool creation, re-running `init` without duplicates, the limit of eight, the memory floor, separate leases per agent, stale leases, the release wipe, refusing another agent's simulator, `retire` dry runs and deletes, and `tidy` keeping the unmatched simulators.\n- I broke the script's safety checks in 4 copies, one at a time, and a test caught each; so the checks can actually fail.\n- The read-only commands ran against my real Mac.\n\nThree test prompts are written for the comparison when it happens. [EVALS.md](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/simyard/EVALS.md) has the detail and what would settle it.\n\n## Credit\n\nsimyard is built on [sim-guard](https://github.com/annayal-consumerxai/sim-guard) by An Nayal (MIT): the pool, the preflight and the wipe on release are its ideas. I raised its limit from two to eight and added leases. The Xcode steps come from Apple's [Giving external agents access to Xcode](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode) and [Extending and customizing agents](https://developer.apple.com/documentation/xcode/extending-and-customizing-agents). Driving the app is left to [RocketSim](https://www.rocketsim.app) by Antoine van der Lee.\n\nFor cleaning up the rest of the Mac (caches, worktrees, Docker), use [mac-doctor](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/simyard/../mac-doctor/README.md).",
+      "license": "MIT",
+      "keywords": [],
+      "allowedTools": null,
+      "boundary": {
+        "text": "Not for physical devices, and not for whole-disk cleanup beyond simulators (use mac-doctor:mac-doctor).",
+        "referrals": [
+          {
+            "name": "mac-doctor",
+            "here": true
+          }
+        ]
+      },
+      "examplePrompts": [],
+      "icon": "/icons/simyard.png",
+      "install": "/plugin install simyard@fledgeling-plugins",
+      "repoUrl": "https://github.com/fledgeling-co/fledgeling-plugins/tree/main/plugins/simyard",
+      "signals": {
+        "evals": true,
+        "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/simyard/EVALS.md",
+        "scripts": true,
+        "references": 2,
+        "defer": false
+      },
+      "neighbours": [
+        "mac-doctor"
+      ]
     },
     {
       "name": "discipline",
@@ -1626,7 +1664,7 @@
       "signals": {
         "evals": true,
         "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/atlas-review/evals/EVALS.md",
-        "scripts": true,
+        "scripts": false,
         "references": 8,
         "defer": false
       },
