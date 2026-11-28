@@ -4,6 +4,12 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-11-29
+
+### duo-craft 0.7.1: SwiftUI's native split stays 320pt on the open Duo
+
+One iPhone-app report came in after 0.7.0. In Stormfront, a hand-built SwiftUI split made the list jump on every tap, because each list sat in a navigation stack whose path was pinned to empty, and the owner asked for the native split. With `NavigationSplitView` the list held still, and a UI test on the open Duo simulator confirmed it, but the system kept the sidebar at 320pt whatever width the app asked for. `swiftui.md` and pattern 2 now say so: `listColumnWidth(fold, .fold)` does not widen a native split, so dense rows are fitted to 320pt in SwiftUI, and widening it through UIKit stays the user's call. `simulator.md` adds that an XCUITest drives the open display, where Maestro and the accessibility tree reach only the closed one, and that a wedged `diskimagesiod` stops the iOS 27.1 runtime mounting, which only the user should fix.
+
 ## 2026-11-28
 
 ### duo-craft 0.7.0: opening the Duo brings a pushed detail back into its pane
