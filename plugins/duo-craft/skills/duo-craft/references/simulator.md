@@ -59,6 +59,11 @@ open -a "<Xcode 27.1>/Contents/Applications/DeviceHub.app"
 
 Every failed "add device" attempt still creates a simulator, so clean up duplicates afterwards.
 
+**The iOS 27.1 simulator runtime stops mounting** when `diskimagesiod` is wedged: `hdiutil create`
+hangs while `hdiutil info` still answers at once. Restarting `diskimagesiod` as root, or a reboot,
+cleared it on this machine, and either one unmounts every disk image, so ask the user first and
+report the affected poses `not built` meanwhile (Stormfront, 28 November 2026).
+
 Set poses yourself. The owner has asked runs to do this rather than hand each pose back ("You can
 operate the app yourself in future", 24 November 2026), and when a run on 28 November reported an
 unfold as unchecked because Device Hub "couldn't be driven from here", the owner answered that it had
@@ -92,6 +97,12 @@ screencapture -x -o -l <windowid> dh.png              # Device Hub's window; rea
   your simulator in it, and before each click check that the window in front is yours and its title
   names your simulator. Close it with File › Close when you finish, and leave the other windows as
   they were (Tumbler, 28 November 2026).
+- **To drive the inner display, write an XCUITest.** Set the open pose, then run it with
+  `xcodebuild test -destination "id=<udid>"`: the test sees the window the app has, 900pt or wider
+  when open. Stormfront's split test tapped three sidebar rows on the open Duo and passed (28 November
+  2026), where Maestro and the accessibility tree reach only the outer display. Phone-layout UI tests
+  fail on that window, because tabs stand in the side bar and rows select instead of pushing; skip
+  them when the window is at least 900pt wide.
 - For taps inside the app, use Maestro (`maestro --device <udid> test flow.yaml`), which taps by text
   or point. `idb ui tap` fails on Xcode 27.1 because SimulatorKit moved. A tap during the keyboard's
   animation can miss; tap again. Maestro's taps land in the outer display's coordinates, so they

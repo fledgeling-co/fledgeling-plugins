@@ -22,9 +22,10 @@ Where each rule in this skill comes from. Six kinds of source, marked in the tab
   together with the fix that cleared each report (read from the session and the app's code). For
   0.6.0, the messages sent between 04:47 and 08:47 UTC on 28 November in the 6 sessions that had run
   it, 5 of them among the 45; for 0.7.0, the iPhone-app messages sent from 08:47 to 14:18 UTC that
-  day in 5 of those sessions. Dated in each row.
+  day in 5 of those sessions; for 0.7.1, the one iPhone-app report sent from 14:18 to 23:30 UTC that
+  day, in a session that had run it. Dated in each row.
 
-## Owner reports on a device (0.5.0 to 0.7.0)
+## Owner reports on a device (0.5.0 to 0.7.1)
 
 | Rule | Source |
 |---|---|
@@ -59,6 +60,9 @@ Where each rule in this skill comes from. Six kinds of source, marked in the tab
 | SwiftUI split rows are `NavigationLink` rows; no split view inside a pane | [owner] Lookout, 28 Nov: no chevrons closed on plain selectable rows; an embedded split removed the back button |
 | Dark mode on every screen | [owner] Egress, 28 Nov: "a lot of white backgrounds in dark mode", one a hard-coded light navigation bar |
 | proctor can drive Device Hub; check the window order before raw clicks | [owner] Egress, 28 Nov: the owner pointed the run at proctor, which opened Device Hub's menus and walked the app; the run finished the unfold with proctor and the click tool and saw the result. Stray clicks landed in another app's window |
+| SwiftUI: `NavigationSplitView` holds its sidebar at 320pt on the open Duo; a hand-built split with a pinned-empty path jumped | [owner] Stormfront, 28 Nov: "It should just be using native ui components for split"; a single width and `min:ideal:max:` both left it at 320pt; a UI test on the open Duo simulator passed with the native split, and a 15 fps recording showed only the highlight moving |
+| XCUITest drives the inner display; phone-layout UI tests skip at 900pt | [owner] Stormfront, 28 Nov: `testSplitSidebarRowsChangeTheDetail` passed on the open Duo simulator |
+| A wedged `diskimagesiod` stops the iOS 27.1 runtime mounting | Stormfront, 28 Nov, and this machine's notes since 15 Nov; the fix is the user's |
 | SwiftUI: tile the panes yourself at 669pt portrait; clear a default selection when compact | Tumbler's `TwoPane` and `FoldSelection`, 27 Nov; `templates/swiftui/Fold.swift` adapted from Rex Remote's and typechecked against the iOS 27.1 SDK at deployment targets 17.0 and 27.1 |
 
 ## The platform

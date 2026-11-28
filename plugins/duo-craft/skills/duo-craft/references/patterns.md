@@ -75,8 +75,10 @@ What made it work in a real app:
   (pattern 3). The divider moves when the hinge folds, which Mail does too. Versions before 0.4.0
   split at the fold in both poses to avoid that move, and the reference app still does.
 - **Dense rows run the list to the fold.** 320pt suits plain rows. Rows that carry meters, figures
-  or several values each need `DetailPaneLayout listWidth="fold"` (SwiftUI:
-  `listColumnWidth(fold, .fold)`), which runs the list to the fold, about 476pt, while flat. The owner
+  or several values each need `DetailPaneLayout listWidth="fold"`, which runs the list to the fold,
+  about 476pt, while flat. SwiftUI's native `NavigationSplitView` holds its sidebar at 320pt on the
+  open Duo whatever width it is given (Stormfront, 28 November 2026), and the owner has asked for the
+  native split over a hand-built one, so in SwiftUI fit the rows to 320pt instead (`swiftui.md`). The owner
   found Relay's 320pt list of agent accounts "too narrow, everything looks cramped" (28 November
   2026). In open portrait the same rows got one column capped at 620pt instead of two panes of about
   330pt each. Both changes went to TestFlight that day and the owner had not reported on them when

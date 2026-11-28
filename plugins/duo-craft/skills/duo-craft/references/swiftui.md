@@ -20,11 +20,21 @@ Branch on `tier` and `hasFold`, never on `UIDevice.current.userInterfaceIdiom`: 
 
 ## List and detail (pattern 2)
 
-- **Landscape, open:** `NavigationSplitView` with
-  `.navigationSplitViewColumnWidth(listColumnWidth(fold))`, or `listColumnWidth(fold, .fold)` for rows
-  with meters or figures. The system keeps the list clear of the side bar. With a selection it also
-  keeps what is on screen across the fold, which is what the owner asked for: a detail open on the
-  closed display becomes the right pane when the Duo opens.
+- **Landscape, open:** `NavigationSplitView`, with the list in the sidebar column and a
+  `NavigationStack` in the detail column driven by the selection. The system keeps the list clear of
+  the side bar. With a selection it also keeps what is on screen across the fold, which is what the
+  owner asked for: a detail open on the closed display becomes the right pane when the Duo opens.
+- **The sidebar stays 320pt on the open Duo.** In Stormfront (28 November) the system held it at
+  320pt whatever `.navigationSplitViewColumnWidth` asked, a single width and a pinned
+  `min:ideal:max:` alike, so `listColumnWidth(fold, .fold)` does not widen a native split. Fit dense
+  rows to 320pt (a second line, figures beneath the name), or widen it through UIKit's split
+  controller underneath, which no run here has tried and which works against the native component;
+  that trade is the user's to make.
+- **Use the native split, not a hand-built one, on the open landscape display.** Stormfront's own
+  split put each list in a `NavigationStack` whose path was pinned to empty, so every tap started a
+  push and cancelled it and the list jumped. The owner: "It should just be using native ui
+  components for split". With `NavigationSplitView` a UI test on the open Duo simulator tapped three
+  rows and the sidebar held still while the detail changed.
 - **Portrait, open (669pt):** the size class is regular, and `NavigationSplitView` draws its list as
   an overlay at that width. Tile the panes yourself with an `HStack` of a `NavigationStack` list at
   `listColumnWidth(fold)`, a `Divider`, and the detail (Tumbler, 27 November). For dense rows, use one

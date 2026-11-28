@@ -183,7 +183,8 @@ owner reported on one. The ones that decide most of the result:
   flat, the list is a fixed 320pt column and the fold falls inside the detail, as in 21 apps measured
   on a device; folded like a book, the panes divide at the fold. Without a fold it measures the pane,
   not the window, so iPad's sidebar does not count. Rows with meters, figures or several values take
-  `listWidth="fold"`, because the owner found 320pt cramped for them. Select the first item by
+  `listWidth="fold"`, because the owner found 320pt cramped for them; SwiftUI's native split stays at
+  320pt, so there fit the rows instead (`references/swiftui.md`). Select the first item by
   default, because an empty right half reads as broken. Keep what is on screen across the fold: the
   chosen item goes full screen when the device closes, and a detail open on the closed display
   becomes the right pane, with the list beside it, when it opens. In React Native that takes
@@ -241,7 +242,7 @@ region-by-region read when a pose is in doubt.
 7. A title missing, or a different size or position from the other tabs.
 8. A row that highlights without pushing or lacks its chevron, a missing back item, an action that switches tabs, a detail lost on unfolding.
 9. Controls sitting on the bottom edge of the open display, or full-bleed media that cannot hide its chrome.
-10. A menu that closes by itself while the screen updates, or tab icons the wrong size in the side bar.
+10. A menu that closes by itself, a split list that jumps when a row is tapped, or tab icons the wrong size in the side bar.
 
 Capture again only the screens whose code changed since their last capture. The owner objected to
 unchanged screens being tested "over and over" when nothing in their code had moved.

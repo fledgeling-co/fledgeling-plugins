@@ -117,7 +117,9 @@ func tier(width: CGFloat, fold: FoldState) -> Tier {
 
 /// How wide the list runs on the flat open display. `.narrow` is the fixed 320pt column 21 shipping
 /// apps measured on a device use for plain rows. `.fold` runs it to the fold (about 476pt) for rows
-/// that carry meters, figures or several values each, which the owner found cramped at 320pt.
+/// that carry meters, figures or several values each, which the owner found cramped at 320pt. A
+/// native `NavigationSplitView` keeps its sidebar at 320pt on the open Duo whatever it is given, so
+/// `.fold` applies to panes you tile yourself, such as the open portrait layout.
 enum ListWidth { case narrow, fold }
 
 /// The list column beside a detail: `listWidth` while the open display lies flat, and up to the
