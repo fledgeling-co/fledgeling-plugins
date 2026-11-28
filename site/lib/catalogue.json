@@ -1626,7 +1626,7 @@
       "signals": {
         "evals": true,
         "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/atlas-review/evals/EVALS.md",
-        "scripts": false,
+        "scripts": true,
         "references": 8,
         "defer": false
       },
