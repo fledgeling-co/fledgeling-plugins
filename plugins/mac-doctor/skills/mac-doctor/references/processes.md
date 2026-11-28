@@ -144,6 +144,24 @@ carries `--disable-field-trial-config`, `--headless`, `--remote-debugging-port`
 or a scratch `--user-data-dir`, and renderers inherit them. A `.app` without
 those markers, and anything below it, is never a candidate.
 
+### Booted simulators are not orphans
+
+Each booted simulator runs about 250 processes under one `launchd_sim`, whose
+parent is launchd, so by parentage every one of them passes the orphan test. In
+the ledger to 28 Nov 2026 they were recorded as idle orphans more than 10,000
+times (`idle-orphan:iOS`, `SimMetalHost`, `SimRenderServer`, `launchd_sim`,
+`assetsd`), and with the thresholds at zero the 1.1.1 gate made 1,191 of them
+kill candidates, including the app under test and its UI-test runner. A game or
+a long UI test spinning inside a simulator would have been killed as
+`runaway-cpu` after three sightings.
+
+So `runaway.sh` skips `launchd_sim`, everything below it, and anything under
+`/Library/Developer/CoreSimulator/` or `CoreSimulator.framework`
+(`CoreSimulatorService`, `SimMetalHost`, `SimRenderServer`). A simulator has no
+owner tag, so nothing here can tell an agent's live test from a forgotten
+device; booted simulators are reported by `simulators.py` and the decision goes
+to the user. See `simulators.md`.
+
 ### Declaring an instrument
 
 A deliberate CPU load fixture and a leak look identical from outside: both
@@ -216,3 +234,5 @@ survivors as `KEPT` rather than claiming the kill.
 - A dev server with no peers whose cwd matches work in flight elsewhere.
 - Days of elapsed time with minutes of CPU — that is a daemon by design. Check
   whether the user's own projects expect it running.
+- Anything under a `launchd_sim`. It is a booted simulator's userland, parented
+  to launchd by design.

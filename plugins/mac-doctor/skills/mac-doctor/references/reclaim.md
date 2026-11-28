@@ -86,6 +86,26 @@ missing binary, an empty grep whose command never ran, and an API that returned
 nothing because it was never called. Before reporting an aggregate, confirm
 every input to it actually produced a value.
 
+### Numbers that mislead
+
+From the disk-space guide supplied on 29 Nov 2026, each with what was measured
+here:
+
+- **APFS clones count in full in every place they appear.** A copy can look
+  like gigabytes and free almost nothing, so call any total an upper bound.
+- **Freed space shows up late.** APFS can take a few minutes to report it.
+  Confirm with a second scan a few minutes after deleting, not with `df`
+  straight away.
+- **A scan without Full Disk Access cannot see everything.** macOS hides
+  Photos, Mail, Messages and some app folders. Report how much of `df`'s used
+  space the scan did not account for, rather than presenting the scanned total
+  as the whole disk.
+- **`~/Library/Developer/CoreDevice/DeviceFS` takes no space.** It is a virtual
+  mount of booted simulators and attached iPhones, and a plain `du` counts it.
+  It read 0 bytes here with 5 devices booted and no phone attached, so the
+  overcount was not reproduced; `du -x`, which every script here uses, stays off
+  it either way.
+
 ## Git worktrees
 
 **Measure:** `git -C <repo> worktree list` for registration; `ls` the worktree
@@ -153,15 +173,25 @@ almost always scratch; a named one was named because someone cared.
 
 ## Xcode
 
-**DerivedData** (43G): per-project subdirectories. Gate on source mtime — 14
-days untouched. Reclaim by removing the project's subdirectory. If wrong, a full
-rebuild.
+Quit Xcode and Simulator before clearing their files; in a session, ask the user
+to quit them rather than killing them.
 
-**CoreSimulator** (19G): `xcrun simctl delete unavailable` is safe — those
-devices cannot boot. Deleting whole runtimes is a 7d proposal because it removes
-the ability to test against that iOS version until re-downloaded.
+**DerivedData** (43G in August, 24G across 342 folders on 2026-11-29): one
+folder per checkout path, so each worktree builds its own copy and the copy
+outlives the worktree (261 of the 342 were one project). Gate on source mtime —
+14 days untouched. Reclaim by removing the project's subdirectory. If wrong, a
+full rebuild. Also look for `DerivedData` and `DerivedData.noindex` folders
+inside projects built with `-derivedDataPath`.
 
-**iOS DeviceSupport**: keep the versions of devices actually attached recently.
+**Simulators**: 171.8 GB of device data and 47.9 GB of runtimes on 2026-11-29.
+Every rule, including the never-touch rule for booted devices, is in
+[simulators.md](simulators.md).
+
+**iOS DeviceSupport**: copied again the next time that device connects, so
+delete only versions the user's devices no longer run.
+
+**Archives** (6.5G on 2026-11-29): a check-first item. An archive can be the
+only build of a shipped version that matches its dSYMs.
 
 ## Package-manager caches
 
@@ -182,6 +212,52 @@ whatever it is called.
 `node_modules` is deliberately *not* in the 1h tier despite being regenerable:
 reinstalling is slow, sometimes network-dependent, and occasionally fails on a
 lockfile that has drifted. It is a 7d proposal with the reinstall command.
+
+When listing a code folder in a session reclaim, cover these too: `.build`
+(SwiftPM, rebuilt by `swift build`), `Pods` (reinstalled by `pod install` when
+`Podfile.lock` is present), Python virtual environments (rebuilt when a
+`requirements*.txt`, `uv.lock` or `poetry.lock` sits beside them), `tmp`
+folders, and worktrees (`git worktree list`) with each one's last commit and
+whether its branch is merged. Dependencies without a lockfile beside them are
+check-first, not regenerable.
+
+## Temp folders
+
+Agents build in temp folders, and a clone or worktree there can hold the only
+copy of unpushed commits. Before deleting one, check inside it:
+
+```bash
+find "$p" -mmin -1440 -print -quit            # anything written today? keep
+lsof +D "$p"                                  # anything held open? keep
+find "$p" -maxdepth 6 -name .git              # repositories inside?
+git -C "$repo" status --porcelain             # per repository: must print nothing
+git -C "$repo" log --branches --not --remotes --oneline   # must print nothing
+```
+
+In a session, a folder whose repositories all print nothing for the last two
+commands may go.
+The unattended 15m band does not make that call: `reclaim.sh` keeps any temp
+folder holding a repository and records it under `kept`. Version 1.1.1 checked
+only the folder's own mtime and `lsof` on the folder itself, and on a fixture it
+would have deleted a folder holding a repository, one written to that minute,
+and one with a file held open.
+
+## Browser and updater caches
+
+**Chrome's on-device model** (4.0G on 2026-11-29) at
+`~/Library/Application Support/Google/Chrome/OptGuideOnDeviceModel`. Deleting it
+alone does nothing for long: Chrome downloads it again. The policy
+`defaults write com.google.Chrome GenAILocalFoundationalModelSettings -int 1`,
+then a Chrome restart, stops the download. It also turns off Chrome's built-in
+AI features, so ask first and name that cost; never set it unattended.
+
+**Updater caches** such as Google Updater's `crx_cache` (780M on 2026-11-29)
+hold installers for updates already applied. Clear them at 12h when the updater
+is not running.
+
+Clear package-manager caches with the tool's own command (the section above),
+not by deleting their folders: the tool knows which entries a running install
+still needs.
 
 ## Agent-CLI state
 
@@ -215,3 +291,15 @@ mechanism that strands stdio children.
 - **Purgeable space.** The gap between `df` avail and APFS container free is
   space the OS reclaims on demand. Reporting it as free space overstates what
   the user has.
+- **Test results (`.xcresult`) in project folders.** Running the tests again
+  makes new results, not the old ones.
+- **`node_modules` with no lockfile beside it.** It cannot be reinstalled
+  reliably.
+- **`.wrangler` folders.** They hold the local database state for
+  `wrangler dev`.
+- **Caches of running apps and macOS daemons.** They refill, and clearing them
+  can break the app mid-session.
+- **A simulator's downloaded assets** under `data/private/var/MobileAsset`
+  (Siri, language and search models, about 1.6 GB per device per the guide;
+  81.8 GB across 42 devices on 2026-11-29). They download again within minutes
+  of the next boot.

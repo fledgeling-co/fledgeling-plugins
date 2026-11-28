@@ -9,6 +9,7 @@
 set -uo pipefail
 
 OUT="$(mktemp -t mac-doctor-XXXXXX).json"
+SCRIPT_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 
 # Tier gates how much measurement is worth doing. This is not an optimisation --
 # a full sizing pass measured 526s on the reference machine, so a 15m cadence
@@ -75,13 +76,18 @@ echo "    \"free_pct\": $free_pct, \"state\": \"$state\","
 echo "    \"container_free_bytes\": ${container_free:-null}"
 echo "  },"
 
+# ---- memory: the floor sim-guard refuses a simulator boot under (25% free) ---
+# memory_pressure can read high while swap is nearly full, so both go out.
+mem_free=$(memory_pressure -Q 2>/dev/null | awk -F': ' '/free percentage/{gsub("%","",$2); print $2}')
+swap_used=$(sysctl -n vm.swapusage 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="used"){v=$(i+2); sub("M","",v); printf "%d", v}}')
+echo "  \"memory\": {\"free_pct\": ${mem_free:-null}, \"swap_used_mb\": ${swap_used:-null}},"
+
 # ---- reclaim targets --------------------------------------------------------
 # Sizes come from the owning tool where one exists; du only for plain dirs.
 # Skipped entirely on short tiers -- see the TIER gate above.
 echo "  \"targets\": {"
 if [ "$DO_TARGETS" -eq 1 ]; then
 printf '    "derived_data_kb": %s,\n'   "$(sz "$HOME/Library/Developer/Xcode/DerivedData" 240)"
-printf '    "core_simulator_kb": %s,\n' "$(sz "$HOME/Library/Developer/CoreSimulator" 120)"
 printf '    "user_caches_kb": %s,\n'    "$(sz "$HOME/Library/Caches" 300)"
 printf '    "npm_cache_kb": %s,\n'      "$(sz "$HOME/.npm" 60)"
 printf '    "pnpm_store_kb": %s,\n'     "$(sz "$HOME/Library/pnpm" 60)"
@@ -138,6 +144,29 @@ else
   echo "    \"available\": false"
 fi
 echo "  },"
+
+# ---- simulators (asks simctl, never du's CoreSimulator) -----------------------
+# A du of ~/Library/Developer/CoreSimulator walked 171 GB here and the runtime
+# images sit outside ~ entirely; simctl reports both in about 0.3 s. Snapshot
+# caches (a tree walk per device) and per-device memory (footprint, ~3.5 s per
+# booted device) are the slow parts, so they wait for the 12h tier and longer.
+# Guarded on an active developer directory: on a Mac without Xcode or its
+# command line tools, the xcrun and python3 shims open an install dialog, and a
+# dialog under launchd hangs the agent.
+echo -n "  \"simulators\": "
+if [ -d "$(xcode-select -p 2>/dev/null)" ] && xcrun --find simctl >/dev/null 2>&1; then
+  sim=""
+  if [ "$DO_TARGETS" -eq 1 ]; then
+    sim=$(bounded 240 python3 -I "$SCRIPT_DIR/simulators.py" --json --snapshots --memory 2>/dev/null)
+    [ -n "$sim" ] || sim=$(bounded 30 env SNAPSHOT_STATUS=timed_out python3 -I "$SCRIPT_DIR/simulators.py" --json 2>/dev/null)
+  else
+    sim=$(bounded 30 python3 -I "$SCRIPT_DIR/simulators.py" --json 2>/dev/null)
+  fi
+  [ -n "$sim" ] || sim='{"available": false, "reason": "simulators.py returned nothing: timed out or failed"}'
+  echo "$sim,"
+else
+  echo "{\"available\": false, \"reason\": \"no developer directory\"},"
+fi
 
 # ---- processes: sustained CPU is the runaway signal, not instantaneous %CPU --
 echo "  \"processes\": ["

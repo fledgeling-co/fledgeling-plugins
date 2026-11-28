@@ -28,7 +28,7 @@ PROTECTED="$STATE/protected"
 SCRIPT_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 mkdir -p "$STATE/findings" "$STATE/logs"
 RUN_ID="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-freed_kb=0; actions=()
+freed_kb=0; actions=(); kept=()
 
 log() { printf '[%s %s] %s\n' "$RUN_ID" "$TIER" "$1"; }
 act() { # act <label> <bytes_kb> <command...>
@@ -41,6 +41,41 @@ act() { # act <label> <bytes_kb> <command...>
   fi
 }
 protected() { [ -f "$PROTECTED" ] || return 1; grep -qF -- "$1" "$PROTECTED" 2>/dev/null; }
+keep() { kept+=("$1"$'\t'"$2"); log "kept $1: $2"; }   # keep <label> <reason>
+
+# Same helper as survey.sh: `timeout` is absent on stock macOS, and a bound
+# that silently fails to apply reads as a clean result. Exit 124 means "did not
+# finish", which every caller below treats as "keep".
+_TB=""
+for c in timeout gtimeout; do command -v "$c" >/dev/null 2>&1 && { _TB="$c"; break; }; done
+bounded() {
+  local s="$1"; shift
+  if [ -n "$_TB" ]; then "$_TB" "$s" "$@"; return $?; fi
+  # The killer leaves a mark, so a command it stopped returns 124 like
+  # timeout(1) does, rather than 143, which callers would read as an ordinary
+  # failure -- and for lsof, an ordinary failure means "nothing held open".
+  local mark; mark=$(mktemp "${TMPDIR:-/tmp}/mac-doctor-bound.XXXXXX")
+  "$@" & local p=$! rc=0
+  ( sleep "$s"; kill -TERM "$p" 2>/dev/null && echo fired > "$mark" ) >/dev/null 2>&1 & local w=$!
+  wait "$p" 2>/dev/null; rc=$?
+  kill "$w" 2>/dev/null
+  [ -s "$mark" ] && rc=124
+  rm -f "$mark"; return $rc
+}
+
+# Anything written to in the last 24 hours, anywhere inside -- not the
+# directory's own mtime, which moves only when a top-level entry is added or
+# removed, so a build writing deep inside a folder leaves it looking stale.
+touched_today() { [ -n "$(find "$1" -mmin -1440 -print -quit 2>/dev/null)" ]; }
+
+# Any file inside held open. `lsof -- <dir>` sees only the directory itself;
+# +D walks the tree. A walk that hits its bound returns 124 and counts as held.
+held_open() {
+  local out rc
+  out=$(bounded 20 lsof +D "$1" 2>/dev/null); rc=$?
+  [ "$rc" -eq 124 ] && return 0
+  [ -n "$out" ]
+}
 
 # Only touch repos the user owns. A checkout of someone else's project is not
 # ours to clean, however regenerable its build output looks -- and a stray
@@ -99,8 +134,16 @@ for pat in "/tmp/playwright-"* "/tmp/.org.chromium."* "${TMPDIR:-/tmp}/claude-"*
   for p in $pat; do
     [ -e "$p" ] || continue
     protected "$p" && continue
-    [ -n "$(find "$p" -maxdepth 0 -mtime +1 2>/dev/null)" ] || continue
-    lsof -- "$p" >/dev/null 2>&1 && continue          # someone still has it open
+    touched_today "$p" && continue
+    held_open "$p" && continue
+    # Agents build in temp folders, and a clone or worktree there can hold the
+    # only copy of unpushed commits. Whether it does is a judgement this
+    # unattended band does not make: any repository inside keeps the folder,
+    # and the 7d proposal and a session reclaim check it with git.
+    if [ -n "$(find "$p" -maxdepth 6 -name .git -print -quit 2>/dev/null)" ]; then
+      keep "temp $p" "holds a git repository; check git status and unpushed commits by hand"
+      continue
+    fi
     kb=$(du -sxk "$p" 2>/dev/null | awk '{print $1}')
     act "temp $p" "${kb:-0}" rm -rf -- "$p"
   done
@@ -117,6 +160,7 @@ if [ "$TIER" != "15m" ]; then
     owned_repo "$repo" || { log "skip (not our repo) $d"; continue; }
     [ -f "$repo/package.json" ] || [ -f "$repo/Makefile" ] || [ -f "$repo/Cargo.toml" ] || continue
     [ -n "$(find "$d" -maxdepth 0 -mtime +7 2>/dev/null)" ] || continue
+    touched_today "$d" && continue                        # a build wrote inside it today
     lsof -a -d cwd -- "$repo" >/dev/null 2>&1 && continue   # a process is working here
     kb=$(du -sxk "$d" 2>/dev/null | awk '{print $1}')
     act "build output $d" "${kb:-0}" rm -rf -- "$d"
@@ -136,6 +180,14 @@ if [ "$TIER" = "12h" ] || [ "$TIER" = "1d" ] || [ "$TIER" = "7d" ]; then
     echo
     echo "## Candidates"
     command -v docker >/dev/null 2>&1 && docker system df 2>/dev/null | sed 's/^/    /'
+    echo
+    # Simulators, sized by simctl. Proposal only: nothing in this script
+    # erases, deletes or shuts down a simulator. Guarded because on a Mac with
+    # no developer directory the xcrun and python3 shims open an install dialog.
+    if [ -d "$(xcode-select -p 2>/dev/null)" ] && xcrun --find simctl >/dev/null 2>&1; then
+      bounded 240 python3 -I "$SCRIPT_DIR/simulators.py" --markdown --snapshots 2>/dev/null \
+        || echo "## Simulators"$'\n\n'"Not measured: simulators.py did not finish within 240 s."
+    fi
   } > "$prop"
   log "wrote proposal $prop"
 fi
@@ -181,8 +233,18 @@ for line in sys.stdin:
 print(json.dumps(out))')
   [ -n "$processes_json" ] || processes_json='[]'
 
-  printf '{"run_id":"%s","tier":"%s","mode":"apply","free_kb_before":%s,"free_kb_after":%s,"freed_kb_est":%s,"actions":%s,"processes":%s}\n' \
-    "$RUN_ID" "$TIER" "$free_before" "$free_after" "$freed_kb" "$actions_json" "$processes_json" \
+  # What a gate refused, with the reason. A temp folder kept for holding a
+  # repository across many runs is a finding the log line alone cannot show.
+  if [ "${#kept[@]}" -gt 0 ]; then
+    kept_json=$(printf '%s\n' "${kept[@]}" | python3 -c '
+import sys, json
+print(json.dumps([dict(zip(("label", "reason"), l.rstrip("\n").split("\t", 1))) for l in sys.stdin if l.strip()]))')
+  else
+    kept_json='[]'
+  fi
+
+  printf '{"run_id":"%s","tier":"%s","mode":"apply","free_kb_before":%s,"free_kb_after":%s,"freed_kb_est":%s,"actions":%s,"kept":%s,"processes":%s}\n' \
+    "$RUN_ID" "$TIER" "$free_before" "$free_after" "$freed_kb" "$actions_json" "$kept_json" "$processes_json" \
     >> "$LEDGER"
 fi
 

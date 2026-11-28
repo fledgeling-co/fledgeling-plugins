@@ -24,6 +24,7 @@ Build the `id` as `<kind>:<subject>`:
 | `runaway-memory` | process name | `runaway-memory:node` |
 | `fd-holder` | holder name | `fd-holder:playwright-server` |
 | `stale-listener` | name and port | `stale-listener:next-dev:3200` |
+| `simulators` | `booted`, or the device name lowercased and hyphenated | `simulators:booted`, `simulators:iphone-17-pro-max` |
 
 Use the executable or tool name, lowercased, with versions and PIDs stripped.
 Name a family for the thing that leaked — the leaf, not its wrapper.
@@ -85,6 +86,10 @@ Name a family for the thing that leaked — the leaf, not its wrapper.
 
 `action` is one of `reclaimed`, `kept`, `proposed`, `deferred_to_user`,
 `observed`.
+
+`reclaim.sh`'s unattended record is smaller: `actions` (what it removed),
+`kept` (each entry a `label` and the `reason` a gate refused it, such as a temp
+folder holding a git repository), and `processes`, below.
 
 ## The `processes` key
 
