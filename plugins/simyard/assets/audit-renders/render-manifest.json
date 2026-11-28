@@ -1,0 +1,40 @@
+{
+  "takes": {
+    "A": {
+      "source": "icon.svg",
+      "kind": "svg",
+      "source_sha256": "706f144a0c5883e4f9a068b5ec0a612d63d8abb20c34913f8ed4c5480bdb426d",
+      "source_mtime": 1795907449.2136054,
+      "rendered_at": 1795907467.1772742
+    },
+    "B": {
+      "source": "icon-bays.svg",
+      "kind": "svg",
+      "source_sha256": "0d53afafe5820288b30c95e31860d9e6e6e6279b2b9c038d7e18037a9cb288c2",
+      "source_mtime": 1795907449.213893,
+      "rendered_at": 1795907467.388097
+    },
+    "C": {
+      "source": "icon-outline.svg",
+      "kind": "svg",
+      "source_sha256": "53ab73d0b91369701f1b4156be0aa50fffacbc449d55ad2e9b1244fcda943282",
+      "source_mtime": 1795907449.2142758,
+      "rendered_at": 1795907467.591715
+    }
+  },
+  "sizes": [
+    1024,
+    256,
+    128,
+    96,
+    64,
+    32
+  ],
+  "display": {
+    "256": 128,
+    "128": 64,
+    "96": 48,
+    "64": 32,
+    "32": 16
+  }
+}

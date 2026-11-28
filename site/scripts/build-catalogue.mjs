@@ -106,7 +106,7 @@ const GROUP_OF = {
   "email-digest": "sending", "mac-design-digest": "sending",
 
   // Looking after your Mac.
-  harbourmaster: "machine", "mac-doctor": "machine",
+  harbourmaster: "machine", "mac-doctor": "machine", simyard: "machine",
 };
 
 const UNCATEGORISED = {
