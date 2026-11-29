@@ -161,7 +161,7 @@ class LookoutPreflightTests(unittest.TestCase):
             self.assertTrue(report["serverReachable"])
             self.assertTrue(report["authenticated"])
             self.assertEqual(report["topicsCount"], 2)
-            self.assertEqual(report["mcpProbe"]["toolsCount"], 15)
+            self.assertEqual(report["mcpProbe"]["toolsCount"], 17)
             self.assertEqual(report["mcpProbe"]["resourcesCount"], 3)
             serialized = json.dumps(report)
             self.assertNotIn(_MockLookoutHandler.expected_token, serialized)

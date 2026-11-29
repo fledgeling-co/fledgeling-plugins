@@ -27,7 +27,7 @@
 
 ---
 
-## All 15 Tools
+## All 17 Tools
 
 ### 1. `lookout_health`
 Check reachability of `GET /v1/health` and inspect feed and Mac host counts.
@@ -114,6 +114,17 @@ Fetch the latest Apple Intelligence digest plus live unseen and needs-you counts
 Trigger an immediate Mac catch-up push notification and/or catch-up email.
 - **Parameters:** `push` (bool; defaults to `true` when `email` is omitted), `email` (bool, default `false`).
 - **Returns:** `{ ok, pushSent, emailSent, body }`
+
+### 16. `lookout_send_questionnaire`
+Send an interactive multi-choice questionnaire and/or `/feedback-panel` model push-back card with preselected model-recommended defaults, target audience (`targetUsers`), `daily`/`frontier` model roster metadata, distributed project icon, and per-question/per-pushback local image galleries (auto-ingested as SHA-256 blobs).
+- **Required:** `title` (string), plus `questions` and/or `pushbacks`.
+- **Optional:** `topicID`, `topicName`, `isProject`, `project`, `projectName`, `friendlyName`, `iconPath`, `iconURL`, `iconSymbol`, `severity`, `notify`, `source`, `externalID`, `plain`, `technical`, `sourceSkill`, `difficulty` (`"daily" | "frontier"`), `modelsUsed`, `targetUsers`, `introSummary`, `understoodPoints`, `questions`, `pushbacks`.
+- **Returns:** `{ ok, id, topicID, seq, isNew, notified }`
+
+### 17. `lookout_get_questionnaire_answers`
+Read back all submitted user responses (selected option IDs, free-text per-question notes, push-back Accept/Override/Discuss stances, opposite push-back notes, and general notes) for a questionnaire update.
+- **Required:** `updateID` (UUID)
+- **Returns:** `{ ok, updateID, answered, pendingFor, submissions, questionnaire }`
 
 ---
 

@@ -14,10 +14,10 @@ description: >-
 
 # Lookout (MCP and CLI)
 
-Send structured updates and media to the Lookout Mac host (`127.0.0.1:9473`), which persists
+Send structured updates, interactive multi-choice questionnaires, and media to the Lookout Mac host (`127.0.0.1:9473`), which persists
 them in SQLite, notifies the owner on macOS, syncs over Tether to paired iPhones and iPhone Duos,
 and optionally pushes suspended iPhones through `lookout-push-relay`. Use either the
-`lookout-mcp` MCP server (15 tools, 3 resources) or the `lookout` CLI.
+`lookout-mcp` MCP server (17 tools, 3 resources) or the `lookout` CLI.
 
 ## 1. Choose MCP vs. CLI
 
@@ -50,7 +50,8 @@ Every Lookout content type and workflow maps directly between MCP and CLI:
 | Use Case | MCP Tool / Resource | CLI Command | Default Topic |
 |---|---|---|---|
 | Health and diagnostics | `lookout_health` | `lookout status` / `lookout doctor` | (none) |
-| Project or agent status update | `lookout_send_update` (`kind: "status"`) | `lookout status-update` or `lookout send` | `projects` |
+| Project or agent status update (with distributed icon and friendly project name) | `lookout_send_update` (`kind: "status"`, `isProject`, `projectName`, `iconPath`/`iconURL`/`iconSymbol`) | `lookout status-update` or `lookout send --is-project --project-name <name> --icon <path\|url\|sf:symbol>` | `projects` |
+| Interactive questionnaire and model push-back review (`/clarify`, `/whats-left`, `/feedback-panel`) | `lookout_send_questionnaire` / `lookout_get_questionnaire_answers` | `lookout questionnaire send --file <json>` / `lookout questionnaire answers <uuid>` | `projects` |
 | Deployment (live, failed, building) | `lookout_send_deployment` | `lookout deploy` (`--live` / `--failed`) | `deployments` |
 | Public security advisory (CVE/Dependabot) | `lookout_send_security_alert` (`internal: false`) | `lookout security` | `advisories` |
 | Internal security alert (secrets/access) | `lookout_send_security_alert` (`internal: true`) | `lookout security --internal` | `internal-sec` |
@@ -79,15 +80,33 @@ Lookout evaluates every incoming event through `Notifier.evaluatePolicy`. Pick f
 | `externalID` | Stable key (e.g. `deploy:api:prod:abc123`) | Prevents duplicate rows across retries or polling loops. Re-posting the same `externalID` stays silent unless `severity` escalates to `>= warning`, which alerts once on the escalation. |
 | `plain` vs. `technical` | Short bullet arrays | Put 1 to 3 jargon-free bullets in `plain` for phone glanceability; put SHAs, error codes, metrics, and commands in `technical`. |
 
-## 5. Attachments and Voice Notes
+## 5. Distributed Icons, Project Classification and Friendly Names
 
-Lookout stores attachments content-addressed by SHA-256 (capped at **50 MiB** / `52,428,800` bytes) and infers kind (`photo`, `file`, `voice`) from the filename extension unless overridden:
+Classify project updates explicitly so Lookout separates **Projects** from **Channels** in the sidebar, Topics settings, Topic Push Notifications, and Critical Alerts:
+
+- **Project classification (`isProject: true` / `--is-project`):** Marks topics and updates as projects rather than generic channels.
+- **Friendly project name (`projectName` / `friendlyName` / `--project-name`):** Supplies a clean human-readable display name (for example `Lookout`, `Egress`, `Diolog App`) instead of a raw directory slug.
+- **Distributed icons (`iconPath`, `iconURL`, `iconSymbol` / `--icon <path|url|sf:symbol>`):** Pass a local project PNG or icon file (such as `design/icon/icon-128.png` or `Assets.xcassets/AppIcon.appiconset/*.png`) whenever available. Lookout ingests the file once into its SHA-256 distributed blob store and serves it over Tether to Mac, iPhone, and iPhone Duo, replacing generic SF folder symbols.
+
+## 6. Interactive Questionnaires and Model Push-back
+
+Use `lookout_send_questionnaire` (or `lookout questionnaire send`) whenever a skill (`/clarify`, `/whats-left`, `/feedback-panel`) needs human answers or sign-off:
+
+- **Model consensus tiers:** Pick `difficulty: "daily"` for routine/local choices or `difficulty: "frontier"` for high-stakes architecture or product decisions using `~/DevEx/fledgeling-plugins/models/roster.json`. Mark recommended options (`recommended: true` / `defaultSelected: true`) so Lookout preselects them.
+- **Target audience:** Set `targetUsers: []` for everyone or `targetUsers: ["Luke"]` for specific respondents.
+- **Per-question visual context:** Attach local PNG/JPG/WebP screenshots or mockups via `images: [{ path, caption }]` on any question or push-back card; Lookout stores them in the local SHA-256 distributed blob store and opens them in a per-question multi-image gallery.
+- **Model push-back (`/feedback-panel`):** Include `pushbacks` with `models` positions, `ruling`, and `reasoning` so the owner can accept, override/push back, or write opposite push-back notes.
+- **Reading answers back:** Fetch submitted responses via `lookout_get_questionnaire_answers` or `lookout questionnaire answers <update-id>`.
+
+## 7. Attachments and Voice Notes
+
+Lookout stores attachments, icons, and questionnaire gallery images content-addressed by SHA-256 (capped at **50 MiB** / `52,428,800` bytes) and infers kind (`photo`, `file`, `voice`) from the filename extension unless overridden:
 
 - **Inline convenience (recommended):** Pass `attachmentPaths` or `attachmentsBase64` directly to MCP send/feedback tools, or pass repeatable `--attach <path>` to CLI send/feedback commands.
 - **Two-step reuse:** Upload once via `lookout_upload_attachment` or `lookout upload <file>` and pass `{sha256, name, kind, byteCount, duration?}` in `attachments`.
 - **Voice notes:** Audio attachments (`.m4a`, `.caf`, `.mp3`, `.wav`, `.aac`) automatically trigger on-device Mac speech transcription unless `transcript` / `--transcript` is supplied explicitly.
 
-## 6. Hard Rules (What This Skill Refuses)
+## 8. Hard Rules (What This Skill Refuses)
 
 1. **Never print, log, or commit Bearer tokens.** Let `TokenResolver` read macOS Keychain or `.secrets.json` automatically; never paste literal token values into shell history, files, or chat replies.
 2. **Never use `notify: "critical"` for routine updates.** Reserve `critical` for outages, failed production deploys requiring immediate action, or active internal security breaches.
@@ -95,7 +114,7 @@ Lookout stores attachments content-addressed by SHA-256 (capped at **50 MiB** / 
 4. **Never pass `--url` for the Lookout API host in `lookout article`.** In `lookout article`, `--url` sets the **article URL**; pass `--server-url <api-url>` or `$LOOKOUT_URL` to override the Lookout server endpoint.
 5. **Never claim delivery without reading back the receipt.** Confirm `"ok": true`, `id`, and `seq` (plus `notified` on event ingest).
 
-## 7. Verification and Exit Codes
+## 9. Verification and Exit Codes
 
 | CLI Exit Code | Meaning | Recovery |
 |---:|---|---|
@@ -105,7 +124,7 @@ Lookout stores attachments content-addressed by SHA-256 (capped at **50 MiB** / 
 | `4` | Lookout Mac host unreachable | Launch **Lookout.app** on macOS and confirm **Local Ingest API** is enabled on port `9473`. |
 | `5` | Server or HTTP error (400/404/413/500) | Inspect JSON error detail (e.g. unknown update UUID returns 404; protected topic returns 400). |
 
-## 8. MCP Client Registration
+## 10. MCP Client Registration
 
 Run `python3 <skill-dir>/scripts/lookout_preflight.py --mcp-config claude` (or `codex`) to generate exact client config for the installed binary, or copy from **Lookout.app > Settings > Sources > Copy MCP Config**:
 
@@ -120,11 +139,11 @@ Run `python3 <skill-dir>/scripts/lookout_preflight.py --mcp-config claude` (or `
 }
 ```
 
-## 9. Detailed References
+## 11. Detailed References
 
 Load these on demand when exact schemas, flags, recipes, or source traceability are needed:
 
-- [references/mcp-reference.md](./references/mcp-reference.md): Complete schema for all 15 `lookout-mcp` tools, 3 `lookout://` resources, framing, and return shapes.
+- [references/mcp-reference.md](./references/mcp-reference.md): Complete schema for all 17 `lookout-mcp` tools, 3 `lookout://` resources, framing, and return shapes.
 - [references/cli-reference.md](./references/cli-reference.md): Every `lookout` CLI subcommand, flag, alias, `--stdin-json` shape, and REST route map.
 - [references/use-cases.md](./references/use-cases.md): Ten paired MCP and CLI recipes covering every Lookout workflow.
 - [references/evidence.md](./references/evidence.md): Rule-by-rule source traceability against the Lookout Swift codebase and research scope note.

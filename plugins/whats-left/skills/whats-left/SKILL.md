@@ -191,12 +191,19 @@ Then **open the screenshots and read them.** Rendering an image is not seeing
 one. Ask each crop "what is wrong with this?" — the last four defects found in
 this skill's own page were all invisible to all three scripts.
 
-### 5. Hand it over
+### 5. Hand it over (Lookout first when reachable, HTML fallback)
 
-Write to `<project>/docs/status/<date>-<slug>/`, keeping `index.html` beside the
+Check whether Lookout is reachable (`lookout_health` via `lookout-mcp` or `~/.local/bin/lookout health` on `127.0.0.1:9473`).
+
+- **When Lookout is reachable and decisions are waiting (preferred):** Send the unresolved decisions as an interactive questionnaire via `lookout_send_questionnaire` (or `lookout questionnaire send --file <spec.json>`):
+  - Set `sourceSkill: "whats-left"`, choose `difficulty: "daily"` for routine/bounded calls or `difficulty: "frontier"` for high-stakes product/architecture decisions using `~/DevEx/fledgeling-plugins/models/roster.json`, and list the resolved `modelsUsed`.
+  - Preselect earned recommendations (`isRecommended: true`) or defaults (`isDefault: true`) with `rationale`, `consequence`, `modelPositions`, and `evidence`. Attach visual context `images: [{ title, caption, path }]` wherever UI screenshots or diagrams help.
+  - Set `isProject: true`, a clean human-friendly `projectName` (not raw folder slug), and `iconPath` (project icon PNG/JPG).
+  - Read answers and notes back in Ingest mode via `lookout_get_questionnaire_answers` (or `lookout questionnaire answers <update-uuid>`).
+- **When Lookout is unavailable (or when a standalone HTML report is explicitly requested):** Write to `<project>/docs/status/<date>-<slug>/`, keeping `index.html` beside the
 three JSON model files so the next run can diff rather than restate.
 
-State in the reply: where it is, how many decisions are waiting, which three cost
+State in the reply: where it is (Lookout update ID or HTML path), how many decisions are waiting, which three cost
 least, and what you could not verify. Match deliverable length to what the task
 needs: provide the clear summary and file path without redundant boilerplate or
 filler sections. Never publish it, deploy it, or push it — it names credentials,

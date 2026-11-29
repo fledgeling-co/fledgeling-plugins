@@ -4,7 +4,7 @@
 Checks installed `lookout` and `lookout-mcp` binaries, resolves the Local Ingest API
 URL and Bearer token source (never printing any secret value), probes GET /v1/health
 and GET /v1/topics, and optionally runs a live JSON-RPC 2.0 handshake against
-`lookout-mcp` (--probe-mcp) to confirm all 15 tools and 3 resources are advertised.
+`lookout-mcp` (--probe-mcp) to confirm all 17 tools and 3 resources are advertised.
 
 Exit codes mirror the lookout CLI:
   0  Ready (or config snippet printed)
@@ -44,6 +44,8 @@ EXPECTED_TOOLS = (
     "lookout_manage_topics",
     "lookout_get_digest",
     "lookout_trigger_catchup",
+    "lookout_send_questionnaire",
+    "lookout_get_questionnaire_answers",
 )
 EXPECTED_RESOURCES = (
     "lookout://digest",

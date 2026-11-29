@@ -83,9 +83,16 @@ visitor sees, and revise any decision they overturn. Record the change in that d
 reasoning ("Design and UX review: …"), because the author will see a different recommendation
 from the panel's.
 
-### 5. Build the report
+### 5. Deliver the questionnaire (Lookout first, HTML fallback)
 
-Write the spec and render it:
+Check whether Lookout is running locally (`lookout_health` via `lookout-mcp`, or `~/.local/bin/lookout health` against `127.0.0.1:9473`).
+
+- **When Lookout is reachable (preferred):** Send the interactive questionnaire directly to Lookout via `lookout_send_questionnaire` (or `lookout questionnaire send --file spec.json`) so the user can answer right in Lookout on Mac, iPhone, or iPhone Duo:
+  - Set `sourceSkill: "feedback-panel"`, `difficulty: "frontier"`, `modelsUsed` from the resolved `frontier` roster lanes that answered (`scripts/roster.py show frontier`), and `targetUsers` (specific person names or `[]` for everyone).
+  - Pass `--is-project`, a clean human-friendly `--project-name` (not a raw directory slug), and `--icon <path>` (project app icon PNG/JPG — distributed via Lookout's SHA-256 blob store).
+  - Preselect each question's model-recommended or assumed-default option (`isRecommended: true` / `isDefault: true`, with `tag` and `rationale`), include `modelPositions`, `dismissedClaims`, `evidence`, and attach per-question visual context `images: [{ title, caption, path }]` wherever screenshots or mocks clarify the choice.
+  - Include every `pushbacks[]` card (`title`, `kind`, `why`, `ruling`, `modelPositions`, `evidence`, `images`) so the user can accept or submit opposite push-back directly in Lookout.
+- **When Lookout is unreachable (fallback):** Write the spec and render the self-contained HTML report:
 
 ```bash
 python3 scripts/build_report.py --check spec.json
@@ -99,7 +106,7 @@ names who it is for, and nothing in the report is there for you rather than for 
 
 Write the copy through the voice skill the project uses for documents (a company or person
 content skill when the author reads it as that voice, otherwise `agent-voice:agent-voice` in
-its document register). Open the file in a browser and check it at 390px and desktop width.
+its document register). When rendering HTML, open the file in a browser and check it at 390px and desktop width.
 
 ### 6. Build what needs no answer, then the defaults
 
@@ -109,10 +116,10 @@ different answer can undo it. Ship through the project's own gates and deploy ru
 
 ### 7. Apply the answers
 
-The author's export is JSON with an answer, an `is_default` flag and an optional note per
+When sent via Lookout, read the user's submitted choices, per-question notes, and any opposite push-back via `lookout_get_questionnaire_answers` (or `lookout questionnaire answers <update-uuid>`). Otherwise read the author's exported JSON with an answer, an `is_default` flag and an optional note per
 question. Follow `references/answers-loop.md`: diff each answer against what was built, send
-the changed ones (and any new request that came with them) to two families for how to
-implement them, build, then rebuild the report.
+the changed ones (and any new request that came with them, including any user push-back overrides) to two families for how to
+implement them, build, then update the record or rebuild the report.
 
 When the follow-up questions are answered too, switch the report to answers mode: the
 questions are replaced by each answer and what it changed, and the push-back stays. When asked

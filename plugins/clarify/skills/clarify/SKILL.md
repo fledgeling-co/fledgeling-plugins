@@ -537,6 +537,16 @@ Offer two or three concrete readings of the vague answer and let the user pick. 
 an open question into a discrete one and usually resolves in a single round — which is exactly
 what the rest of this skill is for.
 
+## Delivering questions via Lookout (when available)
+
+When one or more genuine user-axis questions survive the gate and are meant to be answered asynchronously (or as a multi-choice questionnaire rather than a live synchronous chat turn), check whether Lookout is reachable (`lookout_health` via `lookout-mcp` or `~/.local/bin/lookout health` on `127.0.0.1:9473`):
+
+- **Lookout available (preferred):** Send the questionnaire via `lookout_send_questionnaire` (or `lookout questionnaire send --file <spec.json>`):
+  - Set `sourceSkill: "clarify"`, choose `difficulty: "daily"` (for bounded decisions using the `daily` tier from `models/roster.json`) or `difficulty: "frontier"` (for high-impact architecture/product forks using the `frontier` tier), and populate `modelsUsed` with the resolved model IDs that reviewed the fork.
+  - Preselect recommended/default options (`isRecommended: true` / `isDefault: true`) only where earned, include `modelPositions` and `evidence`, attach visual context `images: [{ title, caption, path }]` where screenshots or mocks help, and set `isProject: true`, a friendly `projectName`, and `iconPath` when tied to a project.
+  - Read submitted choices and free-text notes back via `lookout_get_questionnaire_answers` (or `lookout questionnaire answers <update-uuid>`).
+- **Lookout unavailable (fallback):** Ask cleanly in chat using the available question tool, or generate an HTML questionnaire when handing off a multi-question batch.
+
 ## Worked examples
 
 `references/patterns.md` carries before-and-after pairs for the cases that recur: the question
