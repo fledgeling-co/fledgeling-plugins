@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookout icon - contact sheet &amp; audit</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 40px; background: #0b1418; color: #d7e3e7; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
+  .sub { color: #7fa0aa; margin-bottom: 32px; max-width: 960px; }
+  .sheet { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 860px; }
+  th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid #1c2d33; vertical-align: middle; }
+  th { color: #7fa0aa; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .take { font-weight: 650; white-space: nowrap; }
+  .take small { display: block; font-weight: 400; color: #7fa0aa; }
+  .renders { display: flex; align-items: center; gap: 18px; }
+  .renders figure { margin: 0; text-align: center; }
+  .renders img { display: block; background: #08252e; border-radius: 8px; }
+  .renders img.zoom { image-rendering: pixelated; border: 1px solid #1c2d33; }
+  .renders figcaption { color: #7fa0aa; font-size: 11px; margin-top: 4px; }
+  .score { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+  .ship { color: #ffd98f; }
+  .fail { color: #e0826a; }
+  .verdict { max-width: 420px; color: #a9bec5; }
+  .rec { margin-top: 28px; padding: 18px 20px; border: 1px solid #2a4a54; border-radius: 12px; background: #0e1c22; max-width: 960px; }
+  .rec strong { color: #ffd98f; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rubric { margin-top: 28px; color: #7fa0aa; font-size: 12px; max-width: 960px; }
+</style>
+</head>
+<body>
+<h1>Lookout icon - contact sheet &amp; audit</h1>
+<div class="sub">Direction "The Signal Lamp" · matte charcoal-graphite Aldis shutter lantern on the warm porcelain tile with one central louver tilted open onto an ember-orange optical reflector. Grounded against four Apple 2026 porcelain exemplars (apple-31, apple-23, apple-26, apple-18) and marketplace sibling simyard. Engine B (Arrow 1.1 SVG) failed on AI Gateway budget limit ($103.59 / $100.00), so Engine A was widened to two distinct hand-authored SVG takes (A1, A2) alongside Engine C (GPT Image 2 corpus-referenced raster, squircle-masked). Every take audited directly on real renders at 1024 / 128 / 64 / 48 / 32 / 16.</div>
+
+<div class="sheet"><table>
+  <caption class="visually-hidden">Icon variation takes with renders, rubric scores and verdicts</caption>
+  <tr><th scope="col">Take</th><th scope="col">Hero at 1024, then renders at 128 / 64 / 48 / 32 / 16 css px (2&times; retina sources), plus the 16px squint magnified</th><th scope="col">Rubric</th><th scope="col">Verdict</th></tr>
+
+  <tr>
+    <td class="take ship">A1 · icon.svg<small>Hand-authored layered SVG (Circular Aldis Drum) - SHIPS</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/A1-1024.png" width="160" height="160" alt="A1 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/A1-256.png" width="128" height="128" alt="A1 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/A1-128.png" width="64" height="64" alt="A1 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/A1-96.png" width="48" height="48" alt="A1 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/A1-64.png" width="32" height="32" alt="A1 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/A1-32.png" width="16" height="16" alt="A1 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/A1-32.png" width="96" height="96" alt="A1 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score ship">11 / 12</td>
+    <td class="verdict">Passes non-negotiable checks 1-4 cleanly across all six sizes. Round 2-3 refinement salvaged Engine C's strongest lighting cues into clean vector geometry: recessed circular optical reflector bowl clipped cleanly beneath the tilted central slat, trapezoidal barrel-clearance louvers on blades 2-4 with circular chord blades top and bottom, incandescent lower inner-throat arc, and rich warm floor bloom on the house porcelain tile. At 48px and 16px the dark circle, glowing ember slit, and right shutter knob stay crisp. Passes fidelity.py structure (7 paths, 18.2 KB, 4 named layers). Loses 1 point on tactile micro-texture vs the bead-blasted raster reference.</td>
+  </tr>
+
+  <tr>
+    <td class="take fail">A2 · icon-hooded.svg<small>Hand-authored SVG alternate (Chamfered Hood) - loses</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/A2-1024.png" width="160" height="160" alt="A2 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/A2-256.png" width="128" height="128" alt="A2 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/A2-128.png" width="64" height="64" alt="A2 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/A2-96.png" width="48" height="48" alt="A2 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/A2-64.png" width="32" height="32" alt="A2 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/A2-32.png" width="16" height="16" alt="A2 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/A2-32.png" width="96" height="96" alt="A2 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score fail">8 / 12</td>
+    <td class="verdict">Engine A widening take compensating for Arrow 1.1 gateway budget exhaustion. Fails silhouette specificity and depth coherence: the rounded rectangular frame echoes the outer squircle too closely, and at 48px and 16px the wide horizontal orange glow inside a dark square housing reads closer to a toaster oven or space heater than a maritime signal lamp. Retained as an honest losing comparison.</td>
+  </tr>
+
+  <tr>
+    <td class="take">C · icon-raster-05fb2a.png<small>GPT Image 2 raster, 4 Apple 2026 exemplars (squircle-masked) - material reference</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/C-1024.png" width="160" height="160" alt="C hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/C-256.png" width="128" height="128" alt="C at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/C-128.png" width="64" height="64" alt="C at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/C-96.png" width="48" height="48" alt="C at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/C-64.png" width="32" height="32" alt="C at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/C-32.png" width="16" height="16" alt="C at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/C-32.png" width="96" height="96" alt="C 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score">9 / 12</td>
+    <td class="verdict">Best bead-blasted matte graphite grain and warm bounce nuance; served as the material reference whose circular recessed reflector, lower throat amber arc, right knob proportions, and warm porcelain floor bloom were ported into A1 across Rounds 2-3. Loses as the shipping master because it is an unlayered 1.3 MB raster (not editable SVG / Icon Composer layered), carries a faint baked-in white inner border near the squircle perimeter, and narrows its ember slit slightly at 16px compared to A1.</td>
+  </tr>
+
+</table></div>
+
+<div class="rec"><strong>Recommendation: ship A1 (icon.svg).</strong> A1 clears all four non-negotiable checks (exact Apple squircle mask, balanced grid centering with optical lift, distinctive circular Aldis signal-lamp silhouette with right shutter trigger knob, and crisp 16px survival where the bright ember bar bisects the dark circular drum cleanly on warm porcelain), passes <code>fidelity.py structure</code> (7 paths, 19 gradients, 4 filters, 4 named layers <code>bg/mid/fg/highlight</code>, 18.2 KB), and harmonizes directly with the marketplace porcelain shelf (<code>simyard</code>, <code>mac-doctor</code>). Known liabilities to revisit: (1) smooth SVG specular ramps approximate rather than replicate Engine C's fine bead-blasted aluminum micro-grain, intentionally omitting SVG turbulence noise that blurs below 48px; (2) <code>fidelity.py score</code> and LPIPS could not execute on this host because <code>numpy</code> and <code>torch</code> are not installed, so material fidelity against C was audited by direct visual inspection across all six sizes rather than by an automated LPIPS distance; (3) Engine B (Arrow 1.1 SVG) could not run because the AI Gateway API key budget was exceeded ($103.59 / $100.00), so A2 stood in as the third take.</div>
+
+<div class="rubric">Rubric: the 12-point icon audit from icon-directions.md (mask discipline, grid, silhouette, 16px identity, single light model, palette discipline, figure-ground, depth coherence, focal sizing, variant robustness, texture restraint, era fit) - checks 1-4 non-negotiable, delivery bar &ge;10/12. Raster take C audited on its squircle-masked 1024 version via <code>audit_sheet.py render --take C=icon-raster-05fb2a.png:raster-mask</code>. Renders produced by <code>audit_sheet.py render</code> (1024 / 256 / 128 / 96 / 64 / 32 sources) and verified by <code>audit_sheet.py check</code>.</div>
+</body>
+</html>
