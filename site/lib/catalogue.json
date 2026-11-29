@@ -49,7 +49,7 @@
       "id": "sending",
       "label": "Sending things to people",
       "blurb": "Work that leaves your machine and reaches somebody.",
-      "count": 2
+      "count": 3
     },
     {
       "id": "machine",
@@ -175,7 +175,8 @@
         "defer": true
       },
       "neighbours": [
-        "ship-armada"
+        "ship-armada",
+        "lookout"
       ]
     },
     {
@@ -1664,7 +1665,7 @@
       "signals": {
         "evals": true,
         "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/atlas-review/evals/EVALS.md",
-        "scripts": false,
+        "scripts": true,
         "references": 8,
         "defer": false
       },
@@ -2189,7 +2190,9 @@
         "references": 2,
         "defer": false
       },
-      "neighbours": []
+      "neighbours": [
+        "lookout"
+      ]
     },
     {
       "name": "create-story",
@@ -2489,6 +2492,47 @@
         "defer": false
       },
       "neighbours": []
+    },
+    {
+      "name": "lookout",
+      "version": "0.1.0",
+      "group": "sending",
+      "groupLabel": "Sending things to people",
+      "description": "Send updates, deployments, security alerts, builds, articles, Claude usage readings, attachments, feedback and emoji reactions to the Lookout Mac and iPhone companion app, or query the feed, mark items seen, manage topics, read the Apple Intelligence digest and trigger catch-ups through lookout-mcp or the lookout CLI.",
+      "trigger": "Send updates, deployments, security alerts, builds, articles, Claude usage readings, attachments, feedback, and emoji reactions to the Lookout Mac and iPhone companion app, or query and search the feed, mark items seen, manage topics, read the Apple Intelligence digest, and trigger catch-ups via the `lookout-mcp` MCP server or `lookout` CLI. Use whenever a user or agent wants to notify the owner on Mac or iPhone via Lookout, post a build, mock, deploy, security finding, article, or status update, upload screenshots, logs, or voice notes to Lookout, check unseen or needs-you items, configure `lookout-mcp`, or troubleshoot Lookout CLI and MCP connectivity and push notification policies. Not for writing repo progress pages (use `changelog:changelog`) or updating the portfolio manifest (use `armada-sync:armada-sync`).",
+      "blurb": "Sends agent updates, builds, security alerts, articles, attachments, and Claude usage readings to your Lookout Mac and iPhone companion app through all 15 MCP tools or 22 CLI commands. Ships a preflight script that checks the local host, bearer auth, and live MCP schema without ever printing your secret token.",
+      "readme": "lookout gives coding agents one clean contract for sending updates, builds, deploys, security alerts, articles, attachments, and Claude usage readings to your **Lookout Mac and iPhone companion app**. It covers all **15 MCP tools**, **3 MCP resources**, and **22 CLI commands and aliases**, plus a deterministic preflight script that checks host reachability, bearer auth, and the live MCP schema without ever printing your secret token.\n\n## Why it exists\n\nLong-running coding agents finish builds, hit approval blockers, and catch security issues while you're away from the terminal. Without a clear contract for the companion app, agents guess HTTP routes, inline bearer tokens into shell histories, fire urgent push alerts for routine progress notes, or stall quietly when the local Mac host isn't listening on port `9473`.\n\nThis skill keeps the agent on the sanctioned path: use `lookout-mcp` when the MCP server is registered, fall back to the `lookout` CLI in shell hooks and scripts, verify connectivity before sending, and keep push priority matched to real urgency.\n\n## How it works\n\n> **A flow diagram sits here.** It needs a renderer this page deliberately does not ship — [see it drawn on GitHub](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/lookout/README.md).\n\nAn agent using the skill follows four rules:\n\n1. **Pick the right surface.** Use `lookout-mcp` whenever its tools are loaded in the session; use the `lookout` CLI for CI steps, shell hooks, piped stdin bodies, or environments without MCP.\n2. **Verify health before guessing.** Run `scripts/lookout_preflight.py` (add `--probe-mcp` to handshake the `lookout-mcp` binary over stdio) so auth or host issues surface with clear exit codes (`0` healthy, `3` missing or rejected token, `4` host unreachable, `5` MCP schema mismatch). The script reports token source names (`flag`, `environment`, `keychain`, `fallbackFile`, `missing`) and never prints the secret value.\n3. **Match priority to real attention cost.** Routine status posts and build updates default to `priority: \"normal\"` and `actionRequired: false`. Reserve `critical` or `urgent` with `actionRequired: true` for security findings, failed production deploys, or genuine human approval blockers.\n4. **Respect host limits and built-in topics.** The nine built-in topics (`general`, `agent-updates`, `deploys`, `builds`, `security`, `usage`, `articles`, `mocks`, `feedback`) can't be deleted (the host returns HTTP `409`), uploads top out at 50 MB (HTTP `413`), and missing topics or invalid IDs return structured HTTP `404` or `400` errors.\n\nNote: Lookout's Mac host evaluates topic notification settings, quiet hours, and `needsYouOnly` before forwarding pushes through `lookout-push-relay` to APNs. Raising `priority` in a single request does not bypass the owner's configured push policy on the host.\n\n## What's inside\n\n| Path | Purpose |\n|---|---|\n| `skills/lookout/SKILL.md` | Core operating rules, transport selection, push policy guidance, auth resolution order, and troubleshooting |\n| `skills/lookout/references/mcp-reference.md` | Complete parameter and response schema for all 15 MCP tools and 3 MCP resources |\n| `skills/lookout/references/cli-reference.md` | Flags, exit codes, stdin piping, and JSON output examples for all 22 CLI commands and aliases |\n| `skills/lookout/references/use-cases.md` | Worked end-to-end recipes for builds, deploys, security alerts, mock attachments, digests, and Claude usage readings |\n| `skills/lookout/references/evidence.md` | 17-rule traceability matrix mapping every claim and constraint in the skill back to Lookout's Swift source |\n| `skills/lookout/scripts/lookout_preflight.py` | Safe preflight checker, live `lookout-mcp` stdio schema probe, and client config snippet printer (`claude`, `codex`, `cursor`, `antigravity`) |\n| `skills/lookout/scripts/test_lookout_skill.py` | Self-test suite (10 tests + 4 negative controls) verifying preflight behaviour and `SKILL.md` parity |\n\n## Install\n\n```text\n/plugin marketplace add fledgeling-co/fledgeling-plugins\n/plugin install lookout@fledgeling-plugins\n```\n\nOnce Lookout's Mac app and CLI/MCP binaries (`~/.local/bin/lookout` and `~/.local/bin/lookout-mcp`) are installed, verify the setup without exposing secrets:\n\n```bash\npython3 <skill folder>/scripts/lookout_preflight.py --probe-mcp --json\npython3 <skill folder>/scripts/lookout_preflight.py --print-mcp-config claude\n```\n\nNote: this skill operates the Lookout companion app; it does not install or build the Swift binaries themselves. If the Mac host isn't running yet, pass `--skip-network --probe-mcp` to verify the local MCP binary and token configuration offline.\n\n## Does it actually work?\n\nThe scripts and contract checks are tested; the skill's effect on an agent hasn't been measured in a live comparison yet.\n\nI chose script checks, negative controls, and a live binary probe for `0.1.0` rather than a full with-skill against without-skill agent benchmark. What was checked:\n\n- All 10 self-tests in `scripts/test_lookout_skill.py` pass against a local stub HTTP server and mock MCP servers. They cover token precedence, URL checks, secret redaction across stdout and stderr, exit codes `3` and `4`, MCP client config snippets, and `SKILL.md` parity across all 15 tools, 3 resources, 22 CLI commands, and 9 protected topics.\n- Breaking 4 safety guards inside the test suite (a leaked token, a dropped MCP tool during stdio probing, a missing CLI command, and an invalid URL scheme) tripped each matching test, so the checks can actually fail.\n- Running `lookout_preflight.py --probe-mcp --skip-network --json` against the installed `/Users/lukerhodes/.local/bin/lookout-mcp` binary on this Mac confirmed MCP protocol `2025-03-26`, server version `0.1.0`, all 15 tools, and all 3 resources with nothing missing.\n\nSix evaluation prompts (including three adversarial cases) are written in `evals/evals.json` for a future A/B comparison. [EVALS.md](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/lookout/EVALS.md) holds the full test table, live probe receipt, and caveats.\n\n## Related skills\n\n- [status-update](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/lookout/../status-update/README.md) for rendering living HTML project and portfolio dashboards\n- [changelog](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/lookout/../changelog/README.md) for recording plain-English and technical changes in `CHANGELOG.html`\n- [armada-sync](https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/lookout/../armada-sync/README.md) for keeping the portfolio manifest in sync after shipping work",
+      "license": "MIT",
+      "keywords": [],
+      "allowedTools": null,
+      "boundary": {
+        "text": "Not for writing repo progress pages (use `changelog:changelog`) or updating the portfolio manifest (use `armada-sync:armada-sync`).",
+        "referrals": [
+          {
+            "name": "changelog",
+            "here": true
+          },
+          {
+            "name": "armada-sync",
+            "here": true
+          }
+        ]
+      },
+      "examplePrompts": [],
+      "icon": "/icons/lookout.png",
+      "install": "/plugin install lookout@fledgeling-plugins",
+      "repoUrl": "https://github.com/fledgeling-co/fledgeling-plugins/tree/main/plugins/lookout",
+      "signals": {
+        "evals": true,
+        "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/lookout/EVALS.md",
+        "scripts": true,
+        "references": 4,
+        "defer": false
+      },
+      "neighbours": [
+        "changelog",
+        "armada-sync"
+      ]
     }
   ]
 }

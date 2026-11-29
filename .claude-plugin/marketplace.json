@@ -773,6 +773,17 @@
       },
       "source": "./plugins/guide-craft",
       "category": "development"
+    },
+    {
+      "name": "lookout",
+      "description": "Send updates, deployments, security alerts, builds, articles, Claude usage readings, attachments, feedback and emoji reactions to the Lookout Mac and iPhone companion app, or query the feed, mark items seen, manage topics, read the Apple Intelligence digest and trigger catch-ups through lookout-mcp or the lookout CLI.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Fledgeling",
+        "email": "lukerhodes27@gmail.com"
+      },
+      "source": "./plugins/lookout",
+      "category": "development"
     }
   ]
 }

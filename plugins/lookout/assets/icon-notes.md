@@ -17,3 +17,8 @@
 - Hue families: 2 (cool slate-graphite neutral hardware + warm ember-orange signal beam) on warm porcelain ground.
 - Light direction: Single top-left key light (`cx=0.30, cy=0.12`) across ground, bezel bevel, shutter slats, and floor contact shadow; secondary localized warm bounce strictly from the open central shutter onto the lower slats and porcelain floor immediately underneath.
 - Structural bounds: exact Apple squircle from `plugins/create-mac-icon/assets/squircle-path.txt`, named groups `bg` / `mid` / `fg` / `highlight`, zero `<image>` embeds, <=400 paths, <=200KB.
+
+## Shelf Check Decision (2026-11-29)
+- `shelf_check.py` flagged `lookout` against four icons above 0.80 on 16x16 mean-centred luminance correlation (`mockup-fidelity` 0.853, `tui-craft` 0.843, `better-goal` 0.828, `eli5` 0.824), because all five centre a dark mass on the warm porcelain tile.
+- Inspected all four side by side directly: `lookout` (front-facing circular Aldis signal drum with right-hand shutter knob and full-width horizontal glowing ember slit) is visually distinct at every size from `mockup-fidelity` (two offset overlapping squares + crop mark), `tui-craft` (wide rounded-rectangle terminal panel with small central cursor), `better-goal` (stopwatch dial with top-left pusher, orange upper arc, and cream needle), and `eli5` (3D oblique cutaway cylinder with copper pie wedge). All four pairs recorded in `shelf_check.py` `DECIDED`.
+
