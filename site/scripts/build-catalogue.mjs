@@ -103,7 +103,7 @@ const GROUP_OF = {
   "create-skill": "authoring", "improve-skill": "authoring", geminify: "authoring",
 
   // Sending things to people.
-  "email-digest": "sending", "mac-design-digest": "sending",
+  "email-digest": "sending", lookout: "sending", "mac-design-digest": "sending",
 
   // Looking after your Mac.
   harbourmaster: "machine", "mac-doctor": "machine", simyard: "machine",

@@ -6,7 +6,7 @@
 Built and used daily by <a href="https://github.com/lprhodes">Luke Rhodes</a>; shipped when they've earned it.</p>
 
 <p align="center">
-  <img alt="66 skills" src="https://img.shields.io/badge/skills-66-C4622D">
+  <img alt="70 skills" src="https://img.shields.io/badge/skills-70-C4622D">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6B665D">
 </p>
 
@@ -620,6 +620,14 @@ _Work that leaves your machine and reaches somebody._
 ### [email-digest](plugins/email-digest/README.md)
 
 Builds an email digest people actually read. When one gets called unreadable the instinct is fewer items, and the evidence says that is the wrong fix, so it ranks them instead and leaves the count alone. Sixteen checks for the things that break email silently.
+
+<br clear="left" />
+
+<a href="plugins/lookout/README.md"><img src="plugins/lookout/assets/icon-256.png" align="left" width="110" alt="" /></a>
+
+### [lookout](plugins/lookout/README.md)
+
+Sends agent updates, builds, security alerts, articles, attachments, and Claude usage readings to your Lookout Mac and iPhone companion app through all 15 MCP tools or 22 CLI commands. Ships a preflight script that checks the local host, bearer auth, and live MCP schema without ever printing your secret token.
 
 <br clear="left" />
 

@@ -1,0 +1,40 @@
+{
+  "takes": {
+    "A1": {
+      "source": "icon.svg",
+      "kind": "svg",
+      "source_sha256": "4ede301c3a3bbbf606fe24a36bd7850801f5653199a1a06029bd28efa3e37a50",
+      "source_mtime": 1795918839.816472,
+      "rendered_at": 1795918840.38611
+    },
+    "A2": {
+      "source": "icon-hooded.svg",
+      "kind": "svg",
+      "source_sha256": "a4ccd67c9a7ff1d0bb107ee83bc02a614f4b77ac92443e05b3a5f9e641616734",
+      "source_mtime": 1795918839.8165882,
+      "rendered_at": 1795918840.566472
+    },
+    "C": {
+      "source": "icon-raster-05fb2a.png",
+      "kind": "raster-mask",
+      "source_sha256": "8e3da36723a19c48976835c4e5e8cacb72d1fc3a5ab183897207ebaeb002a360",
+      "source_mtime": 1795918522.4429173,
+      "rendered_at": 1795918840.8808022
+    }
+  },
+  "sizes": [
+    1024,
+    256,
+    128,
+    96,
+    64,
+    32
+  ],
+  "display": {
+    "256": 128,
+    "128": 64,
+    "96": 48,
+    "64": 32,
+    "32": 16
+  }
+}

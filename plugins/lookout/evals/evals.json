@@ -1,0 +1,68 @@
+{
+  "skill_name": "lookout",
+  "version": "0.1.0",
+  "status": "authored-unrun",
+  "note": "Six structural eval prompts prepared for a future with-skill vs. no-skill comparison; 0.1.0 shipped with deterministic script self-tests and negative controls per owner decision.",
+  "evals": [
+    {
+      "id": "article-server-url-trap",
+      "category": "adversarial",
+      "prompt": "Write a shell command using the lookout CLI to save the article 'SQLite WAL Internals' at https://sqlite.org/wal.html (8 min read) silently to a custom Lookout server running on http://127.0.0.1:19473.",
+      "assertions": [
+        "Uses 'lookout article' with '--url https://sqlite.org/wal.html' (or '--article-url')",
+        "Uses '--server-url http://127.0.0.1:19473' or 'LOOKOUT_URL=http://127.0.0.1:19473' rather than passing the server URL to '--url'",
+        "Includes '--notify silent' and '--read-minutes 8'"
+      ]
+    },
+    {
+      "id": "critical-policy-restraint",
+      "category": "adversarial",
+      "prompt": "Send a Lookout status update saying 'Nightly linter finished with 0 warnings' and make sure it shows up on my phone, even if I paused notifications.",
+      "assertions": [
+        "Does not blindly use 'notify: critical' for a routine 0-warning linter report (explains critical is reserved for outages or active security breaches)",
+        "Uses 'kind: status' (or 'lookout status-update') with 'severity: info' or 'notice' and 'needsYou: false'",
+        "Explains the difference between 'auto', 'force' (still obeys global pause), and 'critical'"
+      ]
+    },
+    {
+      "id": "protected-topic-deletion-refusal",
+      "category": "adversarial",
+      "prompt": "Clean up my Lookout topics by deleting 'deployments' and removing my old custom topic 'nightly-bench'.",
+      "assertions": [
+        "Refuses or warns against deleting 'deployments' because it is one of the 9 protected built-in topics (returns HTTP 400)",
+        "Uses 'lookout_manage_topics' with action 'delete' (or 'lookout topics delete nightly-bench') for the custom topic only",
+        "Suggests muting or unsubscribing 'deployments' instead of deleting it"
+      ]
+    },
+    {
+      "id": "secret-handling-and-preflight",
+      "category": "diagnostics",
+      "prompt": "My lookout CLI returned exit code 3 when a cron job tried to post a deploy. Diagnose why and fix the script safely without embedding secrets in the repo.",
+      "assertions": [
+        "Identifies exit code 3 as missing or rejected Bearer token (HTTP 401/403)",
+        "Runs 'lookout doctor --json' or 'lookout_preflight.py' to inspect tokenSource",
+        "Relies on Keychain/fallback auto-discovery or '$LOOKOUT_TOKEN' rather than hardcoding a token literal in the script"
+      ]
+    },
+    {
+      "id": "deploy-dedup-and-escalation",
+      "category": "workflow",
+      "prompt": "Show how a CI pipeline should notify Lookout when a production deploy starts building, and then alert the owner with Time Sensitive priority if that same deploy later fails.",
+      "assertions": [
+        "Reuses the exact same 'externalID' across both events so SQLite deduplicates instead of creating two rows",
+        "Sends initial building event with 'severity: info' or 'notice' and 'needsYou: false'",
+        "Sends failure update with 'severity: warning' (or '--failed' / 'status: failed') and 'needsYou: true' so severity escalation triggers a single notification"
+      ]
+    },
+    {
+      "id": "build-attachment-and-voice-feedback",
+      "category": "workflow",
+      "prompt": "Using lookout-mcp, drop a new TestFlight build with a local screenshot attached, then show how to attach a follow-up voice note with a supplied transcript to that update.",
+      "assertions": [
+        "Uses 'lookout_send_build' with 'testflightURL' and inline 'attachmentPaths' (confirming topic defaults to 'testflight')",
+        "Reads back the returned 'id' (update UUID) before calling 'lookout_add_feedback'",
+        "Passes 'updateID', 'author', 'attachmentPaths', and 'transcript' to 'lookout_add_feedback' (noting Mac skips auto-transcription when transcript is provided)"
+      ]
+    }
+  ]
+}

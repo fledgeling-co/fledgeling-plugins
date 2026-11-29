@@ -145,6 +145,35 @@ FLAG = 0.80
 # is wired into site/scripts/check-conformance.mjs, where any genuinely new
 # collision now fails the build.
 DECIDED: dict[frozenset[str], str] = {
+    frozenset(("lookout", "mockup-fidelity")): (
+        "0.853 and a clean false positive of the 16x16 luminance correlation. Looked at side by "
+        "side at 1024, 48 and 16px: lookout is a circular matte charcoal Aldis signal drum with "
+        "a right-hand spherical shutter knob and a bold full-width glowing horizontal ember slit "
+        "bisecting its equator; mockup-fidelity is two offset overlapping rounded squares (warm "
+        "terracotta behind translucent smoky glass) with a top-left crop mark. Distinct shapes, "
+        "distinct silhouettes, and unrelated browse groups (sending vs checking). Decided 2026-11-29."
+    ),
+    frozenset(("lookout", "tui-craft")): (
+        "0.843 and a clean false positive for the same mass-on-porcelain reason. Looked at side "
+        "by side at 1024, 48 and 16px: lookout is a circular drum with a right-hand lever knob "
+        "and a full-width bright horizontal ember aperture; tui-craft is a wide dark rounded-rectangle "
+        "terminal panel with grid lines and a small central cursor block. Distinct devices and "
+        "unrelated browse groups (sending vs making). Decided 2026-11-29."
+    ),
+    frozenset(("better-goal", "lookout")): (
+        "0.828 and a clean false positive of the 16x16 luminance correlation. Looked at side by "
+        "side at 1024, 48 and 16px: better-goal is a dark stopwatch dial with a top-left pusher, "
+        "an orange upper-rim sector, and a cream pointer needle; lookout is a front-facing Aldis "
+        "shutter lantern with a right-hand knob and a horizontal central ember slit. Distinct "
+        "devices and browse groups (long-runs vs sending). Decided 2026-11-29."
+    ),
+    frozenset(("eli5", "lookout")): (
+        "0.824 and a clean false positive for the same dark-round-mass-on-porcelain reason. "
+        "Looked at side by side at 1024, 48 and 16px: eli5 is a 3D oblique cutaway cylinder with "
+        "an open copper pie wedge facing bottom-right; lookout is a flat front-facing circular "
+        "shutter drum with a right-hand lever knob and horizontal glowing ember bar. Distinct "
+        "devices and browse groups (making vs sending). Decided 2026-11-29."
+    ),
     frozenset(("demo-video-craft", "eli5")): (
         "0.852. Both are a dark mass on porcelain with the family's one vermilion accent, so the "
         "16x16 correlation reads the shared value layout. Looked at side by side at 256, 32 and "
