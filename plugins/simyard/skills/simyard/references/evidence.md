@@ -26,6 +26,7 @@ these. "Measured here" is the reference Mac (Xcode 27.2, build 27B52; iOS 26.5,
 | Wallpaper snapshot cache | 38.9 GB across 42 devices; 17.5 to 18.9 GB on shut-down devices unused for a day | `release` and `tidy` clear it |
 | DerivedData | 342 folders, 261 for one project | `-derivedDataPath DerivedData.noindex` |
 | Newest runtime overall | iOS 27.1 supported only iPhone Duo | `init` picks the newest runtime that supports each type |
+| Retire's name search | One grep per device name over ~/Dev and ~/DevEx hit its timeout for every device; one batched grep was still running at 10 minutes; ripgrep took 10 s for 59 devices. Searching docs and evidence JSON kept 28 idle devices nothing boots; launch files only kept 3 | `references_many` batches the names, prefers ripgrep, and searches only launch files |
 | Transient "unavailable" | Within an hour the iOS 27.1 image was re-registered and unmounted while `simctl runtime list` showed it Ready; its 16 devices read "runtime profile not found using System match policy" | Never `simctl delete unavailable`; `tidy` deletes only devices whose runtime has no image |
 | Xcode bridge and config | `mcpbridge` in Xcode 27.2's developer directory; `CodingAssistant/ClaudeAgentConfig/skills`, `codex`, an empty `mcp-servers.json` | `references/xcode-agents.md` |
 | RocketSim | App at `/Applications/RocketSim.app`, CLI at `/opt/homebrew/bin/rocketsim` | Routing UI driving to RocketSim |

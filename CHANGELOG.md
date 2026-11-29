@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 ## 2026-11-29
 
+### simyard 0.1.2: retire finishes, and the pool gets the base iPad
+
+On the first real `retire --code ~/Dev --code ~/DevEx`, one grep per device name hit its timeout for every device, and a timeout counts as named, so nothing could be retired; a single batched grep was still running at 10 minutes. `references_many` now searches all names in one pass with ripgrep when it is installed (10 s for 59 devices here) and grep otherwise. It also searches only files that boot a simulator or tell an agent to: launch scripts, build and CI config, schemes and test plans, `package.json`, `scripts/` folders and `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`. Searching docs and evidence JSON had kept 28 idle devices that nothing boots; the narrowed search kept 3. `init`'s `ipad` kind now resolves to the base iPad Pro 11-inch (M5) rather than its "(16GB)" variant. Used on this Mac: a pool of 4 iPhone 18 Pro, 2 iPad Pro 11-inch (M5) and 2 iPhone Duo on iOS 27.2, and 36 idle devices (68.4 GB) retired; 15 tests pass.
+
 ### simyard 0.1.1: tidy checks open files once per simulator
 
 `tidy` and `release` ran `lsof +D` once per wallpaper snapshot folder, and lsof scans every process's open files on each call, so a real `tidy --apply` over 18 shut-down simulators was still running after 13 minutes. They now run one `lsof` per simulator's poster store and skip any cache folder holding an open file; an lsof that cannot finish keeps every folder. A new test holds a cache file open and checks `tidy --apply` keeps it, then clears it once closed (15 of 15 pass).
