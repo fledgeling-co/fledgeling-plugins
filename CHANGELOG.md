@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 ## 2026-11-29
 
+### simyard 0.1.1: tidy checks open files once per simulator
+
+`tidy` and `release` ran `lsof +D` once per wallpaper snapshot folder, and lsof scans every process's open files on each call, so a real `tidy --apply` over 18 shut-down simulators was still running after 13 minutes. They now run one `lsof` per simulator's poster store and skip any cache folder holding an open file; an lsof that cannot finish keeps every folder. A new test holds a cache file open and checks `tidy --apply` keeps it, then clears it once closed (15 of 15 pass).
+
 ### simyard 0.1.0: one shared pool of eight simulators for every agent
 
 A new plugin that keeps every agent on a Mac to one pool of at most 8 iOS simulators. `scripts/simyard.py` creates the pool (6 iPhone and 2 iPad by default, each on the newest runtime that supports its type), leases a device per agent with an atomic lock, boots it, and on release uninstalls user apps, resets the keychain, shuts it down and clears its wallpaper snapshot cache. `preflight` refuses a boot at 8 booted or under 25% free memory; `retire` lists shut-down devices outside the pool for deletion behind `--apply`; `tidy` deletes only devices whose runtime image is missing, by UDID, after the iOS 27.1 image on the reference Mac was re-registered and unmounted while installed and its 16 devices read unavailable. When the simyard-mcp server (fledgeling-co/simyard-mcp 0.1.0) is available, the skill tells agents to take their simulator from its queue instead: time-boxed turns, check-in TTLs, a long-poll wait, and a `turn_over` answer when a turn runs out while someone waits; the two share the pool file and leases. The design is sim-guard's (MIT) with the limit raised from 2 to 8 and leases added; the Xcode steps follow Apple's two agent articles, and UI driving routes to RocketSim's bundled skill. The user chose script checks only: 14 self-tests against a fake `xcrun` pass, 4 mutants of the safety guards are each caught, and no with-skill comparison was run, which `EVALS.md` says.

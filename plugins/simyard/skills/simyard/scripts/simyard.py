@@ -477,11 +477,32 @@ def user_apps(udid):
     return sorted(b for b, info in apps.items() if info.get("ApplicationType") == "User")
 
 
+def open_paths(root, bound=60):
+    """Every open file under root, from one lsof walk, or None when lsof could not
+    finish. lsof scans every process's open files on each call (about 2 s here),
+    so one call per device instead of one per cache folder took a 15-minute tidy
+    of 18 devices down to seconds."""
+    lsof = shutil.which("lsof") or "/usr/sbin/lsof"
+    try:
+        p = subprocess.run([lsof, "-nP", "+D", root], capture_output=True, text=True, timeout=bound)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    if p.returncode not in (0, 1):
+        return None
+    # lsof reports resolved paths (/private/var/...), so callers compare realpaths.
+    return [os.path.realpath(line.split(None, 8)[-1]) for line in p.stdout.splitlines()[1:] if line.strip()]
+
+
 def clear_snapshots(udid):
+    dirs = snapshot_dirs(udid)
+    if not dirs:
+        return 0
+    held = open_paths(os.path.join(DEVICES_DIR, udid, POSTER_STORE))
     freed = 0
-    for path in snapshot_dirs(udid):
-        if held_open(path):
-            say("kept %s: something holds it open" % path)
+    for path in dirs:
+        real = os.path.realpath(path)
+        if held is None or any(h == real or h.startswith(real + os.sep) for h in held):
+            say("kept %s: %s" % (path, "lsof could not finish" if held is None else "something holds it open"))
             continue
         freed += dir_kb(path)
         shutil.rmtree(path, ignore_errors=True)

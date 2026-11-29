@@ -617,7 +617,7 @@
     },
     {
       "name": "simyard",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "group": "machine",
       "groupLabel": "Looking after your Mac",
       "description": "One shared pool of at most 8 iOS simulators for every agent on a Mac. Agents lease a device, pass its UDID to xcodebuild, the Xcode MCP server and RocketSim, and release it when the task ends; nothing boots, creates or clones a simulator outside the pool, and nothing touches a device another agent holds. Includes the disk rules that keep simulators from filling the Mac and the setup that gives coding agents access to Xcode.",
@@ -1664,7 +1664,7 @@
       "signals": {
         "evals": true,
         "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/atlas-review/evals/EVALS.md",
-        "scripts": true,
+        "scripts": false,
         "references": 8,
         "defer": false
       },
