@@ -547,7 +547,7 @@ CODE_FILES = ["*.sh", "*.bash", "*.zsh", "Makefile", "Fastfile", "Appfile", "*.x
               "*.xcconfig", "*.yml", "*.yaml", "package.json", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
               "**/scripts/**"]
 SKIP_DIRS = [".git", "node_modules", "DerivedData", "DerivedData.noindex", ".worktrees", "worktrees", ".build",
-             "Pods", "dist", "build", ".next", ".turbo", "vendor", ".venv", "venv"]
+             "Pods", "SourcePackages", "dist", "build", ".next", ".turbo", "vendor", ".venv", "venv"]
 
 
 def references_many(names, dirs, bound=600):
@@ -566,23 +566,32 @@ def references_many(names, dirs, bound=600):
     try:
         rg = shutil.which("rg")
         if rg:
-            # ripgrep covered ~/Dev and ~/DevEx in 23 s on the reference Mac, where grep
-            # was still running at 10 minutes; it also skips what each repo git-ignores.
-            args = [rg, "--no-heading", "-H", "-o", "-F", "-f", pattern_file]
+            # ripgrep covered ~/Dev and ~/DevEx in 10 s on the reference Mac, where grep
+            # was still running at 10 minutes. --hidden so .github/workflows is searched.
+            args = [rg, "--no-heading", "-H", "--hidden", "-F", "-f", pattern_file, "-g", "!.git/**"]
             args += sum((["-g", g] for g in CODE_FILES), [])
             args += sum((["-g", "!**/%s/**" % d] for d in SKIP_DIRS), [])
         else:
-            args = ["grep", "-rIoF", "-f", pattern_file]
+            args = ["grep", "-rIHF", "-f", pattern_file]
             args += ["--include=%s" % g for g in CODE_FILES] + ["--exclude-dir=%s" % d for d in SKIP_DIRS]
         for d in dirs:
             try:
                 p = subprocess.run(args + ["--", d], capture_output=True, text=True, timeout=bound)
             except subprocess.TimeoutExpired:
                 return None
+            # 0 found, 1 nothing found; anything else is a search that did not finish
+            # cleanly, and a partial search must not let a named device be deleted.
+            if p.returncode not in (0, 1):
+                return None
+            # Whole matching lines, not -o matches: with -o, "Rex Duo" can be reported
+            # where the line says "Rex Duo 2", and the longer name then reads as unused.
             for line in p.stdout.splitlines():
-                path, _, match = line.rpartition(":")
-                if match in names and match not in found:
-                    found[match] = path
+                path, sep, text = line.partition(":")
+                if not sep:
+                    continue
+                for name in names:
+                    if name not in found and name in text:
+                        found[name] = path
     finally:
         os.unlink(pattern_file)
     return found

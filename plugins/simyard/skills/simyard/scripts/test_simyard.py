@@ -278,6 +278,20 @@ class Simyard(unittest.TestCase):
         names = sorted(d["name"] for d in self.devices())
         self.assertEqual(names, ["Booted One", "Fresh One", "Named In Script", "Simyard iPhone 1"], r.stdout)
 
+    def test_retire_keeps_a_name_hidden_by_a_prefix_or_in_ci(self):
+        code = os.path.join(self.tmp, "code")
+        os.makedirs(os.path.join(code, ".github", "workflows"))
+        with open(os.path.join(code, "run.sh"), "w") as f:
+            f.write('xcodebuild -destination "name=Rex Duo 2"\n')
+        with open(os.path.join(code, ".github", "workflows", "ci.yml"), "w") as f:
+            f.write("destination: name=CI Phone\n")
+        self.write_state([self.outside("Rex Duo"), self.outside("Rex Duo 2"), self.outside("CI Phone")])
+        self.run_sy("init", "--spec", "iphone:1")
+        self.run_sy("retire", "--apply", "--code", code)
+        names = sorted(d["name"] for d in self.devices())
+        # "Rex Duo" is a prefix of a named device, so it is kept too: the search errs towards keeping.
+        self.assertEqual(names, ["CI Phone", "Rex Duo", "Rex Duo 2", "Simyard iPhone 1"])
+
     def test_tidy_clears_only_idle_shut_down_caches(self):
         idle, fresh, booted = (self.outside(n, state=s, used=u) for n, s, u in
                                (("Idle", "Shutdown", OLD), ("Fresh", "Shutdown", now_iso(1)), ("On", "Booted", OLD)))
