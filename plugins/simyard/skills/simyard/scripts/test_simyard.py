@@ -297,6 +297,16 @@ class Simyard(unittest.TestCase):
         self.assertIn("Unmatched", names)
         self.assertNotIn("simctl delete unavailable", self.calls())
 
+    def test_tidy_keeps_a_cache_that_is_held_open(self):
+        idle = self.outside("Idle")
+        self.write_state([idle])
+        path = self.snapshot(idle["udid"])
+        with open(os.path.join(path, "snap.bin"), "rb"):
+            self.run_sy("tidy", "--apply")
+            self.assertTrue(os.path.exists(path))
+        self.run_sy("tidy", "--apply")
+        self.assertFalse(os.path.exists(path))
+
     def test_status_json_reports_the_pool_and_outsiders(self):
         self.write_state([self.outside("Theirs", state="Booted")])
         self.run_sy("init", "--spec", "iphone:2")
