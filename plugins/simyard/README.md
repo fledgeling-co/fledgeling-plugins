@@ -4,7 +4,7 @@
 
 <h1 align="center"><img src="assets/icon-128.png" alt="" width="34" valign="middle" /> simyard</h1>
 <p align="center">
-  <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-D33C21">
+  <img alt="Version 0.1.2" src="https://img.shields.io/badge/version-0.1.2-D33C21">
   <img alt="SWE skill: simulators" src="https://img.shields.io/badge/SWE_skill-simulators-434A55">
   <img alt="Pool: 8" src="https://img.shields.io/badge/pool-8-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">

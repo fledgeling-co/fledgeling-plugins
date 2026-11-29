@@ -66,7 +66,7 @@ did; `status --json` is the machine-readable view.
 | `preflight` | Exit 1 when 8 devices are booted (pool or not) or free memory is under 25%. |
 | `acquire [--kind iphone\|ipad\|<type>]` | Leases a shut-down pool device, boots it, prints `ACQUIRED <udid> <name>`. The same owner asking again gets the same device back. |
 | `release <udid> [--keep-apps]` | Uninstalls user apps, resets the keychain, shuts the device down, clears its wallpaper snapshot cache, drops the lease. |
-| `retire [--code DIR] [--apply]` | Lists shut-down devices outside the pool, unused for a day and not named in the code folders; deletes them only with `--apply`. |
+| `retire [--code DIR] [--apply]` | Lists shut-down devices outside the pool, unused for a day and not named by anything that boots a simulator in the code folders (launch scripts, build and CI config, schemes, `package.json`, `scripts/` folders, `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`); deletes them only with `--apply`. Uses ripgrep when installed. |
 | `tidy [--apply]` | Lists devices whose runtime is gone and wallpaper caches on shut-down devices unused for a day; clears them only with `--apply`. |
 
 Settings are environment variables: `SIMYARD_CAP` (8), `SIMYARD_MIN_FREE_PCT`

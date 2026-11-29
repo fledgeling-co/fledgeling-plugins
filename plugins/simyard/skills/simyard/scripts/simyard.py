@@ -219,7 +219,9 @@ KIND_PATTERNS = {
     # layout is most often checked on. A project that needs another device names
     # it in the spec, e.g. "iPhone Duo:1".
     "iphone": re.compile(r"^iPhone \d+ Pro$"),
-    "ipad": re.compile(r"^iPad Pro 11-inch"),
+    # The base model: "iPad Pro 11-inch (M5)", not its "(16GB)" or "(1TB)" variants,
+    # which share a minimum runtime and would otherwise win the sort by name.
+    "ipad": re.compile(r"^iPad Pro 11-inch( \(M\d+\))?$"),
 }
 
 
@@ -536,23 +538,68 @@ def cmd_release(a):
     say("RELEASED %s%s" % (a.udid, "; cleared %d KB of wallpaper snapshots" % freed if freed else ""))
 
 
-def references_in(name, dirs):
-    """Files under the code folders that name the device, so a script that boots it by name is not broken."""
-    hits = []
-    for d in dirs:
-        try:
-            p = subprocess.run(["grep", "-rIlF", "--exclude-dir=.git", "--exclude-dir=node_modules",
-                                "--exclude-dir=DerivedData", "--exclude-dir=DerivedData.noindex",
-                                "--", name, d], capture_output=True, text=True, timeout=60)
-            hits += [l for l in p.stdout.splitlines() if l][:3]
-        except subprocess.TimeoutExpired:
-            hits.append("%s (search timed out; treated as named)" % d)
-    return hits
+# Files that boot a simulator by name, or tell an agent to: launch scripts, build and CI
+# config, Xcode schemes and test plans, package.json scripts, scripts/ folders, and the
+# instruction files agents follow. Docs, logs, evidence JSON and test fixtures mention
+# device names all the time without depending on them; on the reference Mac, searching
+# those kept 28 idle simulators that nothing boots.
+CODE_FILES = ["*.sh", "*.bash", "*.zsh", "Makefile", "Fastfile", "Appfile", "*.xcscheme", "*.xctestplan",
+              "*.xcconfig", "*.yml", "*.yaml", "package.json", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
+              "**/scripts/**"]
+SKIP_DIRS = [".git", "node_modules", "DerivedData", "DerivedData.noindex", ".worktrees", "worktrees", ".build",
+             "Pods", "SourcePackages", "dist", "build", ".next", ".turbo", "vendor", ".venv", "venv"]
+
+
+def references_many(names, dirs, bound=600):
+    """Map each device name to the first script, config or doc under the code folders that
+    names it, from one grep pass for all names. A search per name over a large tree hit its
+    timeout for every device, and a timeout has to count as named, so nothing could be
+    retired. Returns None when the search could not finish: every name then counts as named."""
+    import tempfile
+    names = sorted(set(names))
+    if not names or not dirs:
+        return {}
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+        f.write("\n".join(names) + "\n")
+        pattern_file = f.name
+    found = {}
+    try:
+        rg = shutil.which("rg")
+        if rg:
+            # ripgrep covered ~/Dev and ~/DevEx in 10 s on the reference Mac, where grep
+            # was still running at 10 minutes. --hidden so .github/workflows is searched.
+            args = [rg, "--no-heading", "-H", "--hidden", "-F", "-f", pattern_file, "-g", "!.git/**"]
+            args += sum((["-g", g] for g in CODE_FILES), [])
+            args += sum((["-g", "!**/%s/**" % d] for d in SKIP_DIRS), [])
+        else:
+            args = ["grep", "-rIHF", "-f", pattern_file]
+            args += ["--include=%s" % g for g in CODE_FILES] + ["--exclude-dir=%s" % d for d in SKIP_DIRS]
+        for d in dirs:
+            try:
+                p = subprocess.run(args + ["--", d], capture_output=True, text=True, timeout=bound)
+            except subprocess.TimeoutExpired:
+                return None
+            # 0 found, 1 nothing found; anything else is a search that did not finish
+            # cleanly, and a partial search must not let a named device be deleted.
+            if p.returncode not in (0, 1):
+                return None
+            # Whole matching lines, not -o matches: with -o, "Rex Duo" can be reported
+            # where the line says "Rex Duo 2", and the longer name then reads as unused.
+            for line in p.stdout.splitlines():
+                path, sep, text = line.partition(":")
+                if not sep:
+                    continue
+                for name in names:
+                    if name not in found and name in text:
+                        found[name] = path
+    finally:
+        os.unlink(pattern_file)
+    return found
 
 
 def retire_candidates(code_dirs):
     devs, _, _, pool_ids, _ = gather()
-    go, keep = [], []
+    go, keep, maybe = [], [], []
     for d in devs:
         if d["udid"] in pool_ids:
             continue
@@ -562,11 +609,15 @@ def retire_candidates(code_dirs):
         elif idle is not None and idle < 1:
             keep.append((d, "used %.0f h ago" % (idle * 24)))
         else:
-            named = references_in(d["name"], code_dirs) if code_dirs else []
-            if named:
-                keep.append((d, "named in %s; erase it or move the project to the pool first" % named[0]))
-            else:
-                go.append(d)
+            maybe.append(d)
+    named = references_many([d["name"] for d in maybe], code_dirs) if code_dirs else {}
+    for d in maybe:
+        if named is None:
+            keep.append((d, "the name search did not finish; treated as named"))
+        elif d["name"] in named:
+            keep.append((d, "named in %s; erase it or move the project to the pool first" % named[d["name"]]))
+        else:
+            go.append(d)
     return go, keep
 
 
