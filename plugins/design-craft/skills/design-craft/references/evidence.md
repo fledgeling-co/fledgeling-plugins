@@ -401,3 +401,53 @@ The six Group F worlds and three recipe files in `aesthetic-worlds/` are this sk
 ## 13. The fallback engine, agent-browser, probed 2026-11-22
 
 The user named Vercel's agent-browser as the fallback when Obscura cannot do a check, replacing the earlier rule that no second engine be used. Every capability claim about it in this skill comes from one probe on this machine on 22 Nov 2026: `agent-browser` 0.43.0 driving Chrome for Testing, a fixture served on a loopback port, one named session. Measured: CSS animation runs (`getAnimations().length` 1; `margin-left` 161 → 209px over 800ms); `set media light reduced-motion` makes the reduced-motion query true and the guarded animation compute to `none`; the default colour scheme reported dark before any `set media`; `pdf` applies `@media print` (print-only text present, screen-only text absent in the PDF); a Google Fonts face reports loaded; shorthand `padding` and `borderRadius` compute correctly; `ch` inside `minmax()` resolves; `checkValidity()` fails an empty required email and a malformed one; a real `press Escape` closes a native `<dialog>`; `eval --stdin` awaits an async function; `screenshot --full` at `set viewport 1280 800 2` writes 2560×6644px for a 3322px page; `record start --contact-sheet` writes a video and a contact sheet with `ffmpeg` present. Not measured: pseudo-element computed styles, `getBBox()`, native radio rendering and frame timing. `n=1` on one machine; re-probe after an agent-browser upgrade before relying on a row.
+
+## 14. ai-design-skills re-read, snapshot 456d9e0, 2026-11-30
+
+The user asked for `elayadesign/ai-design-skills` to be reviewed again. §9 imported conversion
+structure from its July snapshot `1c1e97c`; since then it added named text styles, content-realism
+and ship-requirement rules, a `figma-designer` skill, and a CI validator for SKILL.md frontmatter
+(HEAD `456d9e0`, 2 Nov 2026). Taken, each as mechanism rather than values:
+
+- **Nested radius** (`inner = outer − gap`, applied when the gap is under 32 and the result is
+  over 2), from both of its skills. Now `hierarchy-rhythm-review.md` Lens 2 item 11 with
+  `scripts/nested-radius-probe.js`. Tier: practitioner rule; the probe itself is **measured**: on
+  30 Nov 2026 a five-case fixture (concentric, equal radii, gap ≥ 32, pill in pill, circle in
+  circle) returned the one intended finding in Obscura 0.2.0 and in agent-browser 0.43.0, and
+  Obscura read `borderTopLeftRadius` correctly as a longhand.
+- **Gradient text checked at its weak end** ("check contrast at the lightest end of the
+  gradient"). Testing that against `design-lint.py` found the gate silently skipping gradient
+  text: `color: transparent` parsed to nothing and the rule was dropped without a finding, which
+  contradicted the gate's own tri-state claim. The new `contrast-gradient-text` check samples 21
+  points per segment, because red to green on black dips to 3.95:1 a quarter of the way along,
+  below both stops. Tier: **measured** on four fixtures, recorded in the 1.7.0 changelog. The same
+  test exposed a selector-parsing bug that hid a declared body ground in any one-line file; fixed
+  in `rule_blocks`, with the eval scorecard unchanged at 23 of 25.
+- **Named text-style roles, two-layer colour with role names and state suffixes, components
+  binding only to the semantic layer, and every Type × State cell of a component present.** Now
+  `design-system-author.md` Phases 2 and 6. Its 26 role names and their pixel values were not
+  imported; the convention is the mechanism.
+- **Headline breaks at meaningful points, a 400ms cap on a menu's stagger, one face per person
+  and varied dates in sample data.** Now `typesetting.md`, `motion-design.md` and
+  `ai-slop-check.md` §14.
+- **Its mandated parts as evidence of a default.** The gradient-fade hero heading, the floating
+  blurred nav, the word-by-word scroll-lit tagline and the four-font whitelist are required on
+  every page it builds, so they are recorded in `ai-slop-check.md` §9 as parts to count, not
+  adopted. Tier: one public skill's text, read directly; how many sites ship it is not measured.
+
+Declined, with the reason:
+
+- **Snap off-scale sizes to the step below.** It conflicts with SKILL.md §4, which treats a
+  matched system's resolved values as data.
+- **The font, icon and dark-background whitelists, no italics, no hyphens, no periods in a hero
+  heading, no eyebrow by default, flat backgrounds only.** House style. Adopting them would swap
+  one default for another, which is what §9 exists to prevent.
+- **The `figma-designer` procedure.** It drives the Figma MCP's `use_figma`, which is not
+  installed on this machine, so nothing here could be tested against it. Its tool-agnostic rules
+  (bind values to tokens, reuse before creating, build section by section, name layers) are
+  already in SKILL.md §4, §14 and §19.
+- **Its frontmatter validator.** The rule it enforces, a description of at most 1,024 characters
+  per the Agent Skills spec, was applied to this skill's own description (1,770 characters before,
+  1,021 after). Claude Code's skill listing had been cutting the old one at 1,536 characters, mid
+  word, dropping the trawl, lookalike and ux-craft pairing clauses. A repo-wide check is outside
+  this skill.

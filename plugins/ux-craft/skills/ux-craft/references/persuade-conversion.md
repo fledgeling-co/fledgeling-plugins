@@ -4,15 +4,19 @@ Load this only when the surface's visitor mode is **Persuade**: a landing page, 
 
 The standing UX canon still binds: one primary action, trunk test, real states, honest errors, recognition over recall, proportional friction, accessibility as a floor, and the ethics gate. This file adds conversion architecture, not a visual system and not a second house style.
 
-**Source.** Structure and conversion rules from [ai-design-skills landing-page-design](https://github.com/elayadesign/ai-design-skills/blob/1c1e97cb9878e236552c772092dda7adcdddbcb2/skills/landing-page-design/SKILL.md) (snapshot `1c1e97cb`, accessed 2026-08-31). Font whitelist, hyphen ban, forced heading gradients, and a universal landing-page costume were not imported: those would replace one house look with another.
+**Source.** Structure and conversion rules from [ai-design-skills landing-page-design](https://github.com/elayadesign/ai-design-skills/blob/1c1e97cb9878e236552c772092dda7adcdddbcb2/skills/landing-page-design/SKILL.md) (snapshot `1c1e97cb`, accessed 2026-08-31), with message match, the index decision and the ship floor added from snapshot [`456d9e0`](https://github.com/elayadesign/ai-design-skills/blob/456d9e0d3e2d84c748bb143c6ca3d90c45e16213/skills/landing-page-design/SKILL.md) on 2026-11-30. Font whitelist, hyphen ban, forced heading gradients, and a universal landing-page costume were not imported: those would replace one house look with another.
 
 ## The contract
 
 Write one sentence before any section list:
 
-> One offer is <offer> for <audience>. The primary action is <verb + what they get>. Conversion is <click / signup / purchase>.
+> One offer is <offer> for <audience>. The primary action is <verb + what they get>. Conversion is <click / signup / purchase>. Visitors arrive from <ad / search / social / email / direct>, already knowing <what the source told them>.
 
 If that sentence cannot be written, the page is not a Persuade surface, or the brief is incomplete. In autonomous mode, infer the sentence and record the inference.
+
+## Match the page to where the visitor came from
+
+A visitor clicks a promise and checks at a glance that the page is the one that promise led to. When traffic comes from an ad, an email or a social post, the headline restates that promise in the same terms and the first viewport keeps its visual tone; a page that opens on a different claim reads as the wrong page, and the visitor leaves before the argument starts. Write the source line of the contract first, then the headline against it. A page fed by several sources with different promises is several landing pages, or one page whose headline carries the promise they share. Search traffic is matched to the query intent instead: someone who searched "X vs Y" wants the comparison, not the pitch.
 
 ## First viewport
 
@@ -72,6 +76,12 @@ Write benefit first, then the proof or mechanism. Specific beats category langua
 
 `references/ux-writing.md` still owns the words. This file does not add a second copy register.
 
+## Before it ships
+
+Decide whether the page should be indexed. A page that exists only for one ad campaign or a time-bound offer gets `noindex`, because a search visitor landing on an expired offer meets a promise the product no longer makes; an evergreen offer whose search intent matches the promise is indexed, linked from the homepage and feature pages, and keeps its questions and answers as plain text.
+
+Then check the floor generated pages tend to miss, because each item is invisible in the design and visible everywhere the page travels: a `<title>` and meta description written for this offer, an `og:image` and social tags so a shared link shows the page rather than a blank card, a favicon, privacy and terms links in the footer, the cookie consent the jurisdiction requires, a designed not-found page, and a way back from every page. `references/checklists.md` carries these as boxes.
+
 ## What never changes here
 
 - **Non-negotiable 1:** one primary action. A second equally weighted button in the first viewport is a defect.
@@ -85,6 +95,8 @@ Write benefit first, then the proof or mechanism. Specific beats category langua
 PERSUADE
   offer: <one sentence>
   action: <label>
+  source: <where visitors arrive from> · headline matches it: yes/no
+  index: index | noindex (<why>)
   first-viewport CTA visible: 1280 yes/no · 375 yes/no
   proof: real | honest placeholder | missing
   flow-shape: <axis taken or category-standard with reason>

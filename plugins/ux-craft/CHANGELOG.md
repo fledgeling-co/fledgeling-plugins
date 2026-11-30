@@ -1,3 +1,13 @@
+## 2.8.0 - 2026-11-30
+
+- **Browser pop-ups are caught.** The lint now fails a page that uses `alert()` or `prompt()` in place of a designed state. The message blocks the whole page, sits nowhere near the field it is about, and disappears when the user presses OK. `confirm()` gets a warning: it is a gate, but its buttons say OK and Cancel whatever the action, so the consequence is never on the button.
+- **Landing pages match where visitors came from.** The headline restates the promise of the ad, email or post that brought the visitor, and search traffic gets what the query asked for. The page's one-sentence contract now names its traffic source.
+- **Landing pages finish properly.** Each page decides whether it should appear in search (a single-campaign or time-limited page shouldn't), and carries an offer-specific title and description, a social preview image and a favicon. These join the Persuade checklist.
+- **Four more banned words:** `revolutionize`, `supercharge`, `take it to the next level`, `transform your workflow`.
+- **Shorter description.** Cut from 1,304 to 1,021 characters to fit the Agent Skills limit of 1,024.
+
+Note: taken from a re-read of elayadesign/ai-design-skills at snapshot `456d9e0`, recorded in `references/evidence.md`. The new check has its own fixture, and the twelve earlier fixtures give the same results as before. Nothing here measures the effect of message match or metadata on conversion.
+
 ## 2.7.1 - 2026-11-22
 
 - **agent-browser is the fallback browser.** A review starts in Obscura and moves to Vercel's agent-browser when Obscura refuses or can't measure a criterion, such as form validation, a dialog closing on Escape, or reduced motion. A criterion is marked "not checked" only when neither browser can measure it.

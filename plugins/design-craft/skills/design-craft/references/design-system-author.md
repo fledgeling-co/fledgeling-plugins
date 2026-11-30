@@ -24,6 +24,15 @@ Record every source you were given (repo paths, Figma links, file names) in `rea
 
 Write the token files with both layers: base values (`--gray-9`, `--font-serif-display`) and semantic aliases (`--text-body: var(--gray-9)`, `--surface-card`). Base values make the scale visible; semantic aliases are what components reference, so a rebrand edits one layer without touching components. Copy webfont files into `assets/` and write `@font-face` rules in a token-layer CSS file. **Missing font files:** find the nearest Google Fonts match, use it, and flag the substitution to the user with a request for the real files — a silent stand-in becomes permanent.
 
+Four rules keep the two layers honest, and each is checkable:
+
+- **Name semantic tokens by role, never by hue.** `--action-primary`, `--surface-raised` and `--text-subtle` survive a rebrand; `--surface-blue` is wrong the day the brand moves to green.
+- **Give every role the same state suffixes, and only the ones it needs:** `-hover`, `-active` (pressed), `-selected`, `-disabled`, `-subtle`, `-inverse`. One suffix vocabulary is what lets a component's states be written without looking anything up.
+- **A theme remaps the semantic layer; it never forks a component.** Dark mode is the same semantic names pointing at different base values (`[data-theme="dark"] { --surface: var(--gray-12) }`), so no component carries a theme branch. A semantic value written as a raw hex rather than a base reference is a finding. Translucent values are base tokens too (`--gray-12-a40`), so an overlay's strength is decided once rather than by an `opacity` at each use.
+- **Components read the semantic layer only.** Count component rules that reference a base token directly (`var(--gray-9)` inside `components/`). The target is zero, because each one is a place a rebrand edits the base layer and misses the component.
+
+**Type is a set of named roles, not a list of sizes.** Bind size, line-height and weight (and tracking where it differs) into roles — for example display, heading 1–3, title, body, body-strong, label, caption, button — each defined once as a class or token group and applied by name. A text element styled with a loose size-and-weight pair is drift even when both values sit on the scale, because the next element will pair them differently. When a project needs another role, add the next member of an existing group (`caption-2`) built from scale values rather than inventing a name. Before delivery, count the distinct size, weight and line-height combinations in use against the roles defined; more combinations than roles is the finding. The role names are a convention, not a house style: the values come from the brand, or from the committed direction when there is no brand.
+
 ## Phase 3: Interrogate the brand into `readme.md`
 
 Answer ALL of these — an unanswered question is a decision the next agent will invent.
@@ -50,7 +59,7 @@ For each primitive (Button, Input, Select, Checkbox, Switch, Card, Badge, Tag, A
 2. **A props/API contract** — a `<Name>.d.ts` (or equivalent typed interface) documenting every prop/variant/state. The contract is what lets another agent use the component without reading its source.
 3. **`<Name>.prompt.md`** — first line: one sentence of *what it is and when to use it*; then a small usage example; then notable variants and props. This is the file a future agent reads first.
 
-Add a demo HTML per group showing key states densely — primary/secondary/ghost, sizes, disabled, with-icon — not a single default render.
+Add a demo HTML per group that renders each component's **variant matrix, counted**: its types × its states, × sizes where a size changes the layout. A button with five types (primary, secondary, tertiary, destructive, warning) and five states (default, hover, pressed, focus-visible, disabled) is 25 cells; inputs add error and filled. Force the pseudo-states with state classes (`.is-hover`, `.is-focus`) so the whole matrix renders in one static capture, and mark any cell that genuinely does not exist `n/a: <reason>`. Report the fraction in the readme ("Button: 25 of 25 cells"). A demo of "key states" shows the states someone remembered, and the cell that ships missing is the one nobody drew.
 
 ### When the job is an inventory rather than a build
 

@@ -38,7 +38,7 @@ ux-lint.py --static src/checkout        # walk HTML/JSX/TSX/Vue/Svelte/CSS
 ux-lint.py --probe http://localhost:3000/checkout   # measure a rendered page
 ```
 
-It refuses the failures that ship silently: a `<div onclick>` carrying navigation with no role and no tabindex, `outline: none` with no focus style anywhere in the file, a placeholder standing in for a label, motion with no reduced-motion guard, a `<form novalidate>` with no per-field error states, lorem ipsum in the artifact, and any surface asserting its own verification. Warnings cover contrast where both colours resolve, competing primary actions, a destructive action whose only gate is a toast, a live region inserted with its text already inside it, and target sizes under the WCAG floor.
+It refuses the failures that ship silently: a `<div onclick>` carrying navigation with no role and no tabindex, `outline: none` with no focus style anywhere in the file, a placeholder standing in for a label, motion with no reduced-motion guard, a `<form novalidate>` with no per-field error states, lorem ipsum in the artifact, a browser `alert()` or `prompt()` standing in for a designed state, and any surface asserting its own verification. Warnings cover contrast where both colours resolve, competing primary actions, a destructive action whose only gate is a toast or a bare `confirm()`, a live region inserted with its text already inside it, and target sizes under the WCAG floor.
 
 Three properties are the point:
 

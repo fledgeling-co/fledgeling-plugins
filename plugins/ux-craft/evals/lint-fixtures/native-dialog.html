@@ -1,0 +1,18 @@
+<!-- trips: native-dialog (alert at fail, confirm at warn); the imported toast must not -->
+<script type="module">
+  import { toast } from "./ui/toast.js";
+  function save(form) {
+    if (!form.email.value) { alert("Please enter your email."); return; }
+    toast("Saved");
+  }
+  function removeProject(id) {
+    if (confirm("Delete this project?")) { api.delete(id); }
+  }
+</script>
+<form onsubmit="save(this); return false;">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email">
+  <button type="submit">Save changes</button>
+</form>
+<p>We will alert (by email) the project owner.</p>
+<style>button:focus-visible, input:focus-visible { outline: 2px solid #1d4ed8; }</style>
