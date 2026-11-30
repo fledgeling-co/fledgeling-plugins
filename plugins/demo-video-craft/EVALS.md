@@ -17,14 +17,14 @@ evals/run_mechanical.sh        # mechanical: PASS 9/9, exit 0
 | `gateway_audio.py --self-test` | 6 of 6 | respelling rules in the wrong order (the possessive never fires), a word containing the name, caption tags, a stale cache key, a missing gateway key that must stop before any request |
 | `duck.py --self-test` | 7 of 7 | ducking mid-line, two lines 0.8 s apart (the bed must not swell between them), silence at frame 0 and at the end, the muted master at full bed |
 | `site_urls.py --self-test` | 6 of 6 | an unversioned reference, a page built before a republish (stale hash), a missing file, an absolute URL on the site's origin, a reference inside inline JSON, a page with no references at all (not a pass) |
-| `delivery.py --self-test` | 9 of 9 | a missing voiced cut, a voiced cut rendered separately (different picture), a voiced cut carrying the master's sound with no narration mixed in, a voiced cut 8 dB hot, a published name that disappeared, a publish with one failing film (nothing may be copied), a publish to two destinations, a tiled frame sheet's size |
+| `delivery.py --self-test` | 13 of 13 | a missing voiced cut, a voiced cut rendered separately (different picture), a voiced cut carrying the master's sound with no narration mixed in, a voiced cut 8 dB hot, a published name that disappeared, a remux of a mix one sample short (every frame must survive; `-shortest` kept 17 of 20), a master whose sound ends 0.5 s early, a pair carrying its film's 20 frames (passes) and the same pair checked against a film that renders 21, a publish with one failing film (nothing may be copied), a publish to two destinations, a tiled frame sheet's size |
 | `edgar.py --self-test` | 3 of 3 | a 13G cover page parsed, a release's text unescaped and split, a missing tag read as empty rather than an error |
 | `new_series.py --self-test` | 14 of 14 | a series started in a temporary folder: the screens and the film table run, the preview carries the mark and the icons, the overview's scenes, both films' lengths, the lockbar switches, the short ends on its settling push, a card landing carries a pop, the opener is a stage scene, a second start refuses to overwrite, the length gate refuses a short outside its range before writing anything, the phone short is 1080x1920, the own-window short types into the product's field, and the reference series' ten film lengths match the published films to 0.1 s with K07's limiter in place |
 | `sync_table.py --self-test` | 3 of 3 | a line on its picture, a line running past its scene, two lines overlapping |
 | `series_lint.py --self-test` | 6 of 6 | serif declarations in CSS and in a Python string, an allowed lockup file, an unscoped film rule on a product class, a retired name, ticker and colour, a word inside another word (not a hit) |
 | `compare_films.py --self-test` | 3 of 3 | an identical film (passes), a film whose second half has a box drawn over it (fails), a film missing from one side (fails) |
 
-57 cases, all passing, measured on 25 November 2026 with Python 3, ffmpeg and ffprobe.
+61 cases, all passing, measured on 30 November 2026 with Python 3, ffmpeg 8.0.1 and ffprobe.
 
 ## 1b. The starter kit, end to end
 

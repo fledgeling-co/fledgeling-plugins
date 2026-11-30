@@ -66,7 +66,7 @@ And nine Python scripts, each with `--self-test`, which builds its own fixtures 
 **No comparison against working without the skill has been run.** For this release the owner chose mechanical checks only, so there is no blind taste test and no report card yet. What has been verified:
 
 - **The kit rebuilds the series it came from almost frame for frame.** Rebuilt with nothing but the kit and the series' own voice and music files, the ten films measure a mean SSIM of 0.9994-0.9998 against the published files, where 1.0 is identical, and no frame falls below 0.9985. That's `evals/run_reference.sh`.
-- All nine self-tests pass, 57 cases between them. Run `evals/run_mechanical.sh` to repeat it.
+- All nine self-tests pass, 61 cases between them. Run `evals/run_mechanical.sh` to repeat it.
 - The kit's example series builds, checks and renders from a clean start: four films with 0 errors in HyperFrames' check, and a 16:9 short and a 9:16 short rendered with 0 pops and 0 still frames. That's `evals/run_kit_example.sh`.
 - `delivery.py check` on the source run's finished files: **PASS 10/10**, every pair sharing one picture, every file at -14.0 LUFS with true peak between -1.1 and -2.6 dBTP.
 - `site_urls.py check` on the source run's live site found **3 stale references** nobody had noticed: the share image on two pages and the menu page's poster, all carrying no hash after their files had been replaced. After the fix it reads 70 of 70 current.

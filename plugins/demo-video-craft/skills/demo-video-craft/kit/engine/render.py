@@ -7,8 +7,9 @@
 For each film (default: every film under films/) it runs build.py, renders the muted master with `hf.sh render -q
 delivery` into staging/, and remuxes the voiced cut from assets/sound_vo.wav, through the 0.6 limiter when the film
 table gives that film `limit` (a film whose voiced cut overshoots after AAC needs it on every render, so it lives in the
-table, not in someone's memory). Then delivery.py publish gates the staged set and copies both cuts to every --to
-folder only when every film passes. A build, render or remux failure stops the run before anything is copied, so last
+table, not in someone's memory). Then delivery.py publish gates the staged set, including each cut's frame count
+against ceil(duration x fps) from the film's timeline.json, and copies both cuts to every --to folder only when every
+film passes. A build, render or remux failure stops the run before anything is copied, so last
 round's file is never left live beside new ones under the same names.
 
 File names are <series.json prefix>-<film>.mp4 and <prefix>-<film>-vo.mp4. Exit 0 only when the publish passed.
@@ -75,7 +76,7 @@ def main():
     g = cfg.get('gate', {})
     # each film's size was checked against its own plan above, so a series can mix 16:9 and 9:16
     rc = delivery.publish(stage, dests, prefix, films, arg('--published'), None, g.get('lufs', -14.0),
-                          g.get('lufs_tolerance', 0.5), g.get('true_peak', -1.0))
+                          g.get('lufs_tolerance', 0.5), g.get('true_peak', -1.0), series / 'films')
     sys.exit(rc)
 
 
