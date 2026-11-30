@@ -15,7 +15,7 @@ For native apps (iOS/Android/React Native) and mobile web. Wroblewski's core ins
 ## Content & layout
 
 - **Content priority is the design** (Mobile First): the single most important thing on this screen shows first; secondary content folds, defers, or moves. If everything fits by shrinking, nothing was prioritized.
-- **Body text ≥ 16px** on mobile web (below that, iOS Safari auto-zooms form inputs); line length 35–60 characters; `min-h-dvh` not `100vh` (browser chrome).
+- **Body text ≥ 16px** on mobile web (below that, iOS Safari auto-zooms form inputs); line length 35–60 characters; `min-h-svh` rather than `100vh` (browser chrome); `dvh` resizes the layout while the user scrolls, so keep it for an overlay that must track the visible area.
 - **No horizontal scroll**, ever, at 360px. Test the longest real heading and the German translation (+30% length).
 - **Single column by default**; the ambiguous reading order of multi-column collapses on small screens.
 - **Landscape must remain operable** — not optimized, but not broken.

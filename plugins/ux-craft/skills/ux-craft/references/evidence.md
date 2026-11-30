@@ -226,3 +226,21 @@ The persuade import above was re-read at snapshot [`456d9e0`](https://github.com
 The **`native-dialog`** check in `ux-lint.py` operationalises that skill's "errors inline and specific, never `window.alert()`" through NN4 (errors adjacent to the problem) and NN6 (proportional, named-consequence gates). `alert()` and `prompt()` fail; `confirm()` warns, because it is a gate whose buttons cannot name the action. Measured: on 2026-11-30 the new fixture `evals/lint-fixtures/native-dialog.html` produced exactly those two findings, did not fire on the prose "alert (by email)" or an imported `toast`, and the twelve earlier fixtures gave the same results as on the previous commit.
 
 Four banned words (revolutionize, supercharge, take it to the next level, transform your workflow) joined `ux-writing.md` from the same file. Its system-message rules were already covered by the confirmations guidance there. Not imported: the mandatory word-by-word tagline section, the fixed twelve-block page template and the visual system, for the reasons in the Persuade conversion entry above. The description was cut from 1,304 to 1,021 characters to fit the Agent Skills spec's 1,024 limit, which that repository's validator enforces.
+
+## Upstream audit and four more rules — added 2026-11-30
+
+The design-side sources were re-read at their current HEAD (design-craft `evidence.md` §15 has the
+table). For this skill the reads produced: the **rival's-name test** for headings (taste-skill 2.5
+`copy-voice.md`), the **five kinds of empty state** (Impeccable `clarify.md`, extending the grid's
+single empty column), the **`dead-anchor`** check in `ux-lint.py` (taste-skill: every link resolves
+to a real id, never `#`), and the **`svh` correction** in `mobile-ux.md`, `checklists.md` and the
+`vh-unit` check, on MDN's statement that dynamic viewport units resize while the user scrolls.
+Practitioner tier, except the viewport units, which are measured against the specification's own
+description. Measured: the new fixture `evals/lint-fixtures/dead-anchor.html` produced a failure
+for `#faq` and a warning for the bare `#`, did not fire on `#pricing` or `#top`, and the other
+thirteen fixtures gave the same results as before.
+
+Considered and not adopted: Impeccable's critique order, which finishes the independent reading
+before any detector output is read. It is a direct answer to the anchoring failure the gate
+paragraph in SKILL.md describes, but it reverses this skill's gate-first order, so it is left for
+a decision rather than changed in a maintenance pass.

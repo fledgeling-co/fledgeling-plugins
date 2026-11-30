@@ -845,9 +845,12 @@ def check_file(path):
 
     # --- the default-card tell ----------------------------------------------
     for sel, body, off in blocks:
-        if re.search(r"border-left\s*:\s*[2-9]px\s+solid", body) and "border-radius" in body:
+        one_side = (re.search(r"border-left\s*:\s*[2-9]px\s+solid", body)
+                    or re.search(r"box-shadow\s*:\s*inset\s+[2-9]px\s+0(?:px)?\s+0", body))
+        if one_side and "border-radius" in body:
             add("minor", lineno(html, off), "default-card",
-                "border-radius + a border-left accent as the card style",
+                "border-radius + a one-sided accent bar (border-left or an inset shadow) as "
+                "the card style",
                 "the combination is so overused it reads 'default SaaS template' before a "
                 "reader has looked at anything you chose",
                 "shadow, a thin all-around border, or background contrast; keep the left "
@@ -905,11 +908,33 @@ def check_file(path):
 
     # --- layout / engineering -----------------------------------------------
     for m in re.finditer(r":\s*100vh\b", html):
+        # A 100vh line followed by 100svh/dvh/lvh in the same rule is the
+        # fallback for engines without the newer units, not the defect.
+        blk_start = html.rfind("{", 0, m.start())
+        blk_end = html.find("}", m.start())
+        if re.search(r"\b100[sdl]vh\b", html[blk_start:blk_end if blk_end > 0 else None]):
+            continue
         add("major", lineno(html, m.start()), "100vh",
             "100vh",
-            "on a mobile browser 100vh is the viewport WITHOUT the chrome, so the section "
-            "overflows by the toolbar's height and the page gains a scroll nobody designed",
-            "min-height: 100dvh, which is the viewport the user actually has")
+            "on a mobile browser 100vh is the large viewport, measured with the chrome "
+            "retracted, so while the toolbar shows the section overflows by its height and "
+            "the page gains a scroll nobody designed",
+            "min-height: 100svh, after a 100vh line for older engines: the small viewport "
+            "is fixed, so the section fits with the chrome showing and never resizes while "
+            "the user scrolls. 100dvh tracks the chrome and resizes mid-scroll; keep it for "
+            "an overlay that must match the visible area exactly")
+
+    # --- the page must behave the same when it is captured ------------------
+    for m in re.finditer(r"navigator\s*\.\s*webdriver|HeadlessChrome|/headless/i"
+                         r"|userAgent[^;\n]{0,80}[Hh]eadless", html):
+        add("major", lineno(html, m.start()), "capture-detection",
+            f"page code checks for automation ({m.group(0)[:40]})",
+            "a page that behaves differently under a headless browser makes every capture, "
+            "contrast reading and motion check evidence about a different page from the one "
+            "visitors get, and every gate downstream passes on it",
+            "delete the branch; if a test genuinely needs animations off, set that from the "
+            "test harness (reduced-motion emulation), never from detection inside the page")
+        break
 
     for m in re.finditer(r"z-index\s*:\s*(\d{3,})", html):
         if int(m.group(1)) >= 999:
@@ -1182,6 +1207,7 @@ FIXTURES = {
     "over-tight-tracking": "<title>Ledger review</title><style>h1{letter-spacing:-0.06em}</style>",
     "three-dots": "<title>Ledger review</title><p>Saving...</p>",
     "100vh": "<title>Ledger review</title><style>.hero{min-height:100vh}</style>",
+    "capture-detection": "<title>Ledger review</title><script>if (navigator.webdriver) document.body.classList.add('still')</script>",
     "zindex-arms-race": "<title>Ledger review</title><style>.p{z-index:9999}</style>",
     "unsized-img": '<title>Ledger review</title><img src="a.png" style="max-width:100%;height:auto">',
     "img-two-dimensions": '<title>Ledger review</title><style>.s{aspect-ratio:3/2}</style><img src="a.png" width="800" height="600">',

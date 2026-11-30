@@ -76,6 +76,8 @@ Every component and screen exists in more states than the ideal one. Enumerating
 
 Earlier versions of this file said nine while SKILL.md said six, and the lists were not nested — so a build following the six shipped six, and a review using the nine flagged three absences nobody had asked for. Six mandatory, three conditional, one grid, one count.
 
+**The empty cell is not one state.** First use, no results, filtered to nothing, cleared, and no permission each need their own copy and next action: first use explains and offers the first step, no results echoes the query and suggests alternatives, filtered names the filters and offers to clear them, cleared confirms and points onward, and no permission says who can grant access rather than implying there is nothing there. Write which kind each surface's empty cell is.
+
 **Stress-test prompts** — run these against every screen before calling it done:
 - *Content*: 3-character title? 300? Emoji-only? A name that's "O" or 40 characters? RTL text? A URL pasted into a text field? Completely empty?
 - *Volume*: 0, 1, 3, 50, 10,000 items? Every badge at 999+? All sections expanded at once?

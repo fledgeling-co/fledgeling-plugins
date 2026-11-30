@@ -485,6 +485,39 @@ def check_interactive_in_live_region(rep: Report, path: str, src: str, tree: Tre
                     f"can reach is a countdown, not an undo.")
 
 
+def check_dead_anchor(rep: Report, path: str, src: str, tree: Tree) -> None:
+    """An in-page link whose target does not exist, or a bare `#`, in a page file.
+
+    Component files are skipped: their targets usually live in another file."""
+    if not path.lower().endswith((".html", ".htm")):
+        return
+    ids = {el.attr("id") for el in tree.elements if el.attr("id")}
+    ids |= {el.attr("name") for el in tree.elements if el.tag == "a" and el.attr("name")}
+    bare = None
+    for el in tree.elements:
+        href = el.attr("href") if el.tag == "a" else None
+        if not href or not href.startswith("#") or "{" in href:
+            continue
+        rep.examined("dead-anchor")
+        target = href[1:]
+        if not target:
+            bare = bare or el
+            continue
+        if target not in ids and target.lower() != "top":
+            rep.add("dead-anchor", FAIL, path, el.line,
+                    f"<a href=\"{href}\"> points at an id that does not exist in this page "
+                    f"— the link looks and hovers like a working one, and clicking it does "
+                    f"nothing at all: no scroll, no focus move, no error. A nav or CTA built "
+                    f"this way is a dead end the user finds by trying it. Give the target "
+                    f"section that id, or point the link where it should go.")
+    if bare is not None:
+        rep.add("dead-anchor", WARN, path, bare.line,
+                "<a href=\"#\"> — a link to the top of the page. As a placeholder it ships "
+                "as a dead CTA that jumps the user back to the start; as a script trigger "
+                "it should be a <button>, which keyboards and screen readers treat as an "
+                "action. Link it to its real destination, or make it a button.")
+
+
 def check_dangling_label(rep: Report, path: str, src: str, tree: Tree) -> None:
     """A label pointing at an id that does not exist announces nothing and looks
     exactly like a working label."""
@@ -896,13 +929,20 @@ def check_vh_unit(rep: Report, path: str, src: str, _tree) -> None:
         return
     rep.examined("vh-unit")
     mobile = ("viewport" in src or "@media" in src or "max-width" in src)
-    if mobile:
-        m = re.search(r"100vh", src)
+    # A 100vh line followed by 100svh/dvh/lvh in the same rule is a fallback.
+    bare = [m for m in re.finditer(r"100vh", src)
+            if not re.search(r"100[sdl]vh", src[m.end():(src.find("}", m.end()) + 1) or None])]
+    if mobile and bare:
+        m = bare[0]
         rep.add("vh-unit", WARN, path, line_of(src, m.start()),
                 "100vh on a surface with mobile breakpoints — mobile browser chrome "
                 "is counted inside 100vh, so the bottom of the layout sits under the "
                 "URL bar and the user scrolls a page that was meant to fit exactly; "
-                "it looks correct in every desktop render. Use 100dvh (or min-h-dvh).")
+                "it looks correct in every desktop render. Use 100svh (or min-h-svh), "
+                "after a 100vh line for older engines: the small viewport is fixed, so "
+                "nothing hides under the chrome and nothing resizes mid-scroll. 100dvh "
+                "tracks the chrome and resizes as the user scrolls; keep it for an "
+                "overlay that must match the visible area exactly.")
 
 
 def check_fixed_height_controls(rep: Report, path: str, src: str, _tree) -> None:
@@ -979,6 +1019,7 @@ STATIC_CHECKS = [
     ("focus", check_focus),
     ("label-missing", check_labels),
     ("dangling-label", check_dangling_label),
+    ("dead-anchor", check_dead_anchor),
     ("interactive-in-live-region", check_interactive_in_live_region),
     ("hidden-live-region", check_hidden_live_region),
     ("img-alt-missing", check_img_alt),

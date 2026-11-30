@@ -1,3 +1,12 @@
+## 2.9.0 - 2026-11-30
+
+- **Links that go nowhere are caught.** The lint fails an in-page link to a section that doesn't exist (`href="#faq"` with no `faq` on the page) and warns on a bare `href="#"`, which usually ships as a dead button.
+- **The viewport advice is fixed.** Mobile layouts now use `min-h-svh`, not `min-h-dvh`: `dvh` follows the browser toolbar and resizes the page while you scroll.
+- **Empty isn't one state.** First use, no results, filtered to nothing, cleared and no permission each get their own copy and next step.
+- **The rival's-name test.** Put a competitor's name into each landing-page heading; any heading that still reads true says nothing about this product.
+
+Note: from the same re-read of the design sources as design-craft 1.8.0, recorded in `references/evidence.md`. All fourteen lint fixtures behave as they declare.
+
 ## 2.8.0 - 2026-11-30
 
 - **Browser pop-ups are caught.** The lint now fails a page that uses `alert()` or `prompt()` in place of a designed state. The message blocks the whole page, sits nowhere near the field it is about, and disappears when the user presses OK. `confirm()` gets a warning: it is a gate, but its buttons say OK and Cancel whatever the action, so the consequence is never on the button.

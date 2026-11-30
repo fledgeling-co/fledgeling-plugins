@@ -451,3 +451,61 @@ Declined, with the reason:
   1,021 after). Claude Code's skill listing had been cutting the old one at 1,536 characters, mid
   word, dropping the trawl, lookalike and ux-craft pairing clauses. A repo-wide check is outside
   this skill.
+
+## 15. Upstream audit of the other imported skills, 2026-11-30
+
+Each skill design-craft imports from was re-read at its current HEAD and compared with the
+snapshot or date of the original read. Every claimed import in §9 and §11 was found in the files
+it names, quoted line by line. What changed upstream:
+
+| Source | Read before | HEAD on 2026-11-30 | Design rules changed since |
+|---|---|---|---|
+| garden-skills `web-design-engineer` | `aaf9a82` (2026-07-12) | `f2d7ade` (2026-11-19) | none; two README image links |
+| taste-skill | `ccbc156` (2026-08-24); 2.5 re-read 2026-11-15 | `952435f` (2026-11-27) | none since 2026-11-15; rebuilt as 2.5 on 5–7 Nov |
+| unslop | 2026-11-15 | `620163e`, same commit | none |
+| Impeccable | 2026-11-15 (`c3d6c4c`, v4.9.2) | `89dd7ea` (2026-11-28, v4.12.0) | the one-sided-bar ban now covers inset shadows and pseudo-elements |
+| Stageshow (`benjitaylor/skills`) | 2026-11-15 | `299140f`, same commit | none |
+
+The larger finding was rules present at the first read and never applied. Taken in 1.8.0, as
+mechanism, each at practitioner tier unless marked:
+
+- **garden-skills:** verify a named product fact before designing around it; a real logo is
+  sourced or asked for, never drawn; dial conflicts resolve to the accessibility floors; split-header
+  filler; a hero headline at about 2.5× body or more; record the URL and build mode with every
+  capture; `ResizeObserver` on chart containers; three in-browser Babel traps; component APIs and
+  persistent-state keys as protected in a redesign, with a rollback line; copy assets in rather
+  than hotlinking.
+- **taste-skill 2.5:** no slivers at the fold or an edge (96px and 24px are its numbers); stress
+  headlines to their longest copy; one subject never carries the page; reserved fictional contact
+  details; search a coined brand name; boxes nest two deep at most; four stills per motion piece;
+  diagram versus fragment; and the `capture-detection` lint rule (its `checker-gaming` check).
+- **unslop:** fixed-width icon boxes; measure the densest region last; one number format per screen.
+- **Impeccable:** the broadened one-sided bar (SKILL.md §6 and the `default-card` lint rule); the
+  skeleton test; hover motion that never moves its own hit target; capture in normal and reduced
+  motion, with blank evidence settling nothing; secondary text derived from a coloured surface's hue;
+  the RTL override and `translateX(-50%)` traps; OKLCH chroma reduced at a ramp's ends; four-way
+  drift triage in `polish-pass.md`; WebGPU capability detection by adapter; `text-box: trim` placed
+  on the text element.
+- **Stageshow:** per-beat filming at 40–80ms, which our uniform 250ms sweep stated differently from
+  the source; two more measured faults and the fault-versus-judgement split; satellites and phone
+  framing; the unframed exception; restraint rules behind the word budget; the reset ladder and
+  pace floors; drags, scroll and touch; no real headings inside a faux app; CSS scoped under the
+  demo's root; leader-line geometry; a fresh reviewer without the plan; the fuller `REHEARSAL.md`.
+
+**A correction, tier measured.** `current-moves.md` and `polish-pass.md` recommended `100dvh` as
+the viewport-stable unit, citing taste-skill's August snapshot. MDN's `<length>` page says the
+small-viewport units are "fixed, and therefore stable" and that dynamic units "can cause the
+content to resize while a user is scrolling". taste-skill 2.5 itself moved to `svh`. Both files,
+`design-lint.py` and ux-craft now recommend `100svh` after a `100vh` fallback line, with `dvh` kept
+for an overlay that must match the visible area exactly; the lint no longer fails that fallback line.
+
+**A record that was inaccurate.** §9 says garden-skills' recipe token tables were not copied. Hex
+values, brand colours and font names were not, but `aesthetic-worlds/builder-tool.md` carries its
+spacing ladder (4 / 8 / 12 / 16 / 24 / 40 / 64 / 96) and radius set (6 / 12 / 16) verbatim from
+`linear.md`. The licence (MIT) allows it; the record now says so.
+
+Declined, with the reason: Impeccable's total eyebrow ban, taste-skill's opaque fixed header, its
+whitespace and section-height numbers, garden-skills' "avoid GSAP unless asked" and "browser QA
+only on request" (both conflict with §14 and SKILL.md §19), unslop's ban on stat-card sparklines
+(`data-viz.md` keeps them optional), Impeccable's 0–4 heuristic scoring, and every value table
+(type, spacing, palette, easing), which SKILL.md §4 rules out.

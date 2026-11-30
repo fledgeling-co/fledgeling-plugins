@@ -56,7 +56,7 @@ Condensed verification passes. Run the matching list before calling any build/mo
 
 - [ ] No horizontal scroll at 360px; longest heading survives; body ≥16px (mobile web)
 - [ ] Targets: ≥24×24 CSS px (WCAG 2.2 SC 2.5.8, **AA** — the only one you may call a WCAG failure) or a qualifying exception; craft target 44 (44×44 CSS px web = SC 2.5.5 **AAA**, 44pt iOS, 48dp Android); hit areas extended on small glyphs; primaries in thumb reach
-- [ ] Safe areas respected; scroll content not hidden under fixed bars; `min-h-dvh` not `100vh`
+- [ ] Safe areas respected; scroll content not hidden under fixed bars; `min-h-svh` (after a `100vh` fallback) rather than `100vh`, and `dvh` only for an overlay that must track the visible area
 - [ ] No hover-only functionality; gestures have visible alternatives; press feedback <100ms
 - [ ] Back preserves scroll/filter/input state; key screens deep-linkable
 - [ ] Dynamic Type / 200% font scale without truncation or overlap; dark mode contrast checked separately

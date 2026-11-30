@@ -53,6 +53,7 @@ Unicode escapes (`’`, `“`) do **not** work in JSX *text content* — they re
 ## Phase 6: Numbers and OpenType
 
 - `tabular-nums` on any column of comparable figures (tables, dashboards, timers, prices) so digits align and don't shift as they tick.
+- **One number format per screen.** The same decimal places for the same kind of value, one currency style, one thousands separator: `$48,210` beside `$124,860.40` reads as two sources even when both are right. `Intl.NumberFormat` with fixed `minimumFractionDigits` holds it.
 - Kerning and ligatures on by default: `font-feature-settings: "kern" 1, "liga" 1`.
 - Oldstyle figures (`"onum"`) suit long-form prose; lining figures suit UI and data.
 
@@ -61,6 +62,7 @@ Unicode escapes (`’`, `“`) do **not** work in JSX *text content* — they re
 - **Dark mode makes text look heavier** — drop body weight slightly (e.g. 400 → 350 on a variable font, or let `-webkit-font-smoothing` revert to `auto`), and re-check contrast separately from light mode.
 - `text-wrap: balance` on headings (kills widows); `text-wrap: pretty` on prose.
 - **Break display headlines by sense, not by width.** A two-line headline reads as two thoughts, so the break belongs between them ("Close the month / in a day", never "Close the month in / a day"). Bind the phrases that must stay whole with `&nbsp;` or a `white-space: nowrap` span, and let `text-wrap: balance` place the break. A hard `<br>` is tuned to one viewport and strands a word at every other width; where one is needed, scope it to the widths it was set for (`.br-wide { display: none }` below the breakpoint). Read the headline at 375, 768 and 1440px and check each break falls where the thought breaks.
+- **`text-box: trim-both cap alphabetic`** trims a label's leading so it centres optically, as a progressive enhancement. Set it on the text element, not on an `inline-flex` button: trim never reaches the anonymous flex item that holds bare text, so on the container the rule silently does nothing. Give the fallback font a `size-adjust` (webfont cap height ÷ fallback cap height) so a font swap does not move the label.
 - Web links: subtle underline, not heavy — `text-decoration-thickness: 1px; text-underline-offset: 2px`.
 - Fluid sizing via `clamp()` (`font-size: clamp(16px, 2.5vw, 20px)`), scaling measure and size together — the common responsive failure is scaling everything *except* the body text.
 

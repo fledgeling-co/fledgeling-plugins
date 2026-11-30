@@ -150,6 +150,10 @@ Covered in full by `make-a-prototype.md` § *Installable mobile prototypes* — 
 the `icon.png`, `env(safe-area-inset-*)`, and the rule that matters most: **no fake chrome**.
 The real status bar and keyboard render on top of your layout, so a painted one doubles up.
 
+## Copy the user's assets in; never hotlink them
+
+A logo, photograph or font served from someone else's URL breaks when that host moves it, rate-limits it or blocks the referrer, and inside a published Artifact it is blocked outright. Copy each asset into the project, or inline it as a `data:` URI on an Artifact within the size limit, and reference it by a relative path.
+
 ## Persisting state
 
 - **Served or installable:** `localStorage`, keyed to the artifact (`design.tweaks`,

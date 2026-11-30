@@ -157,10 +157,10 @@ the repository creates, so their inputs need staging before they can run repeata
 
 | Check | Result |
 |---|---|
-| `scripts/design-lint.py --selftest` | **Passes: 40 rules, 40 fired, exit 0.** The selftest runs every rule against a fixture built to trip it, asserts each one fires, asserts every finding names a consequence and a fix, asserts a justified suppression silences its check and an unjustified one does not, and asserts a clean fixture produces nothing. |
+| `scripts/design-lint.py --selftest` | **Passes: 40 rules, 40 fired, exit 0** on 2026-08-18; re-run on 2026-11-30 after 1.8.0 added `contrast-gradient-text` and `capture-detection`: **42 rules, 42 fired, exit 0.** The selftest runs every rule against a fixture built to trip it, asserts each one fires, asserts every finding names a consequence and a fix, asserts a justified suppression silences its check and an unjustified one does not, and asserts a clean fixture produces nothing. |
 | Does the gate provably fail on a bad fixture | **Yes**, and the selftest is the demonstration rather than a claim. A rule only ever observed passing is a rule nobody has written. |
 | `skills/design-craft/SKILL.md` frontmatter parses | Passes. `name: design-craft` matches the directory and the plugin manifest. |
-| SKILL.md against the 500-line conformance ceiling | Historical 2026-08-18 check passed at 355 lines. The current SKILL.md is 381 lines. |
+| SKILL.md against the 500-line conformance ceiling | Historical 2026-08-18 check passed at 355 lines. The current SKILL.md is 384 lines. |
 | Every `references/` and `scripts/` path named in SKILL.md resolves | Historical 2026-08-18 check passed, all 33. Current SKILL.md names 37 routed files plus 10 recipe files in `references/aesthetic-worlds/`. |
 | `scripts/design-lint.py` byte-compiles | Passes, and so does the committed predecessor at `evals/old/design-lint.py`. |
 | Everything the plugin claims to ship exists | Historical 2026-08-18 check passed at 32 reference files. Current tree has 37 top-level references, 10 recipe files, the lint, `diversity_ledger.py`, a `gemini.md`, 15 fixture entries including the ledger fixture, and four deep-research reports. |

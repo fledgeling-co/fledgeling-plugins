@@ -88,6 +88,8 @@ Ship an `icon.png` (512×512, square, no edge transparency — iOS masks it to a
 
 ### Multi-file React prototypes (when a single file won't hold)
 
+**Three in-browser Babel traps that fail silently.** Every `<script type="text/babel">` block runs in one shared global scope, so a top-level `const styles` in two files throws `Identifier 'styles' has already been declared` and the second file renders nothing: name style objects per component. Export what other files use explicitly with `Object.assign(window, { Card, Row })`, so it still resolves if a file is later loaded as a module. And avoid `scrollIntoView` inside an embedded artifact, because it can scroll the host page around the frame; scroll the container you own with `scrollTo`.
+
 Beyond a small single-screen mock, split a React/Babel prototype into an HTML entry plus `.jsx` files loaded via `<script type="text/babel" src="…">` in dependency order (data/helpers → icons → presentational components → app entry).
 
 **Where React and Babel come from depends on the delivery surface, and getting it wrong ships a blank page.** Read `delivery-surfaces.md`. For a **served** page, use pinned CDN tags with integrity hashes — never unpinned `react@18`:
@@ -120,7 +122,7 @@ If the prototype is a small slice, fake the async work with `setTimeout` to simu
 
 **Five states per data surface.** Every list, table, card, form, and panel that fetches or accepts data renders all five: **loading**, **empty**, **error**, **populated**, and **edge**. Shipping only the populated state is the single most reliable AI-design failure. Concretely:
 
-- **Empty is its own state with a job**, never a blank. First-use empty = headline + value sentence + primary CTA (it's the onboarding moment); no-results empty = echo the query and suggest alternatives; cleared empty = celebratory phrasing + next action; **pre-query search empty** = never a blank screen — recent searches, trending items, or suggestions. **Never collapse error into empty** — an error carries recovery information an empty doesn't.
+- **Empty is its own state with a job**, never a blank. First-use empty = headline + value sentence + primary CTA (it's the onboarding moment); no-results empty = echo the query and suggest alternatives; cleared empty = celebratory phrasing + next action; **pre-query search empty** = never a blank screen — recent searches, trending items, or suggestions; **filtered empty** = name the filters that excluded everything and offer to clear them; **permission empty** = say who can grant access, never imply there is nothing there. **Never collapse error into empty** — an error carries recovery information an empty doesn't.
 - **Error answers three questions in order:** what happened ("Your card was declined," not "Something went wrong"), why if knowable, what the user can do. Preserve user input across the failure — a form that clears on submit error forces re-entry.
 - **Edge = layout that doesn't break.** Test it: a table at 10,000 rows sorted and filtered; a card with a 200-char title and missing avatar; a form with all optional fields empty and required fields at max length; search with a single-char query and a 1,000+ result count; a detail view missing all optional metadata.
 
