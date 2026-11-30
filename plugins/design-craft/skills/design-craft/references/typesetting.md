@@ -60,6 +60,7 @@ Unicode escapes (`’`, `“`) do **not** work in JSX *text content* — they re
 
 - **Dark mode makes text look heavier** — drop body weight slightly (e.g. 400 → 350 on a variable font, or let `-webkit-font-smoothing` revert to `auto`), and re-check contrast separately from light mode.
 - `text-wrap: balance` on headings (kills widows); `text-wrap: pretty` on prose.
+- **Break display headlines by sense, not by width.** A two-line headline reads as two thoughts, so the break belongs between them ("Close the month / in a day", never "Close the month in / a day"). Bind the phrases that must stay whole with `&nbsp;` or a `white-space: nowrap` span, and let `text-wrap: balance` place the break. A hard `<br>` is tuned to one viewport and strands a word at every other width; where one is needed, scope it to the widths it was set for (`.br-wide { display: none }` below the breakpoint). Read the headline at 375, 768 and 1440px and check each break falls where the thought breaks.
 - Web links: subtle underline, not heavy — `text-decoration-thickness: 1px; text-underline-offset: 2px`.
 - Fluid sizing via `clamp()` (`font-size: clamp(16px, 2.5vw, 20px)`), scaling measure and size together — the common responsive failure is scaling everything *except* the body text.
 

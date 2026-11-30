@@ -37,6 +37,9 @@ Condensed verification passes. Run the matching list before calling any build/mo
 - [ ] Primary call to action visible without scrolling at 1280px and 375px
 - [ ] Proof beside the claim it supports, or an honest placeholder; no invented logos or metrics
 - [ ] Final call to action uses the same label as the first viewport
+- [ ] The headline restates the promise of the traffic source it serves (ad, email, social post, or the search query's intent)
+- [ ] Index decision made: `noindex` for a single-campaign or time-bound page; title, meta description and plain-text questions and answers for an indexed one
+- [ ] Page metadata present: an offer-specific `<title>` and meta description, `og:image` and social tags, a favicon
 - [ ] This list was not applied to Operate, Read, Experience, checkout, auth, or payment
 
 ## Form

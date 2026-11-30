@@ -784,6 +784,49 @@ def check_destructive_gate(rep: Report, path: str, src: str, tree: Tree) -> None
                 f"then type-to-confirm, then a cooling period.")
 
 
+NATIVE_DIALOG = re.compile(r"(?<![\w.$])(?:window\.)?(alert|confirm|prompt)\(")
+
+
+def check_native_dialog(rep: Report, path: str, src: str, _tree) -> None:
+    """A browser alert(), confirm() or prompt() standing in for a designed state.
+
+    Skips a name the file defines or imports itself (`const confirm = useConfirm()`,
+    `import { alert } from "./ui"`), because that is a component, not the browser."""
+    if path.lower().endswith(tuple(STYLE_SUFFIXES)):
+        return
+    rep.examined("native-dialog")
+    own = set()
+    for name in ("alert", "confirm", "prompt"):
+        if re.search(rf"\b(?:const|let|var|function)\s+{name}\b|\b{name}\s*[:=](?!=)"
+                     rf"|import\s*\{{[^}}]*\b{name}\b", src):
+            own.add(name)
+    seen = set()
+    for m in NATIVE_DIALOG.finditer(src):
+        name = m.group(1)
+        if name in own or name in seen:
+            continue
+        seen.add(name)
+        line = line_of(src, m.start())
+        if name == "confirm":
+            rep.add("native-dialog", WARN, path, line,
+                    "confirm() as the gate — it is a gate, but its buttons read OK and "
+                    "Cancel whatever the action, so the consequence lives only in a "
+                    "sentence people dismiss by reflex, and the dialog cannot be styled "
+                    "to carry the weight of what it guards. For a destructive action, "
+                    "build a dialog whose confirm button names the action (\"Delete 3 "
+                    "projects\") and states what is lost; for a reversible one, act "
+                    "and offer undo instead of asking (NN6).")
+        else:
+            rep.add("native-dialog", FAIL, path, line,
+                    f"{name}() standing in for a designed state — the browser draws an "
+                    f"unstyled modal that blocks the whole page, sits nowhere near the "
+                    f"field or action it is about, and is gone the moment the user "
+                    f"presses OK, taking the message with it. An error belongs beside "
+                    f"the field, wired with aria-describedby and aria-invalid; a "
+                    f"background outcome belongs in a status message; a success is the "
+                    f"designed done state; a value to collect is a labelled input (NN4).")
+
+
 STATE_SIGNALS = [
     (r'data-state\s*=\s*["\']?([a-z-]+)', "data-state"),
     (r'aria-busy\s*=\s*["\']?true', "loading (aria-busy)"),
@@ -947,6 +990,7 @@ STATIC_CHECKS = [
     ("live-region-created-with-text", check_live_region),
     ("competing-primaries", check_competing_primaries),
     ("destructive-ungated", check_destructive_gate),
+    ("native-dialog", check_native_dialog),
     ("vague-label", check_vague_labels),
     ("vh-unit", check_vh_unit),
     ("fixed-height-control", check_fixed_height_controls),

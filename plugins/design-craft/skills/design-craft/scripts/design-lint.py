@@ -35,7 +35,10 @@ that is a gradient, an image, or undeclared is reported as unmeasurable rather
 than skipped, because an unmeasured pair and a passing pair serialise
 identically otherwise — which is the exact mechanism by which axe-core's
 "incomplete" results ship inaccessible gradients on pipelines that halt only on
-`violations`.
+`violations`. Gradient-filled TEXT (`background-clip: text` over a transparent
+fill) is the one gradient case source can decide: the stops are the text, so
+every point along them is measured against the declared ground and the weakest
+one gates.
 
 Every finding names three things: what is in the file, what the downstream
 consumer will SILENTLY do about it, and the fix. That is a function signature
@@ -319,6 +322,92 @@ def composite(fg, bg, extra_alpha=1.0):
     return tuple(fg[i] * a + bg[i] * (1 - a) for i in range(3))
 
 
+GRADIENT_FN_RE = re.compile(r"(?:repeating-)?(?:linear|radial|conic)-gradient\(", re.I)
+STOP_COLOR_RE = re.compile(
+    r"#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch)\([^()]*\)|\b(?:white|black|transparent)\b",
+    re.I)
+GRADIENT_GEOMETRY_RE = re.compile(
+    r"^\s*(?:to\b|from\b|at\b|circle\b|ellipse\b|closest-|farthest-|in\s|"
+    r"-?[\d.]+(?:deg|turn|rad|grad)\b)", re.I)
+
+
+def gradient_stops(value):
+    """Colour stops of the first gradient in `value`, in order.
+
+    Returns a list of (r, g, b, a) tuples, [] when there is no gradient, or None
+    when the gradient exists but a stop cannot be resolved (a named colour this
+    file does not know, a colour function it does not implement). None is
+    'unknown', never 'fine', exactly as parse_color treats it."""
+    if not value:
+        return []
+    m = GRADIENT_FN_RE.search(value)
+    if not m:
+        return []
+    depth, i, start = 1, m.end(), m.end()
+    while i < len(value) and depth:
+        depth += {"(": 1, ")": -1}.get(value[i], 0)
+        i += 1
+    if depth:
+        return None
+    args, buf, depth = [], "", 0
+    for ch in value[start:i - 1]:
+        if ch == "," and depth == 0:
+            args.append(buf)
+            buf = ""
+            continue
+        depth += {"(": 1, ")": -1}.get(ch, 0)
+        buf += ch
+    args.append(buf)
+    stops = []
+    for n, part in enumerate(args):
+        cm = STOP_COLOR_RE.search(part)
+        if cm is None:
+            if n == 0 and GRADIENT_GEOMETRY_RE.search(part):
+                continue          # direction, shape or position, not a stop
+            if re.fullmatch(r"\s*-?[\d.]+%?\s*", part):
+                continue          # a bare colour hint between two stops
+            return None
+        c = parse_color(cm.group(0))
+        if c is None and cm.group(0).lower() != "transparent":
+            return None
+        stops.append(c if c is not None else (0.0, 0.0, 0.0, 0.0))
+    return stops
+
+
+def worst_gradient_contrast(stops, ground, extra_alpha=1.0, samples=20):
+    """Lowest contrast anywhere along the gradient against an opaque ground.
+
+    Sampled, not taken at the stops alone: between two stops whose channels
+    move in opposite directions (red to green) luminance dips below both ends,
+    so the worst point can sit mid-gradient. Interpolates in gamma-encoded sRGB,
+    which is what browsers do for hex, rgb() and hsl() stops; for oklch() stops
+    this is an approximation. Returns (ratio, segment_index, t)."""
+    if len(stops) == 1:
+        stops = stops * 2
+    worst = (float("inf"), 0, 0.0)
+    for s in range(len(stops) - 1):
+        a, b = stops[s], stops[s + 1]
+        for k in range(samples + 1):
+            t = k / samples
+            c = tuple(a[j] + (b[j] - a[j]) * t for j in range(4))
+            ratio = contrast_ratio(composite(c, ground, extra_alpha), ground[:3])
+            if ratio < worst[0]:
+                worst = (ratio, s, t)
+    return worst
+
+
+def text_floor(sel, d, tokens):
+    """WCAG floor for a rule's text: 3:1 large (>=24px, or >=18.66px bold), else 4.5:1.
+    An unsized heading selector is judged at the large-text floor."""
+    size = px(resolve(d.get("font-size"), tokens))
+    weight = d.get("font-weight", "")
+    bold = weight in ("bold", "bolder") or (weight.isdigit() and int(weight) >= 700)
+    large = size is not None and (size >= 24 or (size >= 18.66 and bold))
+    if size is None and re.search(r"\b(h1|h2|display|hero|title)\b", sel, re.I):
+        large = True
+    return (3.0 if large else 4.5), large
+
+
 # ---------------------------------------------------------------------------
 # Source handling
 # ---------------------------------------------------------------------------
@@ -387,6 +476,10 @@ def rule_blocks(html):
     out = []
     for m in RULE_RE.finditer(html):
         sel = m.group(1).strip().splitlines()[-1].strip() if m.group(1).strip() else ""
+        # On a one-line file the first selector absorbs the markup before the
+        # <style> tag (`title><style>body`), which hid a declared body ground
+        # from every contrast check. Keep only what follows the tag.
+        sel = re.split(r"<style\b[^>]*>", sel, flags=re.I)[-1].strip()
         out.append((sel, m.group(2), m.start()))
     return out
 
@@ -643,6 +736,52 @@ def check_file(path):
 
     for sel, body, off in blocks:
         d = decls(body)
+
+        # Gradient-filled text: `background-clip: text` with a transparent fill.
+        # The colour property reads `transparent`, so the plain pair below has
+        # nothing to measure and used to skip the rule without a word. The
+        # gradient IS the text here, and its weakest point is what the reader
+        # has to make out, so measure every point of it against the ground.
+        fill_v = d.get("-webkit-text-fill-color") or d.get("color")
+        fill_c = parse_color(resolve(fill_v, tokens)) if fill_v else None
+        clip = d.get("background-clip", "") + " " + d.get("-webkit-background-clip", "")
+        grad_src = d.get("background-image") or d.get("background") or ""
+        if ("text" in clip.lower() and GRADIENT_FN_RE.search(grad_src)
+                and (fill_c is None or fill_c[3] < 0.05)):
+            stops = gradient_stops(resolve(grad_src, tokens))
+            if not stops or not page_bg_declared:
+                why = ("a gradient stop this file cannot resolve"
+                       if not stops else
+                       "no opaque ground declared on body/:root to read it against")
+                add("major", lineno(html, off), "contrast-unmeasurable",
+                    f"`{sel}` is gradient-filled text (background-clip: text) with {why}",
+                    "no ratio can be computed from source, and an unmeasured pair and a "
+                    "passing pair look identical in a findings list",
+                    "write the stops as hex, rgb(), hsl() or oklch() and declare the page "
+                    "ground, or sample the rendered pixels with the pixel-median fallback "
+                    "in accessibility-audit.md checklist 1")
+                continue
+            try:
+                op = float(d.get("opacity", "1"))
+            except ValueError:
+                op = 1.0
+            ratio, seg, t = worst_gradient_contrast(stops, page_bg, op)
+            floor, _ = text_floor(sel, d, tokens)
+            if ratio + 1e-9 < floor:
+                where = (f"at stop {seg + 1}" if t == 0 else
+                         f"at stop {seg + 2}" if t == 1 else
+                         f"{t:.0%} of the way from stop {seg + 1} to stop {seg + 2}")
+                add("critical", lineno(html, off), "contrast-gradient-text",
+                    f"`{sel}` is gradient-filled text whose weakest point ({where}) "
+                    f"measures {ratio:.2f}:1 against the page ground, floor {floor}:1",
+                    "the strong end passes at a glance, so the headline reads as fine in "
+                    "review while the words at the weak end fade into the ground — and a "
+                    "check that reads only `color` finds `transparent` and measures nothing",
+                    "lift the weak stop until every point along the gradient clears the "
+                    "floor, or set the text in one solid colour (ai-slop-check.md §13 treats "
+                    "gradient text as decoration unless the direction chose it)")
+            continue
+
         if "color" not in d:
             continue
         fg = parse_color(resolve(d["color"], tokens))
@@ -687,14 +826,7 @@ def check_file(path):
         flat_fg = composite(fg, bg, op)
         ratio = contrast_ratio(flat_fg, bg[:3])
 
-        size = px(resolve(d.get("font-size"), tokens))
-        weight = d.get("font-weight", "")
-        bold = weight in ("bold", "bolder") or (weight.isdigit() and int(weight) >= 700)
-        large = size is not None and (size >= 24 or (size >= 18.66 and bold))
-        floor = 3.0 if large else 4.5
-        if size is None and re.search(r"\b(h1|h2|display|hero|title)\b", sel, re.I):
-            floor = 3.0   # unsized heading selector: judged at the large-text floor
-            large = True
+        floor, large = text_floor(sel, d, tokens)
         if ratio + 1e-9 < floor:
             note = f"{ratio:.2f}:1 against its ground, floor {floor}:1"
             if op != 1.0:
@@ -1038,6 +1170,10 @@ FIXTURES = {
         f".c{i}{{border-color:#{i:02x}{i:02x}{i + 32:02x}}}" for i in range(14)) + "</style>",
     "contrast": "<title>Ledger review</title><style>.m{color:#9AA3AF;background:#FFFEFC;font-size:14px}</style>",
     "contrast-unmeasurable": "<title>Ledger review</title><style>body{background:#FFFEFC}.h{color:#fefefe;background:linear-gradient(90deg,#333,#eee)}</style>",
+    "contrast-gradient-text": ("<title>Ledger review</title><style>body{background:#0F0F10}"
+                               "h1{font-size:60px;background:linear-gradient(90deg,#FFFFFF,#3A3A3A);"
+                               "-webkit-background-clip:text;background-clip:text;"
+                               "color:transparent}</style>"),
     "default-card": "<title>Ledger review</title><style>.c{border-radius:12px;border-left:4px solid #333}</style>",
     "ghost-card": "<title>Ledger review</title><style>.c{border:1px solid #ddd;box-shadow:0 8px 24px rgba(0,0,0,.1)}</style>",
     "over-rounding": "<title>Ledger review</title><style>.card{border-radius:28px}</style>",

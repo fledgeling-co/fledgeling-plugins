@@ -22,7 +22,7 @@ evidence, just not evidence about the eight evals.
 
 | What | Where | State |
 |---|---|---|
-| The lint fixtures | `evals/lint-fixtures/` | 12 files, each declaring the check it should trip. **Re-run 2026-08-18** |
+| The lint fixtures | `evals/lint-fixtures/` | 13 files, each declaring the check it should trip. **Re-run 2026-11-30** |
 | The gate | `skills/ux-craft/scripts/ux-lint.py` | Committed, with a five-code exit contract |
 | The evidence file | `skills/ux-craft/references/evidence.md` | The replication status of every law the skill cites, including the ones it argues against |
 | The research | `docs/deep-research/gemini-forms-flows-replication-wcag22.md` | One report, with its source list |
@@ -30,7 +30,7 @@ evidence, just not evidence about the eight evals.
 | A predecessor snapshot | nowhere | **Never committed**, though `evals.json` names it as the baseline |
 | A runner | nowhere | No script executes the eight prompts |
 
-## The gate: 12 fixtures, 12 correct outcomes
+## The gate: 13 fixtures, 13 correct outcomes
 
 Every fixture opens with a comment naming the check it exists to trip and, where
 relevant, the severity it should trip at. That makes the whole set self-describing, and
@@ -49,10 +49,11 @@ judgement call. Run on 2026-08-18:
 | `undo-in-live-region.html` | `interactive-in-live-region` | 1 | `interactive-in-live-region` at fail |
 | `unguarded-motion.css` | `motion-unguarded` | 1 | `motion-unguarded` at fail |
 | `verification-leak.html` | `verification-leak` | 1 | `verification-leak` at fail |
+| `native-dialog.html` | `native-dialog`, `alert()` at fail and `confirm()` at warn | 1 | both, at those severities; the prose "alert (by email)" and the imported `toast` did not fire |
 | `live-region.js` | `live-region-created-with-text`, **as a warning** | 0 | that check, at warn |
 | `low-contrast.css` | `contrast-below-floor`, **as a warning** | 0 | that check, at warn, twice |
 
-**Twelve of twelve.** The two exit-0 rows are correct rather than a miss: both fixtures
+**Thirteen of thirteen.** `native-dialog.html` was added and the whole set re-run on 2026-11-30; the twelve earlier fixtures produced the same findings, exit codes and severities on the new gate as on the previous commit's. The two exit-0 rows are correct rather than a miss: both fixtures
 declare their finding as a warning, and the gate's contract is that warnings go to
 stderr and never change the exit code. That is the split working as designed, and it is
 also the row a careless reading would file as a hole in the gate.
