@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 - 2026-11-30
+
+A voiced cut keeps every frame of its picture. `delivery.py remux` cut the new audio at the shorter stream with `-shortest`, so a voiced mix one sample short ended the copied picture early: 57 of 60 frames at 30 fps in a local test. A mix is one sample short whenever its length truncates, as an 82.1 s one did. The remux now pads or trims the audio to the picture's own length, and the gate counts what it used to assume.
+
+- **`delivery.py check` counts frames.** Both cuts must carry the same number of frames and an audio stream within one frame of the picture's end, and with `--films-dir` the count must be the ceil(duration × fps) frames HyperFrames renders for that film's `timeline.json`. `render.py` passes the films folder, so a staged set that lost a frame is not published. The kit example's K01 and K03 rendered the 1,218 frames the formula predicts.
+- **The score and motion-craft's `Mix` round their sample counts** (`kit/engine/score.py`).
+- **A rolling count keeps its thousands separator** (`kit/runtime/kit.js`): a target written `1,240` rolls through comma-grouped values instead of `1000`-style ones.
+- **Seek-order probe.** Step 4 runs motion-craft's new `seek_probe.py` on any film that draws something the kit does not (a chart library, a canvas, a Lottie, a video); the kit example's K01 passed 4 of 4 times in 3.5 s.
+- 61 self-test cases across nine scripts, 4 of them new in `delivery.py`. Counting frames and stream lengths on the finished file follows MotionForge's audit, which proves its exports by decoding them independently (motion-craft's `evidence.md` §10).
+
 ## 0.3.1 - 2026-11-26
 
 The plugin installs. Its Claude manifest carried two fields from the Cursor manifest, `logo` and `"skills": "skills"`, and Claude Code refuses a `skills` path that does not start with `./`, so every version from 0.1.0 failed to install with "invalid manifest file". Both are gone; `skills/` is found by default, as in every other plugin here, and `claude plugin validate plugins/demo-video-craft` now passes.

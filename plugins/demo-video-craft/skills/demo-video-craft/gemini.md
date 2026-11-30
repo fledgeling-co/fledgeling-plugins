@@ -115,7 +115,7 @@ script; four have none, and those are the rows to fill by hand:
 | overview 80-110 s, shorts 20-25 s | `python3 films.py` (the length gate; an override needs `why`) |
 | a line ≤ 0.1 s past its scene, the last ≥ 0.6 s before the end | `build.py` narration gates |
 | nothing still past 4 s, except a closing push from `settle_push` | `pop_scan.py <film> --json` → `still_runs` |
-| -14 LUFS ±0.5, true peak ≤ -1 dBTP, one picture per film | `delivery.py check` |
+| -14 LUFS ±0.5, true peak ≤ -1 dBTP, one picture per film, every frame, sound to the end | `delivery.py check --films-dir films` |
 | a 9:16 fact inside x 120-780, y 290-1250 | `hf.sh check` safe-zone warnings, each named |
 | **overview ≤ 130 spoken words; a short's line 24-35** | **none**: count `lines.json` per film |
 | **interface text the viewer reads ≥ 28 px at 1080p** | **none**: computed `fontSize` × the camera's scale at that time |

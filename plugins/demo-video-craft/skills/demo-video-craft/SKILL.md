@@ -38,8 +38,8 @@ makes narration, word timings and music beds (`--dry-run` prices them first); `d
 prints each narration line beside what is on screen; `series_lint.py` finds serif faces, film styles that reach the
 product's markup, and retired values; `compare_films.py` measures a rebuild against published files frame by frame;
 `site_urls.py` keeps the site's media URLs fresh; `edgar.py` sources a real US-listed client's filings. Rendering and
-the sound engine belong to motion-craft: invoke `motion-craft:motion-craft`, then use `scripts/hf.sh`, `scripts/sfx/`
-and `scripts/pop_scan.py` under the base directory that skill reports when it loads.
+the sound engine belong to motion-craft: invoke `motion-craft:motion-craft`, then use `scripts/hf.sh`, `scripts/sfx/`,
+`scripts/pop_scan.py` and `scripts/seek_probe.py` under the base directory that skill reports when it loads.
 
 **Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. It gives the film table, the states, the step-boundary sheets and the five places a note can live a count each, turns the binding numbers into a ledger read back off the rendered files (naming the four no script reads: narration words, text size, baseline, end-slide hold), and makes each skill call leave the file the next step opens. Other models skip it.
 
@@ -100,7 +100,9 @@ Work in the folder the user names, or `./<product>-videos/`. One source per thin
    does not cover. Invoke `ux-craft:ux-craft` on each workflow shown and write one line per workflow in `REVIEW.md`:
    its states, its approval step, and whether a real user could follow it in that order. Run `python3 films.py` on
    its own and read its exit, then `_kit/engine/build.py . <id> --mute-only` per film, `hf.sh check`, and
-   `hf.sh snapshot --at <every step boundary> --no-end` for a contact sheet. Open each sheet and list every defect it
+   `hf.sh snapshot --at <every step boundary> --no-end` for a contact sheet. When a film draws anything the kit does not
+   (a chart library, a canvas, a Lottie, a video), run motion-craft's `seek_probe.py films/<id> --at 0,<its step
+   boundaries>` and read its exit; the kit example's K01 passed 4 of 4 times. Open each sheet and list every defect it
    shows (the checks in `picture.md` §9) under "Weakest shots" in `REVIEW.md`, with its time and measured text size,
    before the first render. Run `series_lint.py serif` and `collisions` too.
 
@@ -112,8 +114,9 @@ Work in the folder the user names, or `./<product>-videos/`. One source per thin
 6. **Render once, remux, gate, then publish.** Rebuild with the voice, then read `sync_table.py films/<id>` for every
    film. Then `_kit/engine/render.py . --to delivery site/films` builds, renders each film once into `staging/`,
    remuxes its voiced cut from the same picture (through the limiter when the film table gives it `limit`), checks
-   each film's size, and publishes both cuts only when `delivery.py` passes every film. `delivery.py check --dir
-   delivery … --published published.txt` then confirms no shared name is gone. Read each exit code on its own line; a
+   each film's size, and publishes both cuts only when `delivery.py` passes every film, frame counts included.
+   `delivery.py check --dir delivery … --published published.txt --films-dir films` then confirms no shared name is
+   gone. Read each exit code on its own line; a
    pipe into `tail` reports tail's.
 
 7. **Publish the site.** Follow `references/site.md`. `_kit/site/build_site.py . --posters` writes the overview and
@@ -160,7 +163,10 @@ These hold unless `SERIES.md` overrides one and says why. The sources are in `re
   peak at or below -1 dBTP; that ceiling is the gate. The voice sits about 11 dB over the ducked bed: bed gain 0.28,
   0.10 under the voice.
 - **Cuts.** The muted master and the voiced cut of a film are one render and one remux. `delivery.py check` fails when
-  their pictures differ, and when the voiced cut's sound is the master's (no narration mixed in).
+  their pictures differ, and when the voiced cut's sound is the master's (no narration mixed in). Both cuts carry every
+  frame the film renders, ceil(duration × fps), and sound to within one frame of the picture's end. The remux pads or
+  trims the voiced mix to the picture's length, because cutting at the shorter stream ended a 60-frame picture at 57
+  frames when the mix ran one sample short.
 - **Names.** A published file name never changes. Every page reference carries `?v=` plus the first 10 hex digits
   of the file's SHA-1, so a republished file under the same name is fetched fresh.
 - **Alignment.** A lockup beside text (a page header, the lockup bar) shares that text's baseline, measured inside the

@@ -1,3 +1,15 @@
+## 0.6.0 - 2026-11-30
+
+Proof that a frame depends only on its time, and a rule for the setup that has to finish before frame 0. Both came from reading MotionForge, a Remotion-style React engine whose roadmap lists its missing readiness wait as its most serious gap and whose own audit declines to claim deterministic rendering for every component, and then testing the same failures against HyperFrames 0.9.52. MotionForge's effects and agent guidelines added nothing this skill lacked; `evidence.md` §10 records what was taken and what was left.
+
+- **Readiness, `engine.md` §4 rule 12.** Setup the first frame needs goes in `window.__hf.buildReady`, per-frame async work in `e.detail.waitUntil`, and the promise draws the start state when it resolves. Without that redraw, an image decoded under `buildReady` rendered frame 0 black and every later frame correctly, with exit 0.
+- **New `scripts/seek_probe.py`.** It snapshots the times you give it in ascending order, seeks away, snapshots them again in descending order and exits 1 when the two stills of one time differ by a byte. Review step 6 runs it on any film with a canvas, WebGL, Lottie or p5 layer. Its self-test renders four fixtures through HyperFrames: a canvas drawn from time passes, a canvas stepped on every seek fails, and the image fixture fails without the redraw and passes with it.
+- **The delivered file's frame count, `review.md` §4**: ceil(duration × fps) frames and an audio stream within one frame of the picture's length, read with one `ffprobe` line. A later step that swaps a film's sound pads or trims the audio to the picture instead of using `-shortest`, which ended a 60-frame picture at 57 frames when the audio ran one sample short.
+- **`Mix` rounds its sample count.** `int(SR * duration)` made an 82.1 s score one sample short, because 82.1 × 48,000 is 3,940,799.9999… in floating point.
+- **Spring guards, `craft.md` §2.** A closed-form spring returns its start value for any time before its start, because the formula grows exponentially backwards (1.24 four frames early, 167 at 1 s early); its reading hold counts from when it stays within 0.5 % of its target; and it runs until then rather than stopping at a fixed length.
+
+These rules have not been run through `evals/`.
+
 ## 0.5.0 - 2026-11-24
 
 Different ideas from a little context. Asked for "something creative", a model hands back a reworded copy of its default film; the research behind trawl found about 95 % of 4,000 ideas sampled from one model to be duplicates.
