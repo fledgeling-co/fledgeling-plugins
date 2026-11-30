@@ -132,6 +132,8 @@ Two smaller members of the same family, both measured on that run. An SVG `<text
 
 ## Phase 1: Layout integrity checklist
 
+**Check the built page, and say which build it was.** Record the URL and build mode with every capture (`next start` on a production build, not `next dev`): a dev server hydrates, styles and times differently, so a finding or a pass measured on it does not transfer.
+
 Serve over HTTP (never `file://`), load the page, and check — at minimum — at these widths:
 
 | Viewport | Width | Watch for |
@@ -192,6 +194,12 @@ if (document.documentElement.scrollWidth > innerWidth) console.warn('PAGE overfl
 - **Stability (CLS/FOUT)** — reload and watch: no layout jump when images load (explicit `width`/`height`), no font flash reflow, skeletons matching the layout they replace.
 - **Z-order** — dropdowns above cards, modals above everything, toasts above modals. If z-index values look ad-hoc, tokenize the scale: `--z-dropdown: 100; --z-sticky: 200; --z-overlay: 300; --z-modal: 400; --z-toast: 500`.
 - **Media** — aspect ratios held (`object-fit`), no stretched or squashed images, embeds/iframes contained. **Measure rendered vs natural AR — don't trust the declared ratio:** an `<img>` with *both* a `height` attribute and a CSS `aspect-ratio` on its slot renders distorted (two definite dims → the attribute wins, `aspect-ratio` is ignored), so a photo silently over-crops to its natural height. Probe: `[...document.images].filter(i=>i.naturalWidth).map(i=>{const r=i.getBoundingClientRect();const c=Math.max((r.width/r.height)/(i.naturalWidth/i.naturalHeight),(i.naturalWidth/i.naturalHeight)/(r.width/r.height));return c>1.4?[i.src,c.toFixed(2)]:null}).filter(Boolean)` — anything over ~1.4× is a heavy crop; fix with `height:auto`.
+
+**Three checks the widths alone miss:**
+
+- **No slivers.** A box cut by the fold either ends whole above it or shows at least about 96px below it; a box against a container edge keeps at least 24px of ground or is cut by at least 24px. A 1–23px sliver of a card reads as a mistake. A fade never covers the content the section exists to show.
+- **Stress the headline.** Replace each heading with the longest copy it could plausibly carry and re-measure the hero at 375 and 1440px; a hero that fits only today's words breaks on the first edit.
+- **Re-run on the built page** after every fix batch, not on the dev server.
 
 ## Phase 2: Screenshot playbook
 

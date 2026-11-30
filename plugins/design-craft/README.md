@@ -30,7 +30,7 @@ The second is a design rationale nobody checked. More than a quarter of one gene
 
 **Contrast is tri-state.** A gradient, an image or an undeclared ground is reported `UNMEASURABLE`, never skipped. Gradient-filled text is the exception source can decide, so the gate measures every point along its stops and gates on the weakest. An unmeasured pair and a passing pair otherwise serialise identically, which is how a checker reports clean on a page it could not read. The same rule shapes the rest of the gate: it names the silent downstream consequence of every finding, gates on mechanism and warns on fashion, runs markup checks through a real HTML parser, requires a reason on every suppression, and prints what it did not check so a clean run cannot be read as verified.
 
-**Proves its own rules can fire.** `--selftest` exercises all forty-one and confirms a clean fixture produces nothing. A predicate that matches nothing returns clean and is indistinguishable from a clean page.
+**Proves its own rules can fire.** `--selftest` exercises all forty-two and confirms a clean fixture produces nothing. A predicate that matches nothing returns clean and is indistinguishable from a clean page.
 
 ## Does it actually work
 

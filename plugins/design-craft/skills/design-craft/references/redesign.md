@@ -35,6 +35,7 @@ These carry user muscle memory, tracking, or legal weight — change them only w
 - Primary navigation labels
 - Form field names and field order (breaks analytics and browser autofill)
 - The logo/wordmark
+- Public component APIs (prop names, exported class names, CSS custom properties other code reads) and persistent-state keys (`localStorage` keys, URL query parameters, cookie names) — renaming one silently drops users' saved state or breaks a consumer you cannot see
 - Legal, consent, and cookie copy
 - Existing accessibility wins (focus states, alt text, keyboard paths, contrast) — a redesign that regresses accessibility failed regardless of how it looks
 
@@ -58,4 +59,4 @@ Escalate past lever 4 only when the visual debt is structural (broken IA, no coh
 - **Small reviewable steps, verified as you go** — after each lever, check the rendering yourself per `visual-verification.md`, with before/after pairs at the same viewports and the same states (capture the *before* before editing). If the surface has both themes, check both. Delegation belongs to the ship-time panel, not to confirming a change you just made.
 - **Finish with `polish-pass.md`** on the changed surface.
 
-Summarize for the user: the detected mode, what was preserved and why, which levers were applied, what was retired (with the finding that justified it), and anything from the Phase 3 list you recommend changing but didn't touch.
+Summarize for the user: the detected mode, what was preserved and why, which levers were applied, what was retired (with the finding that justified it), and anything from the Phase 3 list you recommend changing but didn't touch. Name the highest-risk change in one line, with how to roll it back.

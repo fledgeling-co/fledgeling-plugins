@@ -56,6 +56,8 @@ Set five dials (1–10) from the brief and say them out loud — they calibrate 
 | **ASSET DEPENDENCE** | Whether the page fails without real imagery or identity assets | Type and structure can carry it | Inventory assets before layout; no CSS stand-in |
 | **BRAND FIDELITY** | How strictly an incumbent identity must survive | Exploratory | Extension-level; new work looks native |
 
+**When two dials fight, the floors win.** Accessibility outranks every aesthetic dial: a VARIANCE of 9 never buys body text under 4.5:1 or a target under 24px, and a loud MOTION never removes the reduced-motion path. Between two aesthetic dials, the surface's job decides (an Operate surface keeps DENSITY over VARIANCE), and BRAND FIDELITY at the loud end caps VARIANCE.
+
 A Linear-style dev tool reads about 5 / 3 / 5 / 6 / 6. A public-sector portal 3 / 2 / 6 / 3 / 9. A festival site 9 / 8 / 4 / 8 / 4. Changing a dial has to change the plan; a score with no consequence is decoration, drop it.
 
 If the brief reads as an established design system (Material, Fluent, Carbon, Polaris, Primer, GOV.UK, USWDS, Atlassian, Bootstrap, Radix Themes, shadcn), **install the official package rather than hand-faking its CSS** — one system per project. shadcn is owned source: customise radii, colour, type before shipping, never the default kit. Aesthetics like glassmorphism or brutalism have no official package, so build them honestly and label approximations. Apple Liquid Glass is Apple-platform only; a `backdrop-filter` web version is an approximation and is labelled as one.

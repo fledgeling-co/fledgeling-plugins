@@ -85,6 +85,8 @@ Wait for every lens to finish, then aggregate findings into one list.
 
 ## Phase 4: Fix
 
+**Name a drift's level before fixing it:** a missing token (add it to the system), a one-off implementation (fix the component), a conceptual mismatch (the pattern is wrong for the job, so raise it), or a local defect (fix the instance). Fix at that level. A fix one level too low is a patch the next build loses; one level too high is a redesign under polish's name.
+
 Fix every blocker and every quality issue directly. Apply polish recommendations when they don't conflict with the user's stated direction. For ambiguous fixes (e.g. "the design uses Inter but the user hasn't given a brand font preference"), pick a defensible default and note the choice in the summary so the user can override. For findings that are clearly false positives or outside scope (e.g. "the third-party embed has low contrast"), note them and skip.
 
 **Engineering micro-details — sweep these while fixing.** They're cheap, and their absence is what separates "designed" from "generated":
@@ -104,7 +106,7 @@ Fix every blocker and every quality issue directly. Apply polish recommendations
 - `overscroll-behavior: contain` in modals/drawers (stops background scroll bleed)
 - `touch-action: manipulation` on tappables (kills the double-tap zoom delay)
 - `env(safe-area-inset-*)` on full-bleed mobile layouts
-- `min-height: 100dvh` (never `100vh`) for full-viewport sections — `100vh` overflows under mobile browser chrome
+- `min-height: 100svh` (after a `min-height: 100vh` line for older engines) for full-viewport sections — `100vh` overflows under mobile browser chrome, and `100dvh` tracks the chrome, so the section resizes while the user scrolls; keep `dvh` for an overlay that must match the visible area exactly
 - `color-scheme` on `<html>` and a matching `<meta name="theme-color">` for dark themes
 - `Intl.DateTimeFormat` / `Intl.NumberFormat`, never hardcoded date/number formats
 - `translate="no"` on brand names and code tokens (prevents garbled auto-translation)
