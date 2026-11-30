@@ -4,6 +4,24 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-11-30
+
+### motion-craft 0.6.0: prove a frame depends only on its time
+
+From a read of MotionForge (codedbytahir/motionforge, MIT, `5825a21`), with every lesson tested against HyperFrames 0.9.52 before it was written down. Setup the first frame needs now goes in `window.__hf.buildReady`, and its promise draws the start state when it resolves: without that redraw, an image decoded under `buildReady` rendered frame 0 black with exit 0 (`engine.md` §4 rule 12). New `scripts/seek_probe.py` snapshots chosen times in ascending order, seeks away, snapshots them again in descending order and exits 1 when a time's two stills differ by a byte; review runs it on any film with a canvas, WebGL, Lottie or p5 layer, and its self-test renders four fixtures through HyperFrames (4 of 4). Review also counts the delivered file's frames against ceil(duration × fps), and `craft.md` §2 holds a closed-form spring at its start value before it starts, since the formula reads 167 one second early. MotionForge's effects and agent guidelines added nothing; `evidence.md` §10 records what was taken and what was left.
+
+### demo-video-craft 0.4.0: a voiced cut keeps every frame
+
+`delivery.py remux` cut the voiced audio at the shorter stream with `-shortest`, so a mix one sample short ended the copied picture early: 57 of 60 frames at 30 fps in a local test. It now pads or trims the audio to the picture's length. `check` counts frames in both cuts, requires sound to within one frame of the picture's end, and with `--films-dir` compares the count with the ceil(duration × fps) frames HyperFrames renders; `render.py` passes the films folder, so a staged set that lost a frame is not published. The kit example's K01 and K03 rendered the 1,218 frames the formula predicts. The score and motion-craft's `Mix` round their sample counts, a rolling count keeps its thousands separator, and step 4 runs motion-craft's seek probe on any film that draws something the kit does not. 61 self-test cases pass across nine scripts.
+
+### design-craft 1.8.0 and 1.7.0: rules left behind by earlier imports, and gradient text measured
+
+1.8.0 comes from a re-read of garden-skills, taste-skill, unslop, Impeccable and Stageshow at their current versions (`evidence.md` §15). Full-height sections move from `100dvh` to `100svh`, because `dvh` resizes with the browser toolbar while you scroll. The lint fails page code that checks for a headless browser, since every capture would then measure a different page, and its default-card check now catches a one-sided bar drawn with an inset shadow. Product demos are filmed at 40-80 ms around each press and loop seam on top of the 250 ms sweep. About 30 smaller rules land across 19 reference files. 1.7.0 (from elayadesign/ai-design-skills `456d9e0`) measures gradient-filled text along the whole gradient instead of skipping it, lines up nested corner radii, names type and colour tokens by role, and cuts the description to 1,021 characters to fit the 1,024 limit. Lint selftest 42 of 42; eval scorecard unchanged at 23 of 25.
+
+### ux-craft 2.9.0 and 2.8.0: dead links, browser pop-ups and landing-page finish
+
+2.9.0 fails an in-page link to a section that does not exist and warns on a bare `href="#"`, moves mobile layouts to `min-h-svh`, gives each kind of empty state its own copy and next step, and adds the rival's-name test for landing-page headings. 2.8.0 fails a page that uses `alert()` or `prompt()` in place of a designed state and warns on `confirm()`, matches a landing page's headline to the ad, email or post that brought the visitor, adds search, title, social-image and favicon checks to the Persuade list, bans four more words, and cuts the description to 1,021 characters. All 14 lint fixtures behave as they declare.
+
 ## 2026-11-29
 
 ### mockup-fidelity 3.4.3: lanes take leased simulators
