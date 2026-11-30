@@ -103,7 +103,7 @@ def score(mix, tl):
         procedural_bed(mix, dur, pts)
     elif tl.get('bed'):
         left, right = _stereo(tl['bed'])
-        n = min(len(left), int(dur * SR))
+        n = min(len(left), int(round(dur * SR)))
         g = [gain_at(pts, i / SR) for i in range(n)]
         mix.put_stereo(0, [left[i] * g[i] for i in range(n)], [right[i] * g[i] for i in range(n)], gain=1.0)
 

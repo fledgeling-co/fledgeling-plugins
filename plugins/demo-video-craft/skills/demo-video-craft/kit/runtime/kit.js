@@ -436,7 +436,7 @@
             const mf = re.exec(from), mt = re.exec(to);
             if (!mf || !mt) throw new Error(`count: cannot roll "${from}" to "${to}"`);
             const dec = (mt[2].split('.')[1] || '').length, o = { v: parseFloat(mf[2].replace(/,/g, '')) };
-            const fmt = (v) => mt[1] + v.toFixed(dec) + mt[3];
+            const grp = mt[2].includes(','), fmt = (v) => mt[1] + (grp ? Number(v.toFixed(dec)).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + mt[3];   // a target written with a thousands separator keeps it while it rolls
             tl.to(o, { v: parseFloat(mt[2].replace(/,/g, '')), duration: b || 1.1, ease: 'power2.out', onUpdate: () => { e.textContent = fmt(o.v); } }, t);
             tl.set(e, { textContent: to }, t + (b || 1.1));
             break;

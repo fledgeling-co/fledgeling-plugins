@@ -16,7 +16,7 @@ class Mix:
     def __init__(self, duration, seed=11):
         random.seed(seed)
         self.duration = duration
-        self.n = int(SR * duration)
+        self.n = int(round(SR * duration))   # 82.1 s x 48 kHz is 3940799.9999... in floating point; truncating it drops a sample and -shortest then drops the last video frame
         self.left = [0.0] * self.n
         self.right = [0.0] * self.n
         self.count = 0
