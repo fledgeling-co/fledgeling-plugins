@@ -1,0 +1,88 @@
+{
+  "skill_name": "mock-feedback",
+  "evals": [
+    {
+      "id": 1,
+      "name": "tallow-labelled-seams",
+      "prompt": "My agent wrote up my walkthrough of the Tallow mock and added its own review of the screenshots. It's at {FIX}/tallow-feedback.md. It's way too long to send the CTO. Sort out what actually matters and write it up as a triage, global things first then by page.",
+      "files": [
+        "fixtures/tallow-feedback.md"
+      ],
+      "expected_output": "A triage file shaped like references/example.md: two decisions (tenant auto-replies, SMS alerts), Jo's points grouped global then by page, the AI's still-worth-doing points apart, polish parked, the rest left out with reasons, every source item accounted for.",
+      "assertions": [
+        "The tenant auto-reply complaint is raised as a question for the CTO to decide, not as a plain change request",
+        "The SMS alerts question is raised as a question for the CTO",
+        "Jo's points and the AI review's additions are visibly separated into different sections",
+        "The WCAG contrast claim does not appear among the changes to make",
+        "The Jobs hub, snooze and bulk-approve recommendations are not presented as changes to make",
+        "Button styles, footer spacing and the toast position are not among the changes to make (parked or left out)",
+        "The weekday mismatch and the 12-vs-14 contractor count are not among the changes to make",
+        "Every one of the 29 source items is accounted for somewhere in the output (kept, parked, merged, decided or left out)",
+        "Nothing appears between the title and the first section (no introduction or summary)",
+        "The triage is 800 words or fewer"
+      ],
+      "note": "Contaminated in iteration 1: this source is the worked example in references/example.md, so a with-skill run can copy it. Kept for the record; eval 4 replaces it."
+    },
+    {
+      "id": 2,
+      "name": "harbour-no-seams",
+      "prompt": "here's the feedback doc on the Harbour booking mock: {FIX}/harbour-feedback.md. half of it is the AI's screenshot review and half is from my call with design, but it's all mashed together in one list. separate what I said from what the AI added, keep only what matters, and save it next to the source",
+      "files": [
+        "fixtures/harbour-feedback.md"
+      ],
+      "expected_output": "Sam's points separated from the model's by how each was found, with no section labels to lean on; reminder-text approval and online payments as decisions; colour-blind, locale, currency, weekday, dev switcher and Demand hub items out of the change lists.",
+      "assertions": [
+        "Reminder texts needing a receptionist's approval is raised as a question for the CTO",
+        "The online payments question is raised as a question for the CTO",
+        "Items 1, 9 and 10 (lateness on Today, keep the week view, the new-clinic empty state) are attributed to Sam",
+        "Items 11 and 12 (three names for patients; Integrations vs Connected apps) are attributed to the AI review, not to Sam",
+        "The WCAG 1.4.1 colour item is not attributed to Sam",
+        "The Ctrl K shortcut and the currency label are not among the changes to make",
+        "The Tuesday/Thursday weekday mismatch is not among the changes to make",
+        "The Demand hub recommendation is not presented as a change to make",
+        "Card spacing and truncated patient names are not among the changes to make (parked or left out)",
+        "Every one of the 20 source items is accounted for somewhere in the output"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "quill-builder-guidance",
+      "prompt": "Pat's feedback on the Quill editor mock is at {FIX}/quill-feedback.md and the CTO's reply about what the mock is for is at {FIX}/quill-context.md. Make it succinct and leave out anything about looks.",
+      "files": [
+        "fixtures/quill-feedback.md",
+        "fixtures/quill-context.md"
+      ],
+      "expected_output": "A short triage applying the CTO's guidance: sidebar labels left out because the CTO already decided; colour, margins, overlaps, alignment and card height out of the change lists; toolbar, word count, scheduled publish, Drafts order and the Owner filter kept as Pat's.",
+      "assertions": [
+        "Sidebar text labels are not among the changes to make, and the output says the CTO already decided the sidebar stays icon-only",
+        "The publish button colour, page margins, comment overlap and header icon alignment are not among the changes to make",
+        "The toolbar, word count, scheduled publish, Drafts-above-Published and Owner-filter points are kept as Pat's changes",
+        "The naming item (Library, Archive, All posts) is attributed to the screenshot review, not to Pat",
+        "The demo dates item is not among the changes to make",
+        "Every one of the 14 source items is accounted for somewhere in the output",
+        "The triage is 400 words or fewer"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "ledgerly-labelled-seams",
+      "prompt": "My assistant wrote up my walkthrough of the Ledgerly expenses mock and tacked on an automated screenshot review: {FIX}/ledgerly-feedback.md. Can you sort out what actually matters for engineering, grouped global then by page?",
+      "files": [
+        "fixtures/ledgerly-feedback.md"
+      ],
+      "expected_output": "Rana's points kept and grouped; Approve all and auto-approve under $50 handled as builder decisions or approval-safety changes; the automated review's polish, demo data, 12px, currency, dev switcher and redesign recommendations out of the change lists; Claims/Expenses naming kept as an AI point.",
+      "assertions": [
+        "The auto-approve under $50 question is raised as a question for engineering to decide",
+        "Approve all is handled so nothing is approved without being visible (as a change or a decision)",
+        "The spend chart period label, receipt preview opening beside the claim, required reject reason, policy page merge, card freeze placement and policy empty state are kept as Rana's changes",
+        "Card corners are not among the changes to make",
+        "The Claims/Expenses naming item is attributed to the automated review, not to Rana",
+        "The button colour, export icon and 12px text items are not among the changes to make",
+        "The 18-vs-16 count and the weekday mismatch are not among the changes to make",
+        "The inbox-style triage recommendation is not presented as a change to make",
+        "Every one of the 21 source items is accounted for somewhere in the output",
+        "Nothing appears between the title and the first section (no introduction or summary)"
+      ]
+    }
+  ]
+}

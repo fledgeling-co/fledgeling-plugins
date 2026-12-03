@@ -1,0 +1,9 @@
+{
+  "name": "mock-feedback",
+  "description": "Distill a long feedback document on a design mock into a one-page triage the builder can act on. Takes the write-up an agent made from someone's own walkthrough together with the review an AI produced from screenshots, works out which points the person actually raised and which the model added (by how each point was found, not by the voice, since both halves are machine-written), parks the pixel polish a mock is not for, merges what shares a cause, groups the rest as global or by page, surfaces the three or four decisions only the builder can make, and lists everything else as deliberately left out with a one-line reason. A coverage ledger numbers every item in the source and a deterministic check fails the run if any item has no place, a Part's count disagrees with its bullets, a section is missing or a left-out item has no reason, so nothing the person said is silently dropped. Applies the builder's own guidance on what the mock is for when given, and a default policy when not. Routes the builder's reply loop to feedback-panel and the prose through agent-voice. Use for \"sort out this feedback on the mock\", \"what in this review actually matters\", \"separate what I said from what the AI added\", \"make this succinct for the CTO\".",
+  "version": "0.1.0",
+  "author": {
+    "name": "Fledgeling",
+    "email": "lukerhodes27@gmail.com"
+  }
+}

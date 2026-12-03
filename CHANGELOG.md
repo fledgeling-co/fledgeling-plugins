@@ -4,6 +4,12 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-12-03
+
+### mock-feedback 0.1.0: one page from an AI-padded review of a mock
+
+New plugin. It turns an agent's write-up of someone's walkthrough plus a model's screenshot review into a triage with five sections: decisions for the builder, what the person raised, what the AI added that still matters, polish to fix in production, and everything else left out with a reason. `scripts/coverage.py` numbers every source item and fails a triage that leaves one without a place, a count that disagrees with its bullets, or a left-out item with no reason (self-test 6 of 6). On three fictional sources it passed 25 of 27 checks against 17 of 27 with no skill, and 27 of 27 after two rules the evals added; a blind panel preferred it in 12 of 12 verdicts.
+
 ## 2026-11-30
 
 ### motion-craft 0.6.0: prove a frame depends only on its time
