@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mock-feedback icon — contact sheet &amp; audit</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 40px; background: #0b1418; color: #d7e3e7; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
+  .sub { color: #7fa0aa; margin-bottom: 32px; }
+  .sheet { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 860px; }
+  th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid #1c2d33; vertical-align: middle; }
+  th { color: #7fa0aa; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .take { font-weight: 650; white-space: nowrap; }
+  .take small { display: block; font-weight: 400; color: #7fa0aa; }
+  /* The flex lives on an inner div, never on the <td>. Two independent
+     commissions hit this: the scoring browser computes display:flex on a table
+     cell and still lays its children out as blocks, so all seven renders stack
+     into a column and every row reads as one tall strip. The sheet looks broken
+     and nothing errors. */
+  .renders { display: flex; align-items: center; gap: 18px; }
+  .renders figure { margin: 0; text-align: center; }
+  .renders img { display: block; background: #08252e; border-radius: 8px; }
+  .renders img.zoom { image-rendering: pixelated; border: 1px solid #1c2d33; }
+  .renders figcaption { color: #7fa0aa; font-size: 11px; margin-top: 4px; }
+  .score { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+  .ship { color: #ffd98f; }
+  .fail { color: #e0826a; }
+  .verdict { max-width: 420px; color: #a9bec5; }
+  .rec { margin-top: 28px; padding: 18px 20px; border: 1px solid #2a4a54; border-radius: 12px; background: #0e1c22; max-width: 900px; }
+  .rec strong { color: #ffd98f; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rubric { margin-top: 28px; color: #7fa0aa; font-size: 12px; max-width: 900px; }
+</style>
+</head>
+<body>
+<h1>mock-feedback icon — contact sheet &amp; audit</h1>
+<div class="sub">Direction &ldquo;Tahoe gel-glass, porcelain register &mdash; the marked-up mock&rdquo; &middot; one shared spec, three engines (hand-authored SVG &times;2, Arrow 2 vector, GPT Image raster) &middot; every take audited on real renders at 1024 / 128 / 64 / 48 / 32 / 16. Ground, accent and silhouette lifted from the Fledgeling set; light model and value ramp sampled from the porcelain captures in the skill&rsquo;s macOS 26 corpus.</div>
+
+<div class="sheet"><table>
+  <caption class="visually-hidden">Icon variation takes with renders, rubric scores and verdicts</caption>
+  <tr><th scope="col">Take</th><th scope="col">Hero at 1024, then renders at 128 / 64 / 48 / 32 / 16 css px (2&times; retina sources), plus the 16px squint magnified</th><th scope="col">Rubric</th><th scope="col">Verdict</th></tr>
+
+  <tr>
+    <td class="take ship">A &middot; icon.svg<small>hand-authored layered SVG, 4 named layers &mdash; SHIPS</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/A-1024.png" width="160" height="160" alt="A at hero 1024"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/A-256.png" width="128" height="128" alt="A at 128"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/A-128.png" width="64" height="64" alt="A at 64"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/A-96.png" width="48" height="48" alt="A at 48"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/A-64.png" width="32" height="32" alt="A at 32"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/A-32.png" width="16" height="16" alt="A at 16"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/A-32.png" width="96" height="96" alt="A 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score ship">11 / 12</td>
+    <td class="verdict">Passes 1&ndash;4 on the real renders: full-bleed to the family squircle, group centred on (502, 523) against an optical 512, nameable as a filled solid, and at 16px the two ember loops still read as two ringed marks beside a page. Fails #7 strictly: the paper sits at 1.12:1 against the porcelain ground, so the page is carried by its contact shadow and extruded edge rather than by value &mdash; the cost of this register, and the same bargain Apple&rsquo;s Reminders tile makes. The focal clears it: the ember stroke averages 3.73:1 against the ground. Salvaged from C: the image placeholder inside the hero block, which is what names the page a <em>mock</em> rather than a document, and a lasso tail that peels outside where it began.</td>
+  </tr>
+  <tr>
+    <td class="take ">C &middot; icon-engineC-markedup-full.png<small>GPT Image 2.6 Flare raster, corpus-referenced, squircle-masked</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/C-1024.png" width="160" height="160" alt="C at hero 1024"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/C-256.png" width="128" height="128" alt="C at 128"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/C-128.png" width="64" height="64" alt="C at 64"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/C-96.png" width="48" height="48" alt="C at 48"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/C-64.png" width="32" height="32" alt="C at 32"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/C-32.png" width="16" height="16" alt="C at 16"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/C-32.png" width="96" height="96" alt="C 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score ">9 / 12</td>
+    <td class="verdict">The material target, and the best gel on the sheet: a genuinely hand-drawn loop with an overshoot tail, a softly irregular page, a convincing contact shadow. Loses on #10 by construction &mdash; it is one flat raster, so its identity dies under Dark/Clear/Tinted &mdash; and on #1, because it arrived with its own corner mask inset in a black surround and had to be cropped full-bleed and re-masked by hand. Its margin notes also sit too close in value to one another, so which two survived is weaker here than in A. Kept as the material reference, never as the master.</td>
+  </tr>
+  <tr>
+    <td class="take ">A2 &middot; icon-engineA2-tabs.svg<small>second hand-authored take &mdash; edge tabs</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/A2-1024.png" width="160" height="160" alt="A2 at hero 1024"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/A2-256.png" width="128" height="128" alt="A2 at 128"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/A2-128.png" width="64" height="64" alt="A2 at 64"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/A2-96.png" width="48" height="48" alt="A2 at 48"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/A2-64.png" width="32" height="32" alt="A2 at 32"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/A2-32.png" width="16" height="16" alt="A2 at 16"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/A2-32.png" width="96" height="96" alt="A2 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score ">9 / 12</td>
+    <td class="verdict">The same triage read as sticky tabs on the page edge: struck ones folded flat and grey, two standing proud in ember. Legible down to 16px and cheap to read, but it drops the concept the owner chose &mdash; nothing is circled, so the markup no longer performs the edit &mdash; and two ember bars in a stack sit close to the clarify sibling. Loses on #11 personality and on concept fidelity rather than on craft.</td>
+  </tr>
+  <tr>
+    <td class="take fail">B &middot; icon-engineB-arrow-masked.svg<small>Arrow 2 vector take, family squircle applied</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/B-1024.png" width="160" height="160" alt="B at hero 1024"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/B-256.png" width="128" height="128" alt="B at 128"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/B-128.png" width="64" height="64" alt="B at 64"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/B-96.png" width="48" height="48" alt="B at 48"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/B-64.png" width="32" height="32" alt="B at 32"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/B-32.png" width="16" height="16" alt="B at 16"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/B-32.png" width="96" height="96" alt="B 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score fail">7 / 12</td>
+    <td class="verdict">Hard-fails #4: at 16px the loops blur into the capsules they are meant to circle, so the icon reads as one grey column of smudges. The capsules are drawn fat enough that each loop sits almost on top of its bar, which kills the circling gesture at every size, and the page furniture is pitched so pale it disappears by 48px. Arrow also emitted a square full-bleed tile with no family silhouette; the version scored here is that file wrapped in the shared squircle clip. Nothing salvaged.</td>
+  </tr>
+
+</table></div>
+
+<div class="rec"><strong>Recommendation: ship A (icon.svg).</strong> It is the only take authored as four real layers &mdash; <code>bg</code> ground cushion, <code>mid</code> page and its shadow, <code>fg</code> the notes and the two lassos, <code>highlight</code> the tile rim &mdash; so its identity is carried by shape and value and survives a flat tint, which the raster cannot do however good it looks. Checks 1&ndash;4 were read off the rendered files rather than the source: squircle-safe and full-bleed, centred on (502, 523), nameable as a filled solid, and still two ringed marks beside a page in the magnified 16px cell. The material language &mdash; the image placeholder that names the page a mock, and the loop that peels outside where it started &mdash; came from take C and was rebuilt as geometry in <code>build_icon.py</code>. Known liabilities to revisit: (1) the paper is 1.12:1 against the ground, so on a dark or tinted variant the page needs a value swap rather than a hue swap, and nothing in this file does that yet; (2) the three strike lines are the darkest thing in the tile at 2.26:1 and pull slightly against the ember focal at 3.73:1 &mdash; defensible, since the struck notes are most of the content, but worth a second eye; (3) the master was never scored against the raster by measurement: the fidelity loop’s perceptual tier needs torch and numpy, neither of which is installed here, so the material was matched by eye and the usual number does not exist; (4) at 16px the struck notes are texture rather than legible marks &mdash; intended, but it means the &ldquo;most of them struck&rdquo; half of the idea only arrives at 32px and above.</div>
+
+<div class="rubric">Rubric: the 12-point icon audit from icon-directions.md (mask discipline, grid, silhouette, 16px identity, single light model, palette discipline, figure-ground, depth coherence, focal sizing, variant robustness, texture restraint, era fit) — checks 1–4 non-negotiable, delivery bar ≥10/12. Raster takes audited on their squircle-masked 1024 versions. Renders produced by `python3 ../scripts/audit_sheet.py render &lt;dir&gt;` (1024 / 256 / 128 / 96 / 64 / 32 sources); verified by its `check` subcommand.</div>
+</body>
+</html>

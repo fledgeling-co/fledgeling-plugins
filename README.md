@@ -252,6 +252,14 @@ The last look before you see AI-built screens yourself. Automatic checks first (
 
 <br clear="left" />
 
+<a href="plugins/mock-feedback/README.md"><img src="plugins/mock-feedback/assets/icon-256.png" align="left" width="110" alt="" /></a>
+
+### [mock-feedback](plugins/mock-feedback/README.md)
+
+Cuts a long, AI-padded review of a design mock down to the page the builder actually needs. It separates what the person said from what the screenshot-reviewing model added, parks spacing and visual nitpicks for later, and lists everything else it left out with a one-line reason, so nothing the person raised goes missing. A ledger numbers every item in the source and a check fails the triage if one has nowhere to go.
+
+<br clear="left" />
+
 <a href="plugins/mockup-fidelity/README.md"><img src="plugins/mockup-fidelity/assets/icon-256.png" align="left" width="110" alt="" /></a>
 
 ### [mockup-fidelity](plugins/mockup-fidelity/README.md)

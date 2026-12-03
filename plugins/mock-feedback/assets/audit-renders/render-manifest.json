@@ -1,0 +1,47 @@
+{
+  "takes": {
+    "A": {
+      "source": "icon.svg",
+      "kind": "svg",
+      "source_sha256": "1b5c775c8d5addb5f86b9f80869f168dfbfc72ae39892f714abbdc11397d1686",
+      "source_mtime": 1796280365.678787,
+      "rendered_at": 1796280465.156424
+    },
+    "A2": {
+      "source": "icon-engineA2-tabs.svg",
+      "kind": "svg",
+      "source_sha256": "fa7cd688f3becb49117ad43c0212ad720c772ff8e7dda62b465cbbc45834e3a5",
+      "source_mtime": 1796280365.6790166,
+      "rendered_at": 1796280465.352603
+    },
+    "B": {
+      "source": "icon-engineB-arrow-masked.svg",
+      "kind": "svg",
+      "source_sha256": "bde8d2b2fb1b28f89295b7a50bb192fc2efc4428df492777d133d0a2c2ac337a",
+      "source_mtime": 1796280456.3773994,
+      "rendered_at": 1796280465.518635
+    },
+    "C": {
+      "source": "icon-engineC-markedup-full.png",
+      "kind": "raster-mask",
+      "source_sha256": "be9f5f463f80936bb2ff74ae70ba0f478dbbc5bb2696582b2b255c785f335a91",
+      "source_mtime": 1796280456.3770008,
+      "rendered_at": 1796280465.837539
+    }
+  },
+  "sizes": [
+    1024,
+    256,
+    128,
+    96,
+    64,
+    32
+  ],
+  "display": {
+    "256": 128,
+    "128": 64,
+    "96": 48,
+    "64": 32,
+    "32": 16
+  }
+}
