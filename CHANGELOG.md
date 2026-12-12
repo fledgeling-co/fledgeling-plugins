@@ -6,9 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 ## 2026-12-12
 
-### Model roster: GPT-6.3 Astra at high, Gemini Carbon replaces Argon, Opus and Neon drive the daily tier at high
+### Model roster: GPT-6.3 Astra at high, Gemini Carbon replaces Argon, Meta removed, Opus and Neon drive the daily tier at high
 
-`models/roster.json` changes by owner directive. The frontier tier is four lanes, one per family: Fable 5.2 and Gemini Carbon at medium, GPT-6.3 Astra (from GPT-6.2 at medium) and Meta Wonder Full 1.0 at high. Gemini Argon leaves the roster, and `agy models` no longer lists it; Carbon takes its seat and its fallback, Gemini Neon. In the daily tier Opus and Neon run at high (from xhigh), and Grok and Meta Wonder 1.0 stay at xhigh. codex 0.177.1 answered on `gpt-6.3-astra` at high on the day. Synced to all nine consumers; versions: decision-panel 0.5.0, feedback-panel 0.6.0, create-skill 1.6.0, improve-skill 1.4.0, clarify 1.10.0, geminify 0.7.0, stocktake 0.9.0, ship-fleet 2.11.0, shipyard 0.7.0. decision-panel and feedback-panel now describe a four-family panel, round one splits fable and wonder-full from astra and carbon, and round two quotes Reviewer A to D.
+`models/roster.json` changes by owner directive. The frontier tier is three lanes, one per family: Fable 5.2 and Gemini Carbon at medium, and GPT-6.3 Astra (from GPT-6.2 at medium) at high. Gemini Argon leaves the roster, and `agy models` no longer lists it; Carbon takes its seat and its fallback, Gemini Neon. Meta's Wonder and Wonder Full lanes are removed everywhere, with the `muse` commands in the panel runners, clarify, shipyard and geminify. In the daily tier Opus and Neon run at high (from xhigh) and Grok stays at xhigh. codex 0.177.1 answered on `gpt-6.3-astra` at high on the day. Synced to all nine consumers; versions: decision-panel 0.5.0, feedback-panel 0.6.0, create-skill 1.6.0, improve-skill 1.4.0, clarify 1.10.0, geminify 0.7.0, stocktake 0.9.0, ship-fleet 2.11.0, shipyard 0.7.0. decision-panel round one sends fable and carbon one option order and astra the other, round two quotes Reviewer A to C, and a 2-1 split goes to round two.
 
 ## 2026-12-03
 

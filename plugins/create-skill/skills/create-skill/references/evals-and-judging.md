@@ -59,10 +59,9 @@ adds cost without evidence.
   scripts/judge_panel.sh --dir <dir of anonymised *.txt bundles>    # exit 0 only if every lane answered
   ```
 
-  When this was written, 12 December 2026, the tier was four lanes, one per
+  When this was written, 12 December 2026, the tier was three lanes, one per
   family: `fable` (Claude Fable 5.2) and `carbon` (Gemini Carbon) at medium
-  effort, and `astra` (GPT-6.3 Astra) and `wonder-full` (Meta Wonder Full 1.0)
-  at high. When `agy models` lists no Carbon at that effort, or the Carbon run
+  effort, and `astra` (GPT-6.3 Astra) at high. When `agy models` lists no Carbon at that effort, or the Carbon run
   fails or writes nothing, the `carbon` lane runs once on Gemini Neon at high
   and its log says `falling back to <model>`. None of the lanes is xAI's.
 

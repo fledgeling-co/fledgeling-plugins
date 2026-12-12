@@ -129,7 +129,7 @@ such a shape.
 quoting the exact applicable information (including policies) when referring to them."* So the header contract ships as receipts, filled:
 
 ```
-lanes   09:12 · scripts/roster.py show daily + one probe each → opus up · neon up · grok down (402) · wonder up → args.laneHealth
+lanes   09:12 · scripts/roster.py show daily + one probe each → opus up · neon up · grok down (402) → args.laneHealth
 slots   09:14 · $HM/berths.py → {"available":6} · budget = min(5, 6, 16÷4) = 4 · measured
 egress  09:12 · grep -rlE 'ANTHROPIC[- ]ONLY|…' CLAUDE.md AGENTS.md … → no hit → lane on
 deaths  11:02 · started 6 − results 5 = 1 → MOT-0051 died; error_rows 0, ignored

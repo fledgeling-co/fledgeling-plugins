@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read Fledgeling's model roster: which models a skill's panel runs, and at what effort.
 
-    roster.py lanes frontier          # fable,astra,carbon,wonder-full
+    roster.py lanes frontier          # fable,astra,carbon
     roster.py lanes --for clarify     # the lanes of the tier that consumer uses
     roster.py model carbon            # the model id to pass to the CLI, resolved now
     roster.py effort carbon           # medium | high | xhigh: the lane's own, else its tier's
@@ -14,8 +14,8 @@ fledgeling-plugins repository; scripts/sync_model_roster.py copies it and this s
 plugin that uses it, because an installed plugin cannot read another plugin's files.
 
 A tier sets the effort for the lanes in it, and a lane may carry its own. By the owner's
-directive of 12 December 2026 the frontier lanes run at medium, except astra and wonder-full at
-high, and the daily lanes run at xhigh, except opus and neon at high. A lane says how its model
+directive of 12 December 2026 the frontier lanes run at medium, except astra at high, and the
+daily lanes run at xhigh, except opus and neon at high. A lane says how its model
 id is found:
 
     pinned         the exact id in the roster; the CLI has no newest-model alias
@@ -26,7 +26,7 @@ id is found:
                    used if it has one, and otherwise the id gemini-4-<name>-<effort> is printed
                    so the CLI's own error says what is missing.
 
-FP_<LANE>_MODEL overrides a lane's model (FP_WONDER_FULL_MODEL for wonder-full) and switches its
+FP_<LANE>_MODEL overrides a lane's model (FP_ASTRA_MODEL for astra) and switches its
 fallback off. Notes about a failed listing or a fallback go to stderr, so a runner can keep them
 in the lane's log; only the answer goes to stdout.
 """

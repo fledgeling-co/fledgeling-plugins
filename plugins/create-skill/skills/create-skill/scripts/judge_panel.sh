@@ -1,7 +1,7 @@
 #!/bin/bash
 # judge_panel.sh — run a blind judging panel for create-skill's Phase 3.
 #
-#   judge_panel.sh --dir <dir of *.txt prompts> [--lanes fable,astra,carbon,wonder-full]
+#   judge_panel.sh --dir <dir of *.txt prompts> [--lanes fable,astra,carbon]
 #                  [--timeout 900] [--parallel 5]
 #
 # Each prompt file is one anonymised A/B bundle, already in its final order. For a prompt
@@ -14,7 +14,7 @@
 # fledgeling-plugins repository and scripts/sync_model_roster.py copies it here; edit the
 # source, never this copy. With no --lanes the frontier tier runs, the same lanes
 # decision-panel and feedback-panel use. When this was written (12 December 2026) that was
-# fable and carbon at medium effort and astra and wonder-full at high, with the carbon lane
+# fable and carbon at medium effort and astra at high, with the carbon lane
 # falling back to Gemini Neon at high. `roster.py show frontier` prints the current set.
 #
 # Override a model with FP_<LANE>_MODEL; that also switches the lane's fallback off.
@@ -83,10 +83,6 @@ lane() { # lane <name> <prompt file>
               limit agy --new-project --model "$fb" -p "$p" > "$md" 2>> "$log"
             fi;;
     grok)   limit grok -m "$model" --effort "$eff" -p "$p" > "$md" 2>> "$log";;
-    wonder-full|wonder)
-            limit muse exec --model "$model" --reasoning-effort "$eff" --disable-write --disable-shell \
-              --disable-web-tools --approval-mode untrusted --no-session-log --workspace /tmp \
-              "$p" < /dev/null > "$md" 2>> "$log";;
     *) echo "unknown lane $l" >> "$log";;
   esac
 }

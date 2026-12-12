@@ -5,12 +5,12 @@
     "frontier": {
       "effort": "medium",
       "purpose": "Judging and deciding: the strongest model each family offers.",
-      "lanes": ["fable", "astra", "carbon", "wonder-full"]
+      "lanes": ["fable", "astra", "carbon"]
     },
     "daily": {
       "effort": "xhigh",
       "purpose": "Quick second opinions: the everyday model each family offers, thinking as hard as it can.",
-      "lanes": ["opus", "neon", "grok", "wonder"]
+      "lanes": ["opus", "neon", "grok"]
     }
   },
   "consumers": {
@@ -28,10 +28,8 @@
     "fable":       {"label": "Claude Fable 5.2",    "family": "Anthropic", "cli": "claude", "resolve": "pinned", "model": "claude-fable-5-2"},
     "astra":       {"label": "GPT-6.3 Astra",       "family": "OpenAI",    "cli": "codex",  "resolve": "pinned", "model": "gpt-6.3-astra", "effort": "high"},
     "carbon":      {"label": "Gemini Carbon",       "family": "Google",    "cli": "agy",    "resolve": "newest-gemini", "name": "carbon", "fallback": "neon"},
-    "wonder-full": {"label": "Meta Wonder Full 1.0", "family": "Meta",     "cli": "muse",   "resolve": "pinned", "model": "muse-wonder-full-1.0", "effort": "high"},
     "opus":        {"label": "Claude Opus",         "family": "Anthropic", "cli": "claude", "resolve": "alias",  "model": "opus", "effort": "high"},
     "neon":        {"label": "Gemini Neon",         "family": "Google",    "cli": "agy",    "resolve": "newest-gemini", "name": "neon", "effort": "high"},
-    "grok":        {"label": "Grok",                "family": "xAI",       "cli": "grok",   "resolve": "newest-grok", "model": "grok-4.7"},
-    "wonder":      {"label": "Meta Wonder 1.0",     "family": "Meta",      "cli": "muse",   "resolve": "pinned", "model": "muse-wonder-1.0"}
+    "grok":        {"label": "Grok",                "family": "xAI",       "cli": "grok",   "resolve": "newest-grok", "model": "grok-4.7"}
   }
 }

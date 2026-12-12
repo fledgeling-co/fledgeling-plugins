@@ -2,7 +2,7 @@
 
 ## 1.10.0 - 2026-12-12
 
-Opus and Gemini Neon are the daily drivers at high effort; Grok and Meta Wonder 1.0 stay at xhigh (owner directive, 12 December 2026). `neon` is the default independent lane when the author is Claude. The plugin description no longer names GPT-6.2 Sol, Gemini Hydrogen or Argon, and `latest_model.py --name` lists neon and carbon.
+Opus and Gemini Neon are the daily drivers at high effort, and Grok stays at xhigh (owner directive, 12 December 2026). Meta Wonder 1.0 and its `muse` command are removed, so the panel rung is three lanes: Anthropic, Google and xAI. `neon` is the default independent lane when the author is Claude. The plugin description no longer names GPT-6.2 Sol, Gemini Hydrogen or Argon, and `latest_model.py --name` lists neon and carbon.
 
 ## 1.9.0
 

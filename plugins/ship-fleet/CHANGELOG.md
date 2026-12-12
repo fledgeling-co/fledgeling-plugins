@@ -2,7 +2,7 @@
 
 ## 2.11.0 - 2026-12-12
 
-Roster copy updated (owner directive, 12 December 2026): the daily lanes `opus` and `neon` run at high, `grok` and `wonder` stay at xhigh. The frontier tier drops Gemini Argon and moves Astra to `gpt-6.3-astra` at high.
+Roster copy updated (owner directive, 12 December 2026): the daily lanes are `opus` and `neon` at high and `grok` at xhigh; Meta's Wonder lanes are removed. The frontier tier drops Gemini Argon and Meta Wonder Full and moves Astra to `gpt-6.3-astra` at high.
 
 ## 2.10.0 - 2026-11-24
 

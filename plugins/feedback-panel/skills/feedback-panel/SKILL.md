@@ -135,10 +135,9 @@ lane's model and effort from it. This skill runs the **frontier** tier:
 scripts/roster.py show frontier     # lane, family, CLI, model id resolved now, effort
 ```
 
-When this was written, 12 December 2026, that was four lanes, one per family: `fable` (Claude
-Fable 5.2) and `carbon` (Gemini Carbon) at medium effort, and `astra` (GPT-6.3 Astra) and
-`wonder-full` (Meta Wonder Full 1.0) at high. None is xAI's. Gemini Argon left the panel on
-that date and Carbon holds the Google seat.
+When this was written, 12 December 2026, that was three lanes, one per family: `fable` (Claude
+Fable 5.2) and `carbon` (Gemini Carbon) at medium effort, and `astra` (GPT-6.3 Astra) at high.
+Gemini Argon and Meta's Wonder models left the roster on that date; Carbon holds the Google seat.
 
 The roster's source is `models/roster.json` at the root of the fledgeling-plugins repository,
 and `scripts/sync_model_roster.py` there copies it into this skill. Change the source and sync;
@@ -146,15 +145,14 @@ an edit to this copy is overwritten on the next sync.
 
 How a lane's model id is found:
 
-- **`fable`, `astra`, `wonder-full`** are pinned to exact ids, because their CLIs offer no
+- **`fable` and `astra`** are pinned to exact ids, because their CLIs offer no
   newest-model alias. Fable's probe tries default setting sources first and, only on the
   terminal `needs_relogin` auth signature, retries with `project,local` so the stored claude.ai
   login can answer; `FP_FABLE_SETTING_SOURCES` forces the sources and the log records what ran.
   Astra runs on the newest `codex` binary on the machine (`latest_model.py codex`;
   `FP_CODEX_BIN` overrides it): measured 18 November 2026, the standalone codex 0.163.0 refused
   that day's `gpt-6.2-astra` and the CLI the ChatGPT app bundles, 0.169.0, served it. On 12
-  December 2026 codex 0.177.1 served `gpt-6.3-astra` at high. Wonder runs through
-  Meta's `muse` CLI with read tools only.
+  December 2026 codex 0.177.1 served `gpt-6.3-astra` at high.
 - **`carbon`** takes the newest `gemini-<version>-carbon-<effort>` that `agy models` lists; agy
   carries the effort in the model id. When agy lists no Carbon at the lane's effort, or the
   Carbon run fails or writes nothing, the lane runs once on the roster's fallback, Gemini Neon
@@ -163,7 +161,7 @@ How a lane's model id is found:
 Run every lane in the tier by default. When the user names lanes, use those; any lane in the
 roster can be passed to `--lanes`. When the model writing the report shares a family with a lane,
 keep the lane and say so. Each lane's log ends with `model=<id>` and `effort=<level>`. Pin a
-model with `FP_<LANE>_MODEL` (`FP_WONDER_FULL_MODEL` for `wonder-full`), for example to repeat
+model with `FP_<LANE>_MODEL` (`FP_ASTRA_MODEL` for `astra`), for example to repeat
 a run on the same version; a pinned model switches that lane's fallback off.
 
 ## Scope and length

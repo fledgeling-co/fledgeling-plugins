@@ -13,7 +13,7 @@
 
 Hand one decision to five model families and get it decided, on one page, with the reasons and the dissent written down.
 
-Some calls deserve more than one model's opinion and less than a meeting: which stack to support first, whether a plan holds up, which of two architectures to commit to. This plugin puts that call to Fable 5.2, GPT-6.3 Astra, Gemini Carbon (or Neon when Carbon is unavailable) and Meta Wonder Full 1.0 at once, and lets the evidence in your repo settle it before any vote does.
+Some calls deserve more than one model's opinion and less than a meeting: which stack to support first, whether a plan holds up, which of two architectures to commit to. This plugin puts that call to Fable 5.2, GPT-6.3 Astra and Gemini Carbon (or Neon when Carbon is unavailable) at once, and lets the evidence in your repo settle it before any vote does.
 
 It's the deliberate sibling of `clarify`. Clarify refers a fork to one model on its own, mid-task, before deciding whether to bother you. This one only runs when you ask for it, uses all five, runs two rounds and leaves a record.
 
@@ -59,4 +59,4 @@ Ask for it: "have the panel decide which queue to use", "put this to the panel",
 
 ## Requirements
 
-The `claude`, `codex`, `agy` and `muse` CLIs, signed in. The Astra lane needs a codex that serves `gpt-6.3-astra` (codex 0.177.1 did on 12 December 2026); the runner picks the newest one installed, including the copy the ChatGPT app bundles. A missing one is reported as a failed lane and the panel goes on with the rest. Python 3 for the scripts. Every model runs on your subscriptions, so a run costs no metered money.
+The `claude`, `codex` and `agy` CLIs, signed in. The Astra lane needs a codex that serves `gpt-6.3-astra` (codex 0.177.1 did on 12 December 2026); the runner picks the newest one installed, including the copy the ChatGPT app bundles. A missing one is reported as a failed lane and the panel goes on with the rest. Python 3 for the scripts. Every model runs on your subscriptions, so a run costs no metered money.

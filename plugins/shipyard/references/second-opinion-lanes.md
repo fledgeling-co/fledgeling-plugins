@@ -67,8 +67,8 @@ inherits its CLI config default is not the lane you routed.
 Which models these are, and at what effort, is defined once: Fledgeling's model roster,
 `${CLAUDE_PLUGIN_ROOT}/scripts/roster.json`, read through `scripts/roster.py` beside it. Second
 opinions use its **daily** tier. `roster.py show daily` prints the lanes as they resolve now;
-when this was written, 21 November 2026, they were Claude Opus, Gemini Neon, Grok and Meta
-Wonder 1.0, each at xhigh, and the tier has no OpenAI lane. The roster's source is
+when this was written, 12 December 2026, they were Claude Opus and Gemini Neon at high and
+Grok at xhigh, and the tier has no OpenAI lane. The roster's source is
 `models/roster.json` at the root of the fledgeling-plugins repository; change it there.
 
 ```bash
@@ -87,13 +87,6 @@ perl -e 'alarm shift @ARGV; exec @ARGV' 900 \
   grok -m "$($R model grok)" --effort "$($R effort grok)" -p "<question + evidence>" \
   > /tmp/so-<slug>-grok.md 2>/tmp/so-<slug>-grok.log
 # fallback when the grok CLI cannot run headless: cursor-agent -p --force --model "$($R model grok)" "<question + evidence>"
-
-# Lane D — Meta family (read tools only)
-perl -e 'alarm shift @ARGV; exec @ARGV' 900 \
-  muse exec --model "$($R model wonder)" --reasoning-effort "$($R effort wonder)" \
-  --disable-write --disable-shell --disable-web-tools --approval-mode untrusted \
-  --no-session-log --workspace /tmp "<question + evidence>" < /dev/null \
-  > /tmp/so-<slug>-wonder.md 2>/tmp/so-<slug>-wonder.log
 ```
 
 Record the id `roster.py model <lane>` printed beside each answer. A lane whose CLI does not

@@ -72,10 +72,9 @@ GEMINI_FAMILY = re.compile(r"gemini|antigravity|(?:^|[/:_-])agy(?:$|[/:_-])", re
 _COMMANDS = {
     "claude": "claude --model {model} --effort {effort} -p",
     "grok": "grok -m {model} --effort {effort} -p",
-    "muse": "muse exec --model {model} --reasoning-effort {effort} --disable-write --disable-shell --disable-web-tools",
     "agy": "agy --new-project --model {model} -p",
 }
-_FAMILY_KEY = {"Anthropic": "claude", "xAI": "xai", "Meta": "meta", "Google": "gemini", "OpenAI": "openai"}
+_FAMILY_KEY = {"Anthropic": "claude", "xAI": "xai", "Google": "gemini", "OpenAI": "openai"}
 
 
 _ROSTER_PY = Path(__file__).resolve().parent / "roster.py"
