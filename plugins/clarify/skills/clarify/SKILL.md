@@ -8,8 +8,8 @@ description: >
   make routine reversible judgement calls without interruption. Use one bounded
   second opinion only for a material technical ambiguity that evidence has not
   resolved; use a panel for a high-impact disagreement and research for external
-  facts. Referrals go to the daily lanes of Fledgeling's model roster, all at xhigh (Claude Opus,
-  Gemini Neon, Grok and Meta Wonder 1.0 when this was written), and the user's
+  facts. Referrals go to the daily lanes of Fledgeling's model roster (Claude Opus and
+  Gemini Neon at high, Grok and Meta Wonder 1.0 at xhigh when this was written), and the user's
   selected roles come first. Ask only the remaining
   user-axis decision, with the available question tool or one concise question,
   and preserve notes attached to the answer. Existing authorization carries
@@ -112,7 +112,8 @@ than an answer.
 
 Honor the user's chosen roles first. For referrals from this skill, the lanes come from
 Fledgeling's model roster, `scripts/roster.json`, read through `scripts/roster.py`. This skill
-uses the **daily** tier, every lane at **xhigh** (owner directive, 21 November 2026):
+uses the **daily** tier: `opus` and `neon` at **high** are the daily drivers, and `grok` and
+`wonder` run at **xhigh** (owner directive, 12 December 2026):
 
 ```bash
 scripts/roster.py show daily        # lane, family, CLI, model id resolved now, effort
@@ -149,13 +150,13 @@ version; when a listing fails it prints the roster's own id and says so on stder
 exact id. Record the id beside the answer, because "Grok" alone does not say which release
 answered.
 
-**The thinking level belongs to the tier, not to the caller.** Every daily lane runs at `xhigh`,
-the highest level the grok CLI accepts. agy carries the effort in the model id, so `roster.py
-model neon` already includes it.
+**The thinking level belongs to the roster, not to the caller.** `opus` and `neon` run at
+`high`; `grok` and `wonder` run at `xhigh`, the highest level the grok CLI accepts. agy carries
+the effort in the model id, so `roster.py model neon` already includes it.
 
 Choose a family different from the decision's author when independence is the aim. When the
-author is Claude, `neon`, `grok` and `wonder` are the independent lanes and `opus` is the
-in-family reading; say which you used. **Design questions go to the `opus` lane**, because that
+author is Claude, `neon` is the default independent lane, `grok` and `wonder` are the other
+two, and `opus` is the in-family reading; say which you used. **Design questions go to the `opus` lane**, because that
 is the role Luke gives Opus. The Gemini Flash models in `agy models` are the implementation lane
 once a spec or plan exists, which makes them the wrong instrument for an open fork: an
 unspecified brief is the condition their guard exists for.

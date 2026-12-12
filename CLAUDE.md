@@ -42,9 +42,9 @@ the plugin so installed skills do not depend on this repository's root files.
 ## Panel models live in one file
 
 `models/roster.json` defines which models the panel skills run and at what effort. Two tiers:
-**frontier** (fable, astra, argon, carbon at medium; wonder-full at high) for judging and
+**frontier** (fable and carbon at medium; astra and wonder-full at high) for judging and
 deciding (`create-skill`, `decision-panel`, `feedback-panel`, `improve-skill`, and `career-kit`
-through decision-panel's runner), and **daily** (opus, neon, grok, wonder, all at xhigh) for
+through decision-panel's runner), and **daily** (opus and neon at high; grok and wonder at xhigh) for
 second opinions (`clarify`, `shipyard`, `ship-fleet`, `geminify`, `stocktake`). The `consumers`
 map in the file is the authoritative list. `models/roster.py` resolves a lane to the model id its CLI accepts.
 

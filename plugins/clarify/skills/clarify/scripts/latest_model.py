@@ -3,7 +3,7 @@
 
     latest_model.py grok                    # newest plain grok-N.N from `grok models`, e.g. grok-4.7
     latest_model.py gemini                  # newest gemini-<version>-hydrogen-xhigh from `agy models`
-    latest_model.py gemini --name argon --effort medium     # exactly that name and effort
+    latest_model.py gemini --name neon --effort high       # exactly that name and effort
     latest_model.py opus | fable            # the claude CLI alias, which already tracks the newest model
     latest_model.py codex                   # path of the newest codex CLI on this machine
 
@@ -84,7 +84,7 @@ def newest_codex():
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("family", choices=sorted(PINS))
-    ap.add_argument("--name", help="gemini only: the model name to take (hydrogen, argon)")
+    ap.add_argument("--name", help="gemini only: the model name to take (neon, carbon)")
     ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh"],
                     help="gemini only: the effort is part of the agy model id")
     ap.add_argument("--fallback", help="id to print when the CLI listing fails")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2026-12-12
+
+Roster copy updated (owner directive, 12 December 2026): the daily lanes `opus` and `neon` run at high, `grok` and `wonder` stay at xhigh. The frontier tier drops Gemini Argon and moves Astra to `gpt-6.3-astra` at high.
+
 ## 0.6.0 - 2026-11-25
 
 - **New stage, `shipyard:steward`.** Looks after an open pull request until it merges or closes:

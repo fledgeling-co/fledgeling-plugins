@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-12
+
+The panel is four lanes, one per family (owner directive, 12 December 2026). Astra moves from `gpt-6.2-astra` at medium to `gpt-6.3-astra` at high. The `argon` lane is gone: `agy models` lists no Argon model now, and Gemini Carbon holds the Google seat at medium, with Gemini Neon at high as its fallback when agy lists no Carbon or the Carbon run fails or writes nothing. Fable stays at medium and Wonder Full at high. Round one sends `r1a` to fable and wonder-full and `r1b` to astra and carbon; round two quotes Reviewer A to D. `tally.py` already handled four lanes (3-1 decided with dissent, 2-2 to round two). `latest_model.py gemini` now prefers Carbon at medium, then Neon at high. Probed 12 December: codex 0.177.1 answered on `gpt-6.3-astra` at high.
+
 ## 0.4.0
 
 The models and efforts now come from Fledgeling's model roster (owner directive, 21 November 2026)
