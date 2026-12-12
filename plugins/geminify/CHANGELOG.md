@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2026-12-12
+
+Roster copy updated (owner directive, 12 December 2026): the daily lanes are `opus` and `neon` at high and `grok` at xhigh; Meta's Wonder lanes are removed. The frontier tier drops Gemini Argon and Meta Wonder Full and moves Astra to `gpt-6.3-astra` at high. `session_calibrate.py` no longer offers a Meta referral lane.
+
 ## 0.6.2
 
 Out-of-family referral lanes come from the model roster's daily tier (`scripts/roster.json`, synced from `models/roster.json`); `session_calibrate.py` names no model of its own.

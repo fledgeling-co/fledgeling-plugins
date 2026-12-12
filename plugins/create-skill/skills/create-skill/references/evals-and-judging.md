@@ -59,14 +59,11 @@ adds cost without evidence.
   scripts/judge_panel.sh --dir <dir of anonymised *.txt bundles>    # exit 0 only if every lane answered
   ```
 
-  When this was written, 21 November 2026, the tier was `fable` (Claude Fable
-  5.2), `astra` (GPT-6.2 Astra), `argon` (Gemini Argon) and `carbon` (Gemini
-  Carbon) at medium effort, and `wonder-full` (Meta Wonder Full 1.0) at high.
-  When `agy models` lists no Argon at that effort, or the Argon run fails or
-  writes nothing, the `argon` lane runs once on Gemini Neon at xhigh and its
-  log says `falling back to <model>`. Two of the five lanes are Google's and
-  none is xAI's; report a split between `argon` and `carbon` as one family
-  disagreeing with itself.
+  When this was written, 12 December 2026, the tier was three lanes, one per
+  family: `fable` (Claude Fable 5.2) and `carbon` (Gemini Carbon) at medium
+  effort, and `astra` (GPT-6.3 Astra) at high. When `agy models` lists no Carbon at that effort, or the Carbon run
+  fails or writes nothing, the `carbon` lane runs once on Gemini Neon at high
+  and its log says `falling back to <model>`. None of the lanes is xAI's.
 
   The roster's source is `models/roster.json` at the root of the
   fledgeling-plugins repository. Change it there and run

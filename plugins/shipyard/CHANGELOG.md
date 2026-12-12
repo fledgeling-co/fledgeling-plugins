@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2026-12-12
+
+Roster copy updated (owner directive, 12 December 2026): the daily lanes are `opus` and `neon` at high and `grok` at xhigh; Meta's Wonder lanes are removed. The frontier tier drops Gemini Argon and Meta Wonder Full and moves Astra to `gpt-6.3-astra` at high. `references/second-opinion-lanes.md` drops Lane D (Meta).
+
 ## 0.6.0 - 2026-11-25
 
 - **New stage, `shipyard:steward`.** Looks after an open pull request until it merges or closes:

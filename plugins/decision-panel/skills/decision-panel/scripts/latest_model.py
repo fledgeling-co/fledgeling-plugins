@@ -2,9 +2,9 @@
 """Print the newest model id a CLI currently offers, so a lane always runs the latest release.
 
     latest_model.py grok                    # newest plain grok-N.N from `grok models`, e.g. grok-4.7
-    latest_model.py gemini                  # newest gemini-<version>-argon-medium from `agy models`, or
-                                            # the newest gemini-<version>-hydrogen-xhigh when agy lists no Argon at medium
-    latest_model.py gemini --name hydrogen --effort xhigh   # exactly that name and effort, no fallback
+    latest_model.py gemini                  # newest gemini-<version>-carbon-medium from `agy models`, or
+                                            # the newest gemini-<version>-neon-high when agy lists no Carbon at medium
+    latest_model.py gemini --name neon --effort high   # exactly that name and effort, no fallback
     latest_model.py opus                    # the claude CLI alias, which tracks the newest Opus
     latest_model.py fable                   # the pinned panel model, claude-fable-5-2
     latest_model.py codex                   # path of the newest codex CLI on this machine
@@ -14,13 +14,14 @@ panel lane is pinned to `claude-fable-5-2` (run at medium effort by run_panel.sh
 to that exact id rather than the `fable` alias. grok and agy have no such alias, so this reads
 their model lists and picks the highest version number.
 
-The Google lane is Gemini Argon at medium, and Gemini Hydrogen at xhigh only when Argon at medium
-is unavailable (owner directive, 18 Nov 2026). This resolver covers "agy lists no Argon at
-medium"; run_panel.sh covers the other case, an Argon run that fails, by re-running on Hydrogen.
+The Google lane is Gemini Carbon at medium, and Gemini Neon at high only when Carbon at medium
+is unavailable (owner directive, 12 Dec 2026). run_panel.sh resolves the lane through roster.py;
+this chain is the same order for a caller that asks latest_model.py directly.
 
 `codex` prints a binary path, not a model id. The standalone codex install can lag the CLI the
 ChatGPT app bundles, and measured 18 Nov 2026 codex 0.163.0 refused gpt-6.2-astra ("not supported
-when using Codex with a ChatGPT account") while the bundled 0.169.0 served it. FP_CODEX_BIN wins.
+when using Codex with a ChatGPT account") while the bundled 0.169.0 served it. On 12 Dec 2026
+codex 0.177.1 served gpt-6.3-astra at high. FP_CODEX_BIN wins.
 
 If the listing fails or matches nothing, it prints --fallback (or the built-in pin below) on stdout,
 says so on stderr and exits 0, so a lane still runs and its log shows that the pin was used.
@@ -32,10 +33,10 @@ import shutil
 import subprocess
 import sys
 
-PINS = {"grok": "grok-4.7", "gemini": "gemini-4-argon-medium", "opus": "opus",
+PINS = {"grok": "grok-4.7", "gemini": "gemini-4-carbon-medium", "opus": "opus",
         "fable": "claude-fable-5-2", "codex": "codex"}
-# The Google lane in order of preference: Argon at medium, then Hydrogen at xhigh (owner directive, 18 Nov 2026).
-GEMINI_CHAIN = (("argon", "medium"), ("hydrogen", "xhigh"))
+# The Google lane in order of preference: Carbon at medium, then Neon at high (owner directive, 12 Dec 2026).
+GEMINI_CHAIN = (("carbon", "medium"), ("neon", "high"))
 CODEX_BUNDLED = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
 
 
@@ -90,7 +91,7 @@ def newest_codex():
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("family", choices=sorted(PINS))
-    ap.add_argument("--name", help="gemini only: the model name to take (argon, hydrogen); disables the fallback chain")
+    ap.add_argument("--name", help="gemini only: the model name to take (carbon, neon); disables the fallback chain")
     ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh"],
                     help="gemini only: the effort is part of the agy model id")
     ap.add_argument("--fallback", help="id to print when the CLI listing fails")

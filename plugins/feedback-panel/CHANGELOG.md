@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-12
+
+The panel runs the roster's three frontier lanes (owner directive, 12 December 2026): Fable 5.2 and Gemini Carbon at medium, GPT-6.3 Astra at high. The `argon` lane and Meta's Wonder lanes are gone, with the `muse` runner; Carbon falls back to Gemini Neon at high. `run_panel.sh` and `latest_model.py` match decision-panel's.
+
 ## 0.5.0
 
 The models and efforts now come from Fledgeling's model roster (owner directive, 21 November 2026)

@@ -1,10 +1,9 @@
 ---
 name: decision-panel
 description: >-
-  Put one decision to a panel of five model families and decide it for the user. Frames the
-  question and its options from the conversation and the repo, runs two rounds across the five frontier lanes of
-  Fledgeling's model roster (Fable 5.2, GPT-6.2 Astra, Gemini Argon, Gemini Carbon and Meta Wonder
-  Full 1.0 when this was written), settles it
+  Put one decision to a panel of three model families and decide it for the user. Frames the
+  question and its options from the conversation and the repo, runs two rounds across the three frontier lanes of
+  Fledgeling's model roster (Fable 5.2, GPT-6.3 Astra and Gemini Carbon when this was written), settles it
   with evidence first and votes second, records every model's position and the dissent on a
   self-contained HTML decision page, then acts on the result. Use when the user explicitly asks
   for a panel to decide: "have the panel decide", "put this to the panel", "panel this", "let the
@@ -19,13 +18,13 @@ description: >-
 
 # Decision panel
 
-The user brings a decision and asks the panel to make it. Five model families read the same
-evidence, all five pick an option without seeing the others, a second round settles any split,
+The user brings a decision and asks the panel to make it. Three model families read the same
+evidence, all three pick an option without seeing the others, a second round settles any split,
 and the user gets one page saying what was decided, why, who disagreed and what happens next.
 
 It is deliberately heavier than `clarify:clarify`, which refers a fork to one model on its own
 initiative before deciding whether to bother the user. This skill runs only when the user asks
-for it, uses all five lanes, and leaves a record. It differs from `feedback-panel:feedback-panel`
+for it, uses every frontier lane, and leaves a record. It differs from `feedback-panel:feedback-panel`
 in its input: there is no stakeholder feedback to triage, only a decision.
 
 Three findings shape the procedure (`references/evidence.md`). Model families share mistakes,
@@ -60,8 +59,8 @@ A-to-D order and `brief-r1b.md` in reverse, then run both into one directory:
 
 ```bash
 S=<this skill>/scripts
-$S/run_panel.sh --brief <wd>/brief-r1a.md --out <wd>/r1 --lanes fable,argon,wonder-full --add-dir <repo> --add-dir <wd> --timeout 900 --min-bytes 600 &
-$S/run_panel.sh --brief <wd>/brief-r1b.md --out <wd>/r1 --lanes astra,carbon       --add-dir <repo> --add-dir <wd> --timeout 900 --min-bytes 600 &
+$S/run_panel.sh --brief <wd>/brief-r1a.md --out <wd>/r1 --lanes fable,carbon --add-dir <repo> --add-dir <wd> --timeout 900 --min-bytes 600 &
+$S/run_panel.sh --brief <wd>/brief-r1b.md --out <wd>/r1 --lanes astra        --add-dir <repo> --add-dir <wd> --timeout 900 --min-bytes 600 &
 wait
 $S/tally.py <wd>/r1
 ```
@@ -80,8 +79,8 @@ never counts as a vote or as agreement.
 When the tally says `round_two`, or one lane cites evidence the others did not read, fill the
 round-two brief. If that evidence is an outside source, such as a vendor's documentation, fetch
 it yourself first and quote the exact sentences in the brief, so the other lanes judge the
-source rather than one model's paraphrase of it. In the brief: positions quoted as Reviewer A to E in shuffled order, options in a new order.
-Save which reviewer was which model in `r2-mapping.json`, run all five lanes into `<wd>/r2`, and
+source rather than one model's paraphrase of it. In the brief: positions quoted as Reviewer A to C in shuffled order, options in a new order.
+Save which reviewer was which model in `r2-mapping.json`, run every lane into `<wd>/r2`, and
 tally again. A lane that changes its verdict without citing new evidence or a new step of
 reasoning keeps its round-one verdict, and the page says so.
 
@@ -137,11 +136,9 @@ lane's model and effort from it. This skill runs the **frontier** tier:
 scripts/roster.py show frontier     # lane, family, CLI, model id resolved now, effort
 ```
 
-When this was written, 21 November 2026, that was five lanes: `fable` (Claude Fable 5.2),
-`astra` (GPT-6.2 Astra), `argon` (Gemini Argon) and `carbon` (Gemini Carbon) at medium effort,
-and `wonder-full` (Meta Wonder Full 1.0) at high. Two of the five are Google models and none is
-xAI's, so a split between `argon` and `carbon` is one family disagreeing with itself; say so
-on the page when it happens.
+When this was written, 12 December 2026, that was three lanes, one per family: `fable` (Claude
+Fable 5.2) and `carbon` (Gemini Carbon) at medium effort, and `astra` (GPT-6.3 Astra) at high.
+Gemini Argon and Meta's Wonder models left the roster on that date; Carbon holds the Google seat.
 
 The roster's source is `models/roster.json` at the root of the fledgeling-plugins repository,
 and `scripts/sync_model_roster.py` there copies it into this skill. Change the source and sync;
@@ -149,24 +146,24 @@ an edit to this copy is overwritten on the next sync.
 
 How a lane's model id is found:
 
-- **`fable`, `astra`, `wonder-full`** are pinned to exact ids, because their CLIs offer no
+- **`fable` and `astra`** are pinned to exact ids, because their CLIs offer no
   newest-model alias. Fable's probe tries default setting sources first and, only on the
   terminal `needs_relogin` auth signature, retries with `project,local` so the stored claude.ai
   login can answer; `FP_FABLE_SETTING_SOURCES` forces the sources and the log records what ran.
   Astra runs on the newest `codex` binary on the machine (`latest_model.py codex`;
   `FP_CODEX_BIN` overrides it): measured 18 November 2026, the standalone codex 0.163.0 refused
-  `gpt-6.2-astra` and the CLI the ChatGPT app bundles, 0.169.0, served it. Wonder runs through
-  Meta's `muse` CLI with read tools only.
-- **`argon` and `carbon`** take the newest `gemini-<version>-<name>-<effort>` that `agy models`
-  lists; agy carries the effort in the model id. When agy lists no Argon at the lane's effort,
-  or the Argon run fails or writes nothing, the `argon` lane runs once on Gemini Neon at xhigh
-  and writes `falling back to <model>` to its log. Name the model that answered. `carbon` has
-  no fallback, because a second lane on Neon would count one model twice.
+  that day's `gpt-6.2-astra` and the CLI the ChatGPT app bundles, 0.169.0, served it. On 12
+  December 2026 codex 0.177.1 served `gpt-6.3-astra` at high.
+- **`carbon`** takes the newest `gemini-<version>-carbon-<effort>` that `agy models` lists; agy
+  carries the effort in the model id. When agy lists no Carbon at the lane's effort, or the
+  Carbon run fails or writes nothing, the lane runs once on the roster's fallback, Gemini Neon
+  at high, and writes `falling back to <model>` to its log.
+  Name the model that answered.
 
 Run every lane in the tier by default. When the user names lanes, use those; any lane in the
 roster can be passed to `--lanes`. When the model running this skill shares a family with a lane,
 keep the lane and say so. Each lane's log ends with `model=<id>` and `effort=<level>`. Pin a
-model with `FP_<LANE>_MODEL` (`FP_WONDER_FULL_MODEL` for `wonder-full`), for example to repeat
+model with `FP_<LANE>_MODEL` (`FP_ASTRA_MODEL` for `astra`), for example to repeat
 a run on the same version; a pinned model switches that lane's fallback off.
 
 ## Scope and cost

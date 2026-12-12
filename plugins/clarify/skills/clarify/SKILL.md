@@ -8,8 +8,8 @@ description: >
   make routine reversible judgement calls without interruption. Use one bounded
   second opinion only for a material technical ambiguity that evidence has not
   resolved; use a panel for a high-impact disagreement and research for external
-  facts. Referrals go to the daily lanes of Fledgeling's model roster, all at xhigh (Claude Opus,
-  Gemini Neon, Grok and Meta Wonder 1.0 when this was written), and the user's
+  facts. Referrals go to the daily lanes of Fledgeling's model roster (Claude Opus and
+  Gemini Neon at high, Grok at xhigh when this was written), and the user's
   selected roles come first. Ask only the remaining
   user-axis decision, with the available question tool or one concise question,
   and preserve notes attached to the answer. Existing authorization carries
@@ -101,7 +101,7 @@ How far to climb, by leverage:
 | Rung | Reach for it when | Typical cost |
 | --- | --- | --- |
 | **One lane** | The default. The fork is real but bounded, and you want one competent reading you do not already hold | Seconds to a couple of minutes, no money |
-| **Four-lane panel** | The call is high-leverage and genuinely open — an architecture everything downstream amplifies — or two lanes already split | Up to four concurrent calls, still no money |
+| **Three-lane panel** | The call is high-leverage and genuinely open — an architecture everything downstream amplifies — or two lanes already split | Up to three concurrent calls, still no money |
 
 **Dossier is a different branch, not a higher rung.** Escalate to research when the answer lives
 *outside this repo* and has to be sourced rather than reasoned. Residual uncertainty about a
@@ -112,7 +112,8 @@ than an answer.
 
 Honor the user's chosen roles first. For referrals from this skill, the lanes come from
 Fledgeling's model roster, `scripts/roster.json`, read through `scripts/roster.py`. This skill
-uses the **daily** tier, every lane at **xhigh** (owner directive, 21 November 2026):
+uses the **daily** tier: `opus` and `neon` at **high** are the daily drivers, and `grok` runs
+at **xhigh** (owner directive, 12 December 2026):
 
 ```bash
 scripts/roster.py show daily        # lane, family, CLI, model id resolved now, effort
@@ -131,10 +132,9 @@ R=<this skill's base directory>/scripts/roster.py
 | `opus` (Anthropic) | `claude --model "$("$R" model opus)" --effort "$("$R" effort opus)" -p "<prompt>" < /dev/null > /tmp/so-opus.md` |
 | `neon` (Google) | `agy --new-project --model "$("$R" model neon)" --add-dir <each dir the packet names> -p "<prompt>" > /tmp/so-neon.md` |
 | `grok` (xAI) | `grok -m "$("$R" model grok)" --effort "$("$R" effort grok)" -p "<prompt>" > /tmp/so-grok.md` |
-| `wonder` (Meta) | `muse exec --model "$("$R" model wonder)" --reasoning-effort "$("$R" effort wonder)" --disable-write --disable-shell --disable-web-tools --approval-mode untrusted --no-session-log --workspace /tmp "<prompt>" < /dev/null > /tmp/so-wonder.md` |
 
-When this was written that was Claude Opus by its alias, the newest Gemini Neon, the newest
-Grok (`grok-4.7`) and `muse-wonder-1.0`, which is not the Full variant. There is no OpenAI lane
+When this was written that was Claude Opus by its alias, the newest Gemini Neon and the newest
+Grok (`grok-4.7`). There is no OpenAI lane
 in the daily tier. The roster's source is `models/roster.json` at the root of the
 fledgeling-plugins repository; `scripts/sync_model_roster.py` there copies it into this skill,
 so change the source and never this copy.
@@ -145,17 +145,15 @@ Run each from a neutral directory such as `/tmp`, under a deadline
 **The roster resolves the newest version where the CLI can say what that is**, so a new release
 needs no edit here. `claude --model opus` already resolves to the newest Opus. grok and agy have
 no such alias, so `roster.py` reads `grok models` and `agy models` and prints the highest
-version; when a listing fails it prints the roster's own id and says so on stderr. muse runs an
-exact id. Record the id beside the answer, because "Grok" alone does not say which release
+version; when a listing fails it prints the roster's own id and says so on stderr. Record the id beside the answer, because "Grok" alone does not say which release
 answered.
 
-**The thinking level belongs to the tier, not to the caller.** Every daily lane runs at `xhigh`,
-the highest level the grok CLI accepts. agy carries the effort in the model id, so `roster.py
-model neon` already includes it.
+**The thinking level belongs to the roster, not to the caller.** `opus` and `neon` run at
+`high`; `grok` runs at `xhigh`, the highest level the grok CLI accepts. agy carries
+the effort in the model id, so `roster.py model neon` already includes it.
 
 Choose a family different from the decision's author when independence is the aim. When the
-author is Claude, `neon`, `grok` and `wonder` are the independent lanes and `opus` is the
-in-family reading; say which you used. **Design questions go to the `opus` lane**, because that
+author is Claude, `neon` is the default independent lane, `grok` is the other, and `opus` is the in-family reading; say which you used. **Design questions go to the `opus` lane**, because that
 is the role Luke gives Opus. The Gemini Flash models in `agy models` are the implementation lane
 once a spec or plan exists, which makes them the wrong instrument for an open fork: an
 unspecified brief is the condition their guard exists for.
@@ -182,9 +180,6 @@ because a CLI's argv is not stable across versions:
   the effort travels in the model id. On 21 November 2026 it listed only the
   `gemini-3.8-flash` family, and every Gemini 4 lane failed; check the listing before
   counting on the `neon` lane.
-- `muse exec` serves `muse-wonder-1.0` at xhigh. With `--disable-write
-  --disable-shell --disable-web-tools` it still reads files outside its
-  `--workspace`, and refuses to write, run a shell or fetch a URL.
 - An empty or missing output file is a lane failure whatever the exit code says;
   a CLI that echoes its flags has proved only that it read them.
 
@@ -211,8 +206,8 @@ Read current policy before invocation: honor active `OPT-OUT: external-models` a
 
 When the call is genuinely open and high-leverage — an architecture everything downstream
 amplifies, a verdict two lanes already split on — use the daily lanes;
-keep within the harness's concurrency limit and report any missing lane. The four lanes above
-are the panel: Anthropic, Google, xAI and Meta. Same packet to each, candidate options
+keep within the harness's concurrency limit and report any missing lane. The three lanes above
+are the panel: Anthropic, Google and xAI. Same packet to each, candidate options
 in swapped order between members, verdict-line answers (`VERDICT:` + one reason), members that
 return nothing counted and reported rather than dropped.
 

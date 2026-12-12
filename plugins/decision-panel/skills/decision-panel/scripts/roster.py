@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Read Fledgeling's model roster: which models a skill's panel runs, and at what effort.
 
-    roster.py lanes frontier          # fable,astra,argon,carbon,wonder-full
+    roster.py lanes frontier          # fable,astra,carbon
     roster.py lanes --for clarify     # the lanes of the tier that consumer uses
-    roster.py model argon             # the model id to pass to the CLI, resolved now
-    roster.py effort argon            # high | xhigh, from the lane's tier
-    roster.py fallback argon          # the id to re-run on when the lane fails, or nothing
+    roster.py model carbon            # the model id to pass to the CLI, resolved now
+    roster.py effort carbon           # medium | high | xhigh: the lane's own, else its tier's
+    roster.py fallback carbon         # the id to re-run on when the lane fails, or nothing
     roster.py show [tier]             # lane, family, cli, model, effort; tab separated
     roster.py table <tier>            # the same as a Markdown table, for a SKILL.md
 
@@ -14,8 +14,9 @@ fledgeling-plugins repository; scripts/sync_model_roster.py copies it and this s
 plugin that uses it, because an installed plugin cannot read another plugin's files.
 
 A tier sets the effort for the lanes in it, and a lane may carry its own. By the owner's
-directive of 21 November 2026 the frontier lanes run at medium, except wonder-full at high, and
-the daily lanes run at xhigh. A lane says how its model id is found:
+directive of 12 December 2026 the frontier lanes run at medium, except astra at high, and the
+daily lanes run at xhigh, except opus and neon at high. A lane says how its model
+id is found:
 
     pinned         the exact id in the roster; the CLI has no newest-model alias
     alias          a CLI alias that already tracks the newest model (claude --model opus)
@@ -25,7 +26,7 @@ the daily lanes run at xhigh. A lane says how its model id is found:
                    used if it has one, and otherwise the id gemini-4-<name>-<effort> is printed
                    so the CLI's own error says what is missing.
 
-FP_<LANE>_MODEL overrides a lane's model (FP_WONDER_FULL_MODEL for wonder-full) and switches its
+FP_<LANE>_MODEL overrides a lane's model (FP_ASTRA_MODEL for astra) and switches its
 fallback off. Notes about a failed listing or a fallback go to stderr, so a runner can keep them
 in the lane's log; only the answer goes to stdout.
 """

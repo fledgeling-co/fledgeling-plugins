@@ -1,7 +1,7 @@
 #!/bin/bash
 # judge_panel.sh — run a blind judging panel for create-skill's Phase 3.
 #
-#   judge_panel.sh --dir <dir of *.txt prompts> [--lanes fable,astra,argon,carbon,wonder-full]
+#   judge_panel.sh --dir <dir of *.txt prompts> [--lanes fable,astra,carbon]
 #                  [--timeout 900] [--parallel 5]
 #
 # Each prompt file is one anonymised A/B bundle, already in its final order. For a prompt
@@ -13,9 +13,9 @@
 # script, read through roster.py. The source is models/roster.json at the root of the
 # fledgeling-plugins repository and scripts/sync_model_roster.py copies it here; edit the
 # source, never this copy. With no --lanes the frontier tier runs, the same lanes
-# decision-panel and feedback-panel use. When this was written (21 November 2026) that was
-# fable, astra, argon and carbon at medium effort and wonder-full at high, with the argon lane
-# falling back to Gemini Neon at xhigh. `roster.py show frontier` prints the current set.
+# decision-panel and feedback-panel use. When this was written (12 December 2026) that was
+# fable and carbon at medium effort and astra at high, with the carbon lane
+# falling back to Gemini Neon at high. `roster.py show frontier` prints the current set.
 #
 # Override a model with FP_<LANE>_MODEL; that also switches the lane's fallback off.
 # FP_CODEX_BIN names the codex binary. The lane that shares a family with the model that wrote
@@ -76,17 +76,13 @@ lane() { # lane <name> <prompt file>
     fable|opus) limit claude --model "$model" --effort "$eff" -p "$p" < /dev/null > "$md" 2>> "$log";;
     astra)  echo "codex=$CODEX" >> "$log"
             limit "$CODEX" exec -m "$model" -c model_reasoning_effort="$eff" -s read-only --skip-git-repo-check -o "$md" "$p" < /dev/null >> "$log" 2>&1;;
-    argon|carbon|neon)
+    carbon|neon)
             limit agy --new-project --model "$model" -p "$p" > "$md" 2>> "$log"; rc=$?
             if [ -n "$fb" ] && [ "$fb" != "$model" ] && { [ $rc -ne 0 ] || [ ! -s "$md" ]; }; then
               echo "$l unavailable (model=$model rc=$rc); falling back to $fb" >> "$log"
               limit agy --new-project --model "$fb" -p "$p" > "$md" 2>> "$log"
             fi;;
     grok)   limit grok -m "$model" --effort "$eff" -p "$p" > "$md" 2>> "$log";;
-    wonder-full|wonder)
-            limit muse exec --model "$model" --reasoning-effort "$eff" --disable-write --disable-shell \
-              --disable-web-tools --approval-mode untrusted --no-session-log --workspace /tmp \
-              "$p" < /dev/null > "$md" 2>> "$log";;
     *) echo "unknown lane $l" >> "$log";;
   esac
 }
