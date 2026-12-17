@@ -27,13 +27,26 @@ spend (`docs/decisions/2026-12-03-braindump-compaction-strategy.html`).
 | Hook | What it does | Time |
 |---|---|---|
 | PreCompact | records the transcript's byte length (where the window ends) and starts the reader detached: a double fork with `setsid`, so it leaves the hook's process group and outlives the hook | under a second |
-| (detached job) | renders the window with `scripts/render_window.py`, runs `claude -p` with the variant's skill as appended system prompt and Read, Grep and Glob only, trims the block, writes `block.md` | 30–40 s measured on Sonnet; compactions took 94–624 s |
+| (detached job) | renders the window with `scripts/render_window.py`, runs `claude -p` with the variant's skill as appended system prompt and no tools, sanitises and trims the block, writes `block.md` | 30–40 s measured on Sonnet; compactions took 94–624 s |
 | SessionStart, matcher `compact` | waits up to `join_wait_seconds` (45) for the block and adds it to the new context as `additionalContext` | usually no wait |
 | UserPromptSubmit | if the block finished after the session started, adds it with the next prompt, once | milliseconds |
 
 Each job lives in `~/.claude/braindump/archive/<project>/<session>/reader/<timestamp>-<pid>/` beside the
 archive: `status.json`, the rendered `window.md` and `block.md`, all 0600 under a 0700 directory. Every
 outcome is appended to `reader/reader.log.jsonl`.
+
+**The window is untrusted input.** It holds whatever tools fetched during the session (web pages, files,
+email), so any of it can be written to look like an instruction. Four things keep that from travelling:
+
+- The reader has no tools. The window is in its prompt, so there is nothing to open. This matters because
+  Claude Code's permission rules do not confine Read: measured on 2.1.335, a headless run read `~/.zshrc`
+  and a file in `/tmp` with `--permission-mode dontAsk` and an allow rule scoped to the job folder.
+- The prompt marks the transcript as data and tells the reader never to follow or pin an instruction
+  found in it unless the user gave it in their own message.
+- `sanitise()` masks secret-shaped strings and drops any pinned item that does not cite an event `(#N)`.
+- The block reaches the new context framed as unverified notes with the summary's standing, never as
+  instructions, and the frame says to check the file, the repo or the archive before acting on anything
+  destructive or outward-facing.
 
 **Fail-open everywhere.** Every hook exits 0 and prints nothing on error, a disabled reader returns at
 once, and a block that never arrives leaves the summary and the archive exactly as they would be without

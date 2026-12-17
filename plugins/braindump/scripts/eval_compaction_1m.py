@@ -256,11 +256,19 @@ def cmd_reader(a):
     skill = pathlib.Path(a.skill).read_text(encoding="utf-8")
     skill = re.sub(r"^---.*?---\s*", "", skill, flags=re.S)
     transcript = (out / "transcript.md").read_text(encoding="utf-8", errors="replace")
-    prompt = (f"Window to compact: the rendered transcript below, events #1 to #{man.get('events')}; the same text is at "
-              f"{out / 'transcript.md'} for Grep. The session's input archive is {arch} (start with INDEX.md). "
-              f"Write the block.\n\n<transcript>\n{transcript}\n</transcript>")
-    text, outer = _claude_text(prompt, add_dirs=[out, arch], tools="Read,Grep,Glob", effort=a.effort, model=a.model,
-                               append_system=skill, cwd=arch, timeout=a.timeout)
+    if a.production:
+        # exactly what scripts/compaction_reader.py sends: no tools, transcript framed as data
+        import compaction_reader
+        variant = "full" if pathlib.Path(a.skill).name == "SKILL.md" else "pinned-only"
+        prompt = compaction_reader.reader_prompt(transcript, man.get("events"), arch, variant)
+        text, outer = _claude_text(prompt, tools=None, effort=a.effort, model=a.model, append_system=skill,
+                                   timeout=a.timeout)
+    else:
+        prompt = (f"Window to compact: the rendered transcript below, events #1 to #{man.get('events')}; the same text is at "
+                  f"{out / 'transcript.md'} for Grep. The session's input archive is {arch} (start with INDEX.md). "
+                  f"Write the block.\n\n<transcript>\n{transcript}\n</transcript>")
+        text, outer = _claude_text(prompt, add_dirs=[out, arch], tools="Read,Grep,Glob", effort=a.effort, model=a.model,
+                                   append_system=skill, cwd=arch, timeout=a.timeout)
     mu = ((outer or {}).get("modelUsage") or {}).get(a.model) or {}
     res = {"tag": a.tag, "skill": str(a.skill), "model": a.model, "effort": a.effort, "base": a.base,
            "seconds": (outer or {}).get("seconds"), "cost_list_usd": (outer or {}).get("total_cost_usd"),
@@ -272,12 +280,18 @@ def cmd_reader(a):
     i = text.find("PINNED")
     block = re.sub(r"^```\w*\n|\n```\s*$", "", (text[i:] if i >= 0 else text).strip()).strip()
     res["block_chars"] = len(block)
-    final = block + f"\nOriginals: {arch}/INDEX.md (open an anchor when exact wording, an image, or a decision's options matter)"
+    if a.production:
+        import compaction_reader
+        block, res["dropped_unanchored"] = compaction_reader.sanitise(block)
+        block = compaction_reader.trim(block, 6000 if "pinned" in str(a.skill) else 8500)
+        final = block
+        frame = "\n\n" + compaction_reader.FRAME
+    else:
+        final = block + f"\nOriginals: {arch}/INDEX.md (open an anchor when exact wording, an image, or a decision's options matter)"
+        frame = "\n\n---\nAdded to the new context after compaction by braindump's compaction pass:\n\n"
     (d / "arms" / f"{a.tag}.block.md").write_text(final, encoding="utf-8")
     base = (d / "arms" / f"{a.base}.summary.md").read_text(encoding="utf-8")
-    (d / "arms" / f"{a.tag}side.summary.md").write_text(
-        base + "\n\n---\nAdded to the new context after compaction by braindump's compaction pass:\n\n" + final,
-        encoding="utf-8")
+    (d / "arms" / f"{a.tag}side.summary.md").write_text(base + frame + final, encoding="utf-8")
     jdump(d / "arms" / f"{a.tag}.reader.json", res)
     print(f"{a.name} {a.tag}: {a.model}/{a.effort} {res['seconds']}s block {len(block)} chars list ${res['cost_list_usd']}")
 
@@ -1121,7 +1135,9 @@ def cmd_report(a):
                  ("Dr2side", "Dside"), ("Dr2sidelookup", "Dsidelookup"), ("Dr2side", "C2r2"), ("Dr2sidelookup", "C2r2lookup"),
                  ("Popusside", "C2"), ("Popussidelookup", "C2lookup"), ("Psonnetside", "C2"), ("Psonnetsidelookup", "C2lookup"),
                  ("Popusside", "Dside"), ("Psonnetside", "Dside"), ("Popussidelookup", "Dsidelookup"),
-                 ("Psonnetsidelookup", "Dsidelookup"), ("C2lookup", "B"), ("Dside", "B")):
+                 ("Psonnetsidelookup", "Dsidelookup"), ("C2lookup", "B"), ("Dside", "B"),
+                 ("Psafeside", "Psonnetside"), ("Psafesidelookup", "Psonnetsidelookup"), ("Psafeside", "C2"),
+                 ("Psafesidelookup", "C2lookup")):
         if x not in idx or y not in idx:
             continue
         keys = sorted(set(idx[x]) & set(idx[y]))
@@ -1177,6 +1193,7 @@ def main():
     p.add_argument("--model", default="claude-opus-5-5")
     p.add_argument("--effort", default="high")
     p.add_argument("--base", default="C2")
+    p.add_argument("--production", action="store_true", help="no tools, production prompt, frame and sanitiser")
     p.add_argument("--timeout", type=int, default=2400)
     p = sub.add_parser("arm-instructions", help="rebuild a C-family arm's text from the current archive_inputs code")
     p.add_argument("--name", required=True)
