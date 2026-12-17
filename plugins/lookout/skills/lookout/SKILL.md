@@ -40,7 +40,7 @@ Verify reachability and auth before assuming a write failed due to payload forma
 
 Both `lookout` and `lookout-mcp` resolve credentials automatically in strict priority order:
 
-1. **Token:** `--token` flag, then `$LOOKOUT_TOKEN`, then macOS Data Protection Keychain (`service: app.fledgeling.lookout.secrets`, `account: localIngest.bearerToken`), then `~/Library/Application Support/Lookout/.secrets.json` (`0600` fallback on ad-hoc builds).
+1. **Token:** `--token` flag, then `$LOOKOUT_TOKEN`, then macOS Data Protection Keychain (`service: app.fledgeling.lookout.secrets`, `account: localIngest.bearerToken`), then the newest `0600` `.secrets.json` across the App Sandbox container (`~/Library/Containers/app.fledgeling.lookout/Data/Library/Application Support/Lookout/.secrets.json`) and unsandboxed (`~/Library/Application Support/Lookout/.secrets.json`). Never run `security find-generic-password` for Lookout, because `/usr/bin/security` reads only the legacy Login Keychain and can trigger macOS Keychain permission dialogs.
 2. **Base URL:** `--server-url` or `--url` flag, then `$LOOKOUT_URL`, then `http://127.0.0.1:9473`.
 
 ## 3. Use-Case Routing Table
@@ -68,6 +68,18 @@ Every Lookout content type and workflow maps directly between MCP and CLI:
 | Read Apple Intelligence digest and counts | `lookout_get_digest` / `lookout://digest` | `lookout digest` | (none) |
 | Trigger immediate catch-up push or email | `lookout_trigger_catchup` | `lookout catchup [--push] [--email]` | (none) |
 
+### Retire requests that no longer need the owner
+
+Keep the returned update UUID and external ID with the task. When resuming work, after a successful test or deployment, after recovering access, after adopting a workaround, before sending a follow-up and before finishing, check your earlier requests across topics for the project. Do this even when the owner has sent no message and you have no new update to post. Use `lookout_list_updates` with `project` and `needsYou: true`, following `nextCursor` until the task is found or the cursor is empty. Read a candidate with `lookout_list_updates` and `updateID`. Match the original task, project, environment and requested action. A shared source name or topic alone proves nothing.
+
+Ask what the owner must do now and what work still depends on it. If you shipped the release, retire its rollout-order question. If the test ran, retire its unlock request. If another tool produced the deliverable, retire the request to fix the original tool unless another task still depends on it. A new monitoring sample replaces the previous reading for the same resource and time window. Keep the current incident open if action is still required.
+
+Archive your own request when the owner answers in chat, a delegated decision settles it, the blocker clears, the work is cancelled, a newer build replaces the requested test, or a later update replaces the same ask. For a replacement, wait for the new UUID and successful delivery first. Archive an earlier questionnaire only when no independent question remains. Revisit the original request as soon as the owner changes who should answer it, even if you have no follow-up to post.
+
+For example, you sent a questionnaire to Agent Watch. Later, the owner tells you to use `decision-panel:decision-panel` to answer the open questions. That instruction comes from the owner. Once the panel resolves the questions, archive the original questionnaire immediately using its saved UUID. Continue the task without waiting for an Agent Watch reply or asking the owner to clear the request. If a question still needs the owner, keep it open. This example does not authorise invoking a panel.
+
+Call `lookout_amend_update` with the original `updateID` and `needsYou: false`, or run `lookout amend <uuid> --no-needs-you`. This removes the request from Needs You and preserves the update, unread state, drafts and answers. Record the decision and its source in the follow-up. Leave unrelated requests, partial decisions and unresolved alerts open. Never submit answers as the owner or retract a record to clear the queue. If delivery is queued, report it as pending until the Mac accepts it.
+
 ## 4. Notification Policy, Severity and Deduplication
 
 Lookout evaluates every incoming event through `Notifier.evaluatePolicy`. Pick fields deliberately so the owner gets timely alerts without notification fatigue:
@@ -84,9 +96,15 @@ Lookout evaluates every incoming event through `Notifier.evaluatePolicy`. Pick f
 
 Classify project updates explicitly so Lookout separates **Projects** from **Channels** in the sidebar, Topics settings, Topic Push Notifications, and Critical Alerts:
 
-- **Project classification (`isProject: true` / `--is-project`):** Marks topics and updates as projects rather than generic channels.
-- **Friendly project name (`projectName` / `friendlyName` / `--project-name`):** Supplies a clean human-readable display name (for example `Lookout`, `Egress`, `Diolog App`) instead of a raw directory slug.
-- **Distributed icons (`iconPath`, `iconURL`, `iconSymbol` / `--icon <path|url|sf:symbol>`):** Pass a local project PNG or icon file (such as `design/icon/icon-128.png` or `Assets.xcassets/AppIcon.appiconset/*.png`) whenever available. Lookout ingests the file once into its SHA-256 distributed blob store and serves it over Tether to Mac, iPhone, and iPhone Duo, replacing generic SF folder symbols.
+For a project post, set `isProject: true` and keep the same `project` slug across sessions. Use the repository name, such as `motif-workspace`. Resolve worktrees to the main repository. Keep absolute paths, branches and task descriptions out of both name fields.
+
+Set `projectName` to the product’s display name with its usual spacing and capitals, such as `Motif Workspace` or `Diolog`. Prefer the app’s display name or a confirmed project name from earlier updates. Put the task in the title and the deployment environment in `environment`.
+
+Set `source` to the agent sending the update, such as `Claude Code`, `Codex`, `Grok`, `Gemini` or `Antigravity`. A scheduled service uses its own stable name. Keep transport names such as `lookout-mcp` and skill names out of this field. When a tool only accepts `sourceSkill`, supply the actual skill there. Never guess the sender of a historical update.
+
+Send the product’s real app icon with project updates. Look for an existing project icon, the release app’s `Contents/Resources/AppIcon.icns`, a PNG in `Assets.xcassets/AppIcon.appiconset`, or a project asset such as `design/icon/icon-128.png`. Use the icon for the product you are reporting on. Prefer a 128 or 256 pixel PNG. For a bundled ICNS, export a temporary PNG with `sips -s format png -Z 256 "$icns" --out "$png"`. Use `iconPath` for a readable local PNG within the MCP server’s allowed directory, or `--icon` with the CLI. If MCP cannot read the file, use the CLI for that post or the project’s existing public `iconURL`. Keep local artwork private. Reserve `iconSymbol` for an SF Symbol name when no image exists. A path in that field leaves a blank tile.
+
+For example, a Codex session working on Motif Workspace sends `project: "motif-workspace"`, `projectName: "Motif Workspace"`, `source: "Codex"` and the project’s icon. The row should read “Motif Workspace · Codex”.
 
 ## 6. Interactive Questionnaires and Model Push-back
 
@@ -108,7 +126,7 @@ Lookout stores attachments, icons, and questionnaire gallery images content-addr
 
 ## 8. Hard Rules (What This Skill Refuses)
 
-1. **Never print, log, or commit Bearer tokens.** Let `TokenResolver` read macOS Keychain or `.secrets.json` automatically; never paste literal token values into shell history, files, or chat replies.
+1. **Never print, log, or commit Bearer tokens, and never run `security find-generic-password` for Lookout.** Let `TokenResolver` read macOS Data Protection Keychain or `.secrets.json` automatically; never paste literal token values into shell history, files, or chat replies, and never probe the legacy Login Keychain with `/usr/bin/security`.
 2. **Never use `notify: "critical"` for routine updates.** Reserve `critical` for outages, failed production deploys requiring immediate action, or active internal security breaches.
 3. **Never try to delete built-in topics.** The 9 built-in topics (`projects`, `deployments`, `advisories`, `internal-sec`, `testflight`, `mocks`, `usage`, `reading`, `feedback`) are protected and return HTTP 400 on `DELETE`.
 4. **Never pass `--url` for the Lookout API host in `lookout article`.** In `lookout article`, `--url` sets the **article URL**; pass `--server-url <api-url>` or `$LOOKOUT_URL` to override the Lookout server endpoint.
