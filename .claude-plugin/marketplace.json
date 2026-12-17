@@ -795,6 +795,17 @@
       },
       "source": "./plugins/lookout",
       "category": "development"
+    },
+    {
+      "name": "margin-publish",
+      "description": "Deploy static micro-sites to Margin (margin.fledgeling.app): publish a new version with a site-scoped deploy key, create a site or change its access and domains, mint and store deploy keys, and set a site repo up on Egress so every push to main publishes it from inside the tailnet. Says where each credential lives and how to confirm a deploy took.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Fledgeling",
+        "email": "lukerhodes27@gmail.com"
+      },
+      "source": "./plugins/margin-publish",
+      "category": "development"
     }
   ]
 }

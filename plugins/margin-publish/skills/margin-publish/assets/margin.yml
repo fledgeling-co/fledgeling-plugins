@@ -1,0 +1,63 @@
+# Publish this site to Margin (<SITE_HOST>) on every push to main.
+#
+# Two jobs, so repository code never runs beside the deploy key: `build` assembles
+# the site from git with no secrets; `publish` gets only that bundle, runs a
+# publisher pinned by its SHA-256, and holds MARGIN_DEPLOY_KEY through the Egress
+# environment `margin`. The site id is fixed here, not read from the repo.
+name: Publish to Margin
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+concurrency:
+  group: margin
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      commit_time: ${{ steps.meta.outputs.commit_time }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        name: Commit time
+        run: echo "commit_time=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+      - name: Assemble the site from git
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/site
+          git archive HEAD | tar -x -C bundle/site
+          grep -v '^\s*#' .marginignore | sed '/^\s*$/d' | while read -r p; do rm -rf "bundle/site/$p"; done
+          cp margin.assets.json bundle/
+          find bundle -type f | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: bundle
+  publish:
+    needs: build
+    # Only main publishes, whatever started the run (the Egress binding also allows only main).
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: margin
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: bundle
+      - name: Fetch the publisher, pinned
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/margin-publish.mjs https://margin.fledgeling.app/cli/margin-publish.mjs
+          echo "<PUBLISHER_SHA256>  /tmp/margin-publish.mjs" | sha256sum -c -
+      - name: Publish
+        working-directory: bundle
+        env:
+          MARGIN_DEPLOY_KEY: ${{ secrets.MARGIN_DEPLOY_KEY }}
+          MARGIN_SOURCE_KIND: egress
+          MARGIN_SOURCE_REPO: <REPO_NAME>
+          MARGIN_SOURCE_REF: ${{ github.ref_name }}
+          MARGIN_SOURCE_COMMIT: ${{ github.sha }}
+          MARGIN_SOURCE_COMMIT_TIME: ${{ needs.build.outputs.commit_time }}
+          MARGIN_SOURCE_RUN_ID: ${{ github.run_id }}
+        run: node /tmp/margin-publish.mjs publish --project <SITE_PROJECT_ID> --dir site

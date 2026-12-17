@@ -1,0 +1,40 @@
+{
+  "takes": {
+    "engineC": {
+      "source": "icon-engineC-grok-66500a.png",
+      "kind": "raster-mask",
+      "source_sha256": "45ebbe284189de1e58aecdebc722a913b638cecd4f8752eff366597f7c8b4435",
+      "source_mtime": 1797507592.0602844,
+      "rendered_at": 1797507634.918373
+    },
+    "master": {
+      "source": "icon.svg",
+      "kind": "svg",
+      "source_sha256": "7e379fdd2136f8b41cc0798ccee6f2ca44b6404a233a7b33a64a5615b7986d9f",
+      "source_mtime": 1797507584.8203096,
+      "rendered_at": 1797507635.126368
+    },
+    "take2": {
+      "source": "icon-take2-tilted.svg",
+      "kind": "svg",
+      "source_sha256": "7a3d786c86c42329243155721fed0a67f3e0d38441029f5e6f21dcec4ab14b06",
+      "source_mtime": 1797507584.8204894,
+      "rendered_at": 1797507635.34545
+    }
+  },
+  "sizes": [
+    1024,
+    256,
+    128,
+    96,
+    64,
+    32
+  ],
+  "display": {
+    "256": 128,
+    "128": 64,
+    "96": 48,
+    "64": 32,
+    "32": 16
+  }
+}

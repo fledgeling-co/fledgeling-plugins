@@ -347,6 +347,14 @@ After you finish something anywhere in your portfolio, this updates that one pro
 
 <br clear="left" />
 
+<a href="plugins/margin-publish/README.md"><img src="plugins/margin-publish/assets/icon-256.png" align="left" width="110" alt="" /></a>
+
+### [margin-publish](plugins/margin-publish/README.md)
+
+Puts a static site on Margin and keeps it there: a new version from your terminal with a key that can touch that one site, or every push to the site's repo on Egress published for you without leaving the tailnet. It also says where each key lives.
+
+<br clear="left" />
+
 <a href="plugins/app-store-connect/README.md"><img src="plugins/app-store-connect/assets/icon-256.png" align="left" width="110" alt="" /></a>
 
 ### [app-store-connect](plugins/app-store-connect/README.md)

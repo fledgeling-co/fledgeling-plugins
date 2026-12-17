@@ -49,7 +49,7 @@
       "id": "sending",
       "label": "Sending things to people",
       "blurb": "Work that leaves your machine and reaches somebody.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "machine",
@@ -2570,6 +2570,42 @@
         "changelog",
         "armada-sync"
       ]
+    },
+    {
+      "name": "margin-publish",
+      "version": "1.0.0",
+      "group": "sending",
+      "groupLabel": "Sending things to people",
+      "description": "Deploy static micro-sites to Margin (margin.fledgeling.app): publish a new version with a site-scoped deploy key, create a site or change its access and domains, mint and store deploy keys, and set a site repo up on Egress so every push to main publishes it from inside the tailnet. Says where each credential lives and how to confirm a deploy took.",
+      "trigger": "Deploy a static micro-site to Margin (margin.fledgeling.app, the host behind architecture.diolog.app, guardian.diolog.app and the other Diolog intranet sites): publish a new version of an existing site, create a new site project, change a site's access, domains or redirects, mint and store a site deploy key, or set a site repo up so a push to its Egress remote publishes it automatically. Says where every credential lives (Vault, Margin's Vercel env, the Egress secret scope) and how to trigger and confirm a deploy. Use whenever someone says \"publish this to Margin\", \"deploy the site\", \"update guardian.diolog.app\", \"make a new Margin site\", \"give this repo a deploy key\", \"move this site repo to Egress\", or \"why didn't my push deploy\". Not for Margin's own app code or its Vercel deploy (that is the Margin repo's CLAUDE.md), and not for sites still on another host.",
+      "blurb": "Puts a static site on Margin and keeps it there: a new version from your terminal with a key that can touch that one site, or every push to the site's repo on Egress published for you without leaving the tailnet. It also says where each key lives.",
+      "readme": "Margin hosts our intranet sites now: architecture, guardian, asx-demo and the rest. This skill is how a site gets onto it and stays current.\n\nThere are two ways in. From a terminal, you publish a folder with a deploy key, a key that can publish one site and do nothing else. Or you put the site's repo on Egress, and every push to `main` publishes it from a job on your own machines, with nothing in the tailnet exposed to the internet.\n\nThe skill also covers making a new site, changing who can open one, and where each credential lives: the deploy keys and the database URI in Vault, the file store's token in Margin's own Vercel settings, and a copy of the deploy key in the repo's Egress secret scope.\n\n## What it won't do\n\nIt won't change a site's access, password or domains unless you ask, because those are the changes people notice. It won't put the database or file-store credentials into CI either. A pipeline only ever holds a key for its own site.\n\n## How it was decided\n\nBefore any of it was built, three models from different families reviewed the design. All three picked the same approach, and their review caught the one real hole: uploads could overwrite files that older versions still used. That's fixed. The record is in Margin's `docs/decisions/`.\n\n## Install\n\n```\n/plugin marketplace add fledgeling-co/fledgeling-plugins\n/plugin install margin-publish@fledgeling-plugins\n```",
+      "license": "MIT",
+      "keywords": [],
+      "allowedTools": null,
+      "boundary": {
+        "text": "Not for Margin's own app code or its Vercel deploy (that is the Margin repo's CLAUDE.md), and not for sites still on another host.",
+        "referrals": []
+      },
+      "examplePrompts": [
+        "publish this to Margin",
+        "deploy the site",
+        "update guardian.diolog.app",
+        "make a new Margin site",
+        "give this repo a deploy key",
+        "move this site repo to Egress"
+      ],
+      "icon": "/icons/margin-publish.png",
+      "install": "/plugin install margin-publish@fledgeling-plugins",
+      "repoUrl": "https://github.com/fledgeling-co/fledgeling-plugins/tree/main/plugins/margin-publish",
+      "signals": {
+        "evals": true,
+        "evalsUrl": "https://github.com/fledgeling-co/fledgeling-plugins/blob/main/plugins/margin-publish/EVALS.md",
+        "scripts": false,
+        "references": 2,
+        "defer": false
+      },
+      "neighbours": []
     }
   ]
 }

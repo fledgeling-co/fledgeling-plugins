@@ -362,6 +362,11 @@
       "name": "lookout",
       "source": "plugins/lookout",
       "description": "Send updates, deployments, security alerts, builds, articles, Claude usage readings, attachments, feedback and emoji reactions to the Lookout Mac and iPhone companion app, or query the feed, mark items seen, manage topics, read the Apple Intelligence digest and trigger catch-ups through lookout-mcp or the lookout CLI."
+    },
+    {
+      "name": "margin-publish",
+      "source": "plugins/margin-publish",
+      "description": "Deploy static micro-sites to Margin (margin.fledgeling.app): publish a new version with a site-scoped deploy key, create a site or change its access and domains, mint and store deploy keys, and set a site repo up on Egress so every push to main publishes it from inside the tailnet. Says where each credential lives and how to confirm a deploy took."
     }
   ]
 }
