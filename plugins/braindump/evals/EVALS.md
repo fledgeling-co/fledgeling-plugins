@@ -1,3 +1,19 @@
+# Results, 2026-12-18: the reader without file tools
+
+A security review flagged that the compaction reader's file tools could be steered by text injected into the
+transcript, and Claude Code's permission rules turned out not to confine Read to a folder. 2.8.1 runs the reader
+with no tools and frames its block as unverified notes. Both readers (Sonnet 5.5 pinned-only at medium, with and
+without tools) were graded together in one blind pool by GPT-6.3 Astra and Gemini Carbon; Meta's Wonder Full had
+left the model roster, so these scores are not comparable with the tables below, only with each other.
+
+| Comparison (tool-less minus with tools) | Q1, Opus-written (225) | Q2, Gemini-written (224) |
+|---|---|---|
+| beside the summary | −0.012 [−0.037, +0.012] | −0.039 [−0.068, −0.011] |
+| beside the summary, with archive lookup | −0.006 [−0.026, +0.017] | −0.012 [−0.040, +0.015] |
+
+Astra marks more answers wrong than the earlier graders did (about 10% on Q1), which affects every variant here
+alike. The tool-less reader took 19-23 s and $0.65-1.01 at list per window.
+
 # Results, 2026-12-03 (third run): the confirmatory eval
 
 **The reader's gain held up under an independent question writer and a second run, and grew rather
