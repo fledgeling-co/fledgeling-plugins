@@ -1,0 +1,11 @@
+muse: local session messaging disabled: session logging is required
+muse: workspace root: /tmp (explicit)
+muse: warning: rules file at /Users/lukerhodes/.claude/CLAUDE.md produced 50401 bytes, over the 32000 byte startup context limit; it will be truncated for this session
+muse: Skills: 182 loaded · 1 warning · 3 details hidden
+muse:   `skills_catalog` was trimmed to fit its size limit (32 KB): 178 descriptions compacted, 0 skill ids omitted
+muse:   Run `muse skills list --source all` for full diagnostics.
+muse: Agent delegation: auto unavailable: workspace is untrusted.
+muse: warning: project MCP servers from .mcp.json, if any, are not loaded because the workspace is untrusted; restart with --trust-workspace to load them
+model=muse-wonder-full-1.0
+effort=high
+rc=0

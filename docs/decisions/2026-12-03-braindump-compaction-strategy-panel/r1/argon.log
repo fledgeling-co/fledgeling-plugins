@@ -1,0 +1,4 @@
+roster: agy lists no argon at medium; falling back to gemini-4-neon-xhigh
+model=gemini-4-neon-xhigh
+effort=medium
+rc=0

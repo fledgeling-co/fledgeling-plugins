@@ -1,0 +1,46 @@
+{
+  "lang": "en-AU",
+  "title": "How should braindump work with Claude Code's compaction from here?",
+  "kicker": "fledgeling-plugins · braindump · decision · 3 December 2026",
+  "status": "decided_split",
+  "decision": {
+    "option": "B",
+    "summary": "Turn the compaction reader on by default in its cheap form: the pinned-only variant on Sonnet 5.5 at medium effort, started detached by the PreCompact hook and delivered beside the summary by the post-compaction hook, falling back to the summary alone. Build it first, pilot it, and switch the default on only once the owner approves the recurring spend.",
+    "confidence": "medium",
+    "tally": "3 of 4 models"
+  },
+  "why": "On 224 questions written outside Claude's family from a render the reader never saw, the reader beat the shipped summary by +0.081 and +0.092 across two runs, and by +0.057 and +0.079 when both could open the archive. The Sonnet pinned-only variant stayed within noise of the full Opus reader (with lookup: −0.011 and −0.020, intervals spanning zero) at $0.66–1.02 a compaction against $1.42–2.31, and finished in 31–40 s, inside every measured compaction (94–624 s), so a detached run adds no wait. The archive alone stays as the fail-open floor.",
+  "next": [
+    {"action": "Build the detached reader in braindump: a bundled renderer, the PreCompact hook starting the Sonnet 5.5 pinned-only reader in its own session with hooks disabled, a deterministic trim under the 10,000-character cap, and a SessionStart(compact) join with a bounded wait that falls back to the summary alone.", "needs_confirmation": false},
+    {"action": "Pilot it on the owner's machine behind a setting for a week, logging how often the block arrives and the billed cost, and run a second Sonnet pinned-only replay on the seven windows (the dissent's condition).", "needs_confirmation": false},
+    {"action": "Switch the reader on by default (about $150–230 per 10 days at list on the owner's ~225 compactions, less if Relay routes it to subscription seats).", "needs_confirmation": true},
+    {"action": "Release braindump 2.7.1 so installed copies carry the fixed archive block; the installed 2.7.0 snapshot still has the first block that crowded corrections out.", "needs_confirmation": true}
+  ],
+  "options": [
+    {"id": "B", "label": "Reader on by default, Sonnet pinned-only, detached, beside the summary", "outcome": "chosen", "votes": ["Argon", "Carbon", "Wonder"], "reason": "Confirmed gain on both question sets at half the full reader's cost, hidden inside the compaction."},
+    {"id": "D", "label": "Reader built but opt-in", "outcome": "dismissed", "votes": ["Fable"], "reason": "Defers a gain the confirmatory eval cleared; its live-pilot condition is folded into B's next steps."},
+    {"id": "C", "label": "Reader on by default, full Opus reader", "outcome": "dismissed", "votes": [], "reason": "About twice the cost for a difference that spans zero on both question sets."},
+    {"id": "A", "label": "Archive only, no reader", "outcome": "dismissed", "votes": [], "reason": "Leaves a replicated gain on dead ends, constraints and identifiers unused."}
+  ],
+  "models": [
+    {"name": "Argon", "model": "gemini-4-neon-xhigh", "verdict": "chose", "option": "B", "position": "Every gate round one set has been cleared; the cheap tier matches the full reader within noise.", "changed": "Changed in round two from 'archive now, reader opt-in pending a confirmatory eval', citing the confirmatory figures."},
+    {"name": "Carbon", "model": "gemini-4-carbon-medium", "verdict": "chose", "option": "B", "position": "The archive cannot recover constraints, product dead ends and identifiers; the pinned-only block does, cheaply.", "changed": "Changed in round two from the same opt-in plan, citing the confirmatory figures and the detach test."},
+    {"name": "Wonder", "model": "muse-wonder-full-1.0", "verdict": "chose", "option": "B", "position": "Round one's bar for default-on was met; fail-open caps the downside.", "changed": "Changed in round two from opt-in, citing the out-of-family results."},
+    {"name": "Fable", "model": "claude-fable-5-2", "verdict": "differed", "option": "D", "position": "The cheap tier has one run and its with-lookup lower bounds are +0.002 and +0.006; pilot live before the default changes.", "changed": "Held in round two."}
+  ],
+  "dissent": [
+    "Fable: keep the reader opt-in until a second Sonnet pinned-only run keeps the with-lookup gain at about +0.03 or more and a week of live use shows the block arriving on at least 95% of compactions at a billed cost the owner approves. The next steps adopt both conditions before the default flips."
+  ],
+  "evidence": [
+    "plugins/braindump/evals/EVALS.md (third run: the confirmatory eval)",
+    "plugins/braindump/evals/results-compaction-1m-2026-12-03.json (confirmatory_q2, readers)",
+    "plugins/braindump/compaction-pass/variants/pinned-only.md",
+    "plugins/braindump/references/input-archive.md:46 (10,000-character hook cap)"
+  ],
+  "made": [
+    "Five lanes from four families were asked; OpenAI's astra failed in both rounds on a usage limit and cast no vote.",
+    "Round one split: two lanes for 'archive now, reader opt-in pending a confirmatory eval' and two for refinements of the same plan. All four asked for the same confirmatory eval, which the owner then had run.",
+    "Round two, on the confirmatory results with positions quoted anonymously and options re-ordered: B 3, D 1. Argon and Carbon are both Google models."
+  ],
+  "source": "docs/decisions/2026-12-03-braindump-compaction-strategy.html"
+}

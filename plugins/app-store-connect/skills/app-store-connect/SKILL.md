@@ -1,7 +1,7 @@
 ---
 name: app-store-connect
 description: >-
-  Drive App Store Connect and the Apple Developer Portal from the terminal with the Rork `asc` CLI, for the Apple teams recorded in a private accounts file on the machine. Says which credential every call uses and where it lives (API keys in the system keychain behind asc profiles, Apple Account web sessions with SMS two-factor codes read from Messages, Warden for the rest), and provisions a new app through a bundled script that plans before it writes: bundle ID, capabilities reconciled from an entitlements file (push included), and the App Store Connect app record. Covers App Groups, iCloud containers and signing profiles as commands, and the one piece Apple keeps manual, the APNs push key, which a team creates once and every app reuses. Use when someone asks to create a bundle ID or App ID, register a new app in App Store Connect, enable push notifications or another capability, create an App Group or iCloud container, make a provisioning profile or certificate, create an App Store Connect API key, upload a build, or do anything else in App Store Connect from the terminal. Not for compiling or archiving the binary itself.
+  Drive App Store Connect and the Apple Developer Portal from the terminal with the Rork `asc` CLI, for the Apple teams recorded in a private accounts file on the machine. Says which credential every call uses and where it lives (API keys in the system keychain behind asc profiles, Apple Account web sessions with SMS two-factor codes read from Messages, Vault for the rest), and provisions a new app through a bundled script that plans before it writes: bundle ID, capabilities reconciled from an entitlements file (push included), and the App Store Connect app record. Covers App Groups, iCloud containers and signing profiles as commands, and the one piece Apple keeps manual, the APNs push key, which a team creates once and every app reuses. Use when someone asks to create a bundle ID or App ID, register a new app in App Store Connect, enable push notifications or another capability, create an App Group or iCloud container, make a provisioning profile or certificate, create an App Store Connect API key, upload a build, or do anything else in App Store Connect from the terminal. Not for compiling or archiving the binary itself.
 ---
 
 # App Store Connect
@@ -23,7 +23,7 @@ the credential:
 This skill is public and names no account. The machine carries two private files in
 `~/.config/app-store-connect/` (or `$ASC_ACCOUNTS_DIR`): `accounts.json`, which maps each team
 to its asc profile, team ID and web-session Apple Account, and `accounts.md`, which records the
-rest (key IDs, which profile is the asc default, roles, Warden entry names, existing
+rest (key IDs, which profile is the asc default, roles, Vault item names, existing
 certificates and push keys). Read both before the first command of a session.
 
 When they are missing, build them from the live accounts as `references/accounts-file.md`
@@ -70,16 +70,14 @@ flag value accepts `@env:NAME` or `@file:PATH`, which keeps a secret off the com
 | App Store Connect API key | system keychain, one asc profile per team | automatically, through `--profile` |
 | Apple Account web password | keychain item, service `asc-web-password`, written by asc after one interactive sign-in | read by asc during sign-in |
 | Two-factor code | SMS forwarded from the iPhone into Messages | `asc web auth messages-code` reads it |
-| APNs key, key IDs, other team secrets | Warden, under the names `accounts.md` lists | `warden_get_key` with a reason, only when a task needs the value |
+| APNs key, key IDs, other team secrets | Vault, under the item names `accounts.md` lists | Vault's `get_item` MCP tool (or `vault get`) with a reason and the project directory, only when a task needs the value |
 
 Private keys never go into a repo, a config file, an `env` block or a shell export that a hook
 or subagent inherits. To add or rotate an API key: create it with
 `asc --profile <p> web api-keys create --name "<name>" --output-dir <private dir>` (team keys
 only, Admin or Account Holder, and the `.p8` downloads exactly once), register it with
 `asc auth login --name <profile> --key-id <id> --issuer-id <issuer> --private-key <path>`, run
-`asc auth doctor`, then delete the `.p8` file. Warden has no write tool, so a secret that
-belongs in Warden is added by the owner in the Warden app, with the key ID and team ID in its
-name.
+`asc auth doctor`, then delete the `.p8` file. Ask the owner to add the secret to Vault with the key ID and team ID in its name.
 
 ## Step 5: Sign in a web session only when a web-lane command needs one
 
@@ -136,7 +134,7 @@ retrying: repeated failures lock the Apple Account (service error -20209, after 
 automatic sign-in for an hour and the owner unlocks it at iforgot.apple.com), and each attempt
 texts the owner's phone.
 
-Driving the Developer Portal in Chrome with a password from Warden does not avoid any of this.
+Driving the Developer Portal in Chrome with a password from Vault does not avoid any of this.
 The browser meets the same two-factor step, the password is already in the keychain through
 asc, and the portal's markup is the least stable surface of the three. asc cannot reuse a
 browser's Apple session either, so leave the owner's browser alone while signing in: no
@@ -204,9 +202,9 @@ Sources and the one point still held loosely are in `references/evidence.md`.
 Creating a key is an owner action at
 `https://developer.apple.com/account/resources/authkeys/add`, or, with the owner signed in to
 the DevTools Chrome, a Chrome DevTools MCP session the agent drives through the same page. The
-`.p8` downloads once. The owner then stores it in Warden as `<Team>: APNs key (team-scoped)`,
+`.p8` downloads once. The owner then stores it in Vault as `<Team>: APNs key (team-scoped)`,
 with the key ID and team ID in the entry, adds that entry name to `accounts.md`, and every
-backend or push service reads it from Warden.
+backend or push service reads it from Vault.
 
 ## Constraints
 
@@ -224,4 +222,4 @@ backend or push service reads it from Warden.
 - Reuse a team's existing distribution certificate where `accounts.md` records one, rather than
   creating another.
 - Keep account details out of anything committed: team IDs, key IDs, Apple Account emails and
-  Warden entry names belong in the accounts files, not in a repo, a commit message or a PR.
+  Vault item names belong in the accounts files, not in a repo, a commit message or a PR.

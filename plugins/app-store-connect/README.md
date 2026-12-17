@@ -27,17 +27,17 @@ It splits the work into Apple's two lanes and says where each credential lives.
 
 - **API-key lane.** App Store Connect API keys sit in the macOS keychain behind one asc profile per team. Bundle IDs, capabilities, certificates, profiles, builds and TestFlight all go this way, with no human in the loop.
 - **Web-session lane.** Creating app records, App Groups, iCloud containers and API keys is refused by Apple's public API, so these sign in as an Apple Account. The two-factor code comes by SMS and asc reads it out of Messages.
-- **Warden** holds the rest.
+- **Vault** holds the rest.
 
 For a new app, `provision-app.sh` finds or creates the bundle ID, reconciles capabilities from the app's `.entitlements` file (push included), and optionally creates the App Store Connect app record. It plans by default with every call read-only, and writes only with `--apply`. Each write is read back by resource ID, and the script stops with exit 3 if the asc profile turns out to point at a different team from the one it expected.
 
-**The skill names no account.** Team IDs, key IDs, Apple Accounts and Warden entry names live in a private folder on the Mac, `~/.config/app-store-connect/`, which the skill reads before its first command. When that folder is missing, it builds it from what asc already knows.
+**The skill names no account.** Team IDs, key IDs, Apple Accounts and Vault item names live in a private folder on the Mac, `~/.config/app-store-connect/`, which the skill reads before its first command. When that folder is missing, it builds it from what asc already knows.
 
 Note: unattended sign-in needs Text Message Forwarding on the iPhone. My first attempt failed because the text never reached the Mac; with forwarding on, the same command signed in within ten seconds. The other trap is the team: a web session picks one App Store Connect provider, and that's App Store Connect's own ID, not the developer team ID the portal shows. 0.1.0 passed the wrong one; 0.1.1 fixes it, and the script now refuses to create an app record on the wrong provider.
 
 ## Push keys are the exception
 
-The APNs push key is the one piece Apple exposes to no API at all. There's no App Store Connect endpoint for it, no certificate type, and no asc command. So the skill treats it as a team asset rather than an app asset: one **team-scoped, Sandbox & Production** key per team, created once in the portal, stored in Warden, and reused by every app on that team. The push capability on each bundle ID is still automated.
+The APNs push key is the one piece Apple exposes to no API at all. There's no App Store Connect endpoint for it, no certificate type, and no asc command. So the skill treats it as a team asset rather than an app asset: one **team-scoped, Sandbox & Production** key per team, created once in the portal, stored in Vault, and reused by every app on that team. The push capability on each bundle ID is still automated.
 
 ## What it won't do
 

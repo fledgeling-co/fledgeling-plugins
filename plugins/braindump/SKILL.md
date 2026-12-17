@@ -7,10 +7,13 @@ description: >
   compacting, wants to hand a long session off to a fresh one, writes a handover or
   continuation note, or asks why a session "forgot" something after compaction. Also use it
   when someone asks how good their compaction summaries are, wants to measure or improve
-  them, or is tuning when auto-compaction fires. Ships a deterministic scorer
-  (scripts/score_retention.py) and a head-to-head benchmark against the built-in /compact
-  (scripts/benchmark_vs_compact.py), so "this summary is good" is a number rather than a
-  feeling.
+  them, or is tuning when auto-compaction fires. Before every compaction its hook archives
+  every user input, pasted image, decision and pushback verbatim outside the context
+  (scripts/archive_inputs.py), and the summary cites them by anchor so a later session can open
+  the original. Ships a deterministic scorer (scripts/score_retention.py), a head-to-head
+  benchmark against the built-in /compact (scripts/benchmark_vs_compact.py) and a replay harness
+  for real ~1M-token compactions (scripts/eval_compaction_1m.py), so "this summary is good" is a
+  number rather than a feeling.
 ---
 
 # Compaction quality
@@ -296,6 +299,35 @@ own issue tracker (auto re-reading of CLAUDE.md/MEMORY.md after compaction, e.g.
 #9796, filed because "the compaction summary neither preserves nor references them"): the REREAD
 list is the precise form of the fix those reports ask for crudely.
 
+### The input archive — originals stay one lookup away
+
+The REREAD list routes instruction *files* around the lossy channel. The input archive does the same
+for what the user *said and chose*: every user input verbatim (typed, typed mid-turn, slash commands),
+every pasted image, every decision (questions asked and answered with the user's notes, and the
+outcomes of `clarify:clarify`, `decision-panel:decision-panel` and `feedback-panel:feedback-panel`
+runs), and every pushback candidate, each with an anchor such as `u0042`, `d003` or `p007`.
+`scripts/archive_inputs.py` writes it to `~/.claude/braindump/archive/<project>/<session>/`, outside
+any repository.
+
+It runs on its own: the plugin's PreCompact hook rebuilds the archive before every compaction and
+adds an instruction block to the compaction prompt, and a SessionStart hook points the new context at
+the archive afterwards. By hand, run `python3 scripts/archive_inputs.py --transcript <session.jsonl>
+--print-instructions` first and follow the block. Either way the summary gains, after the pinned block:
+
+- **Inputs and decisions**: one line per user decision (the option chosen, any note attached), per
+  pushback and how it was resolved, and per user input whose exact wording or image still governs
+  the work, each ending in its anchor in square brackets. An input with no anchor ends in a short
+  exact phrase in quotes instead, so a text search finds it. The section closes with the
+  `Originals: <archive>/INDEX.md …` line the block specifies.
+- Section 6 lists user messages as one-line gists with anchors, security-relevant ones verbatim.
+
+Restate in fresh words and leave the originals in the archive; quoting assistant text or writing
+out reasoning is what Opus 5.5 declines as `reasoning_extraction`. A decision whose absence would
+cause wrong work also goes in the pinned tier: the section is the index, the pinned block the subset
+that must not be got wrong. Inheriting such a summary, open the archive before acting whenever a
+cited anchor's exact wording, image or options matter. Details: `references/input-archive.md`. An
+optional background reader adds a pinned block at compaction: `references/compaction-reader.md`.
+
 ## Structure
 
 Claude Code's `/compact` produces nine sections, and a summary landing in a Claude Code
@@ -306,7 +338,8 @@ session should match them — the harness expects that shape and matching it cos
 8. Current Work · 9. Optional Next Step
 
 Put **Tier 1 first, before section 1**, as an explicit pinned block, and close that block with the
-REREAD list. Do not scatter it through the nine sections: the whole point is that these items are
+REREAD list. When an input archive exists, the Inputs and decisions section follows the pinned block,
+still before section 1. Do not scatter Tier 1 through the nine sections: the whole point is that these items are
 exempt from summarisation rather than well-summarised, and burying a constraint inside "Errors and
 fixes" invites the paraphrase that kills it.
 
@@ -399,6 +432,8 @@ python3 scripts/benchmark_vs_compact.py --arms cli,skill -n 8   # head-to-head
 python3 scripts/benchmark_vs_compact.py --arms cli,pinning -n 8  # addendum arm vs the built-in
 ```
 
+Replaying real ~1M-token compactions per arm, graded out of family: `scripts/eval_compaction_1m.py`.
+
 The correction and rejected-approach lists are the part that matters. A dropped path is a
 slower next session; a dropped correction is a wrong one. Bulk percentages are context, not
 a score to maximise — pushing paths toward 100% would mean pasting the transcript back in.
@@ -454,11 +489,11 @@ not won, and judges reward copied text regardless of whether it helped.
   discriminate.** Measured over 30 random compaction events: corrections yield zero spans in
   **93%** of events (median 0, max 1), rejected approaches zero in **70%** (median 0, max 13),
   constraints zero in 26%; a fifth of events have no span in any of the three classes. That is
-  why the 121-event table's correction row rests on 34 events rather than 121. The consequence
-  is practical: a head-to-head at n=8 will report `n/a` for the classes you care about most of
-  the time, and a controlled scenario with known ground truth — the eval set — is the better
-  instrument for "does the method work". Use the transcript benchmark for the confounds it
-  measures reliably (length, extractiveness, structure) and for the rare high-yield session.
+  why the 121-event table's correction row rests on 34 events rather than 121. A head-to-head
+  at n=8 will report `n/a` for the classes you care about most of the time, so use it for the
+  confounds it measures reliably (length, extractiveness, structure). For "does the method
+  work", use the eval set (known ground truth) or the 1M replay harness below (probes written
+  from the window, graded out of family).
 - The head-to-head is paired on identical transcripts, but n is small. Report the effect and
   the sample, never a bare percentage.
 - Evidence, with citations and the numbers' provenance: `references/evidence.md`. The paired

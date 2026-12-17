@@ -1,0 +1,49 @@
+{
+  "description": "braindump: before each compaction, archive every user input, image and decision verbatim and ask the summariser to cite them by anchor; optionally run the compaction-pass reader in the background and add its block to the new context (off until enabled with scripts/compaction_reader.py --enable).",
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/archive_inputs.py\" --hook precompact",
+            "timeout": 120
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/compaction_reader.py\" --hook precompact",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/archive_inputs.py\" --hook sessionstart",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/compaction_reader.py\" --hook sessionstart",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/compaction_reader.py\" --hook userprompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

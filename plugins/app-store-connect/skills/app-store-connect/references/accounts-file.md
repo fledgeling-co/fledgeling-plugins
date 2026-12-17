@@ -6,7 +6,7 @@ two files under `~/.config/app-store-connect/` (directory mode 700):
 | File | Read by | Holds |
 | --- | --- | --- |
 | `accounts.json` | `scripts/provision-app.sh` and the runner | per team: asc profile, team ID, App Store Connect provider ID, the Apple Account for web sessions |
-| `accounts.md` | the runner, before the first command | everything else worth knowing: key IDs, which profile asc defaults to, role per Apple Account, Warden entry names, existing certificates and push keys, bundle ID prefixes |
+| `accounts.md` | the runner, before the first command | everything else worth knowing: key IDs, which profile asc defaults to, role per Apple Account, Vault item names, existing certificates and push keys, bundle ID prefixes |
 
 Neither file holds a secret. Private keys stay in the system keychain under asc's profiles, and
 web passwords stay in the keychain item asc writes. Set `ASC_ACCOUNTS_DIR` to read the files from

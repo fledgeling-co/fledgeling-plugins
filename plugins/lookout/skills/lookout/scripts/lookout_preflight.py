@@ -91,8 +91,26 @@ def resolve_base_url(explicit: str | None = None, env: dict[str, str] | None = N
     return raw
 
 
+def default_container_fallback_secrets_path() -> Path:
+    return (
+        Path.home()
+        / "Library"
+        / "Containers"
+        / "app.fledgeling.lookout"
+        / "Data"
+        / "Library"
+        / "Application Support"
+        / "Lookout"
+        / ".secrets.json"
+    )
+
+
 def default_fallback_secrets_path() -> Path:
     return Path.home() / "Library" / "Application Support" / "Lookout" / ".secrets.json"
+
+
+def default_fallback_secrets_paths() -> tuple[Path, Path]:
+    return (default_container_fallback_secrets_path(), default_fallback_secrets_path())
 
 
 def resolve_token_with_source(
@@ -101,44 +119,37 @@ def resolve_token_with_source(
     fallback_path: Path | None = None,
     check_keychain: bool = False,
 ) -> tuple[str | None, str]:
-    """Resolve Bearer token and its source without ever logging the token."""
+    """Resolve Bearer token and its source without ever logging the token.
+
+    Never invokes `/usr/bin/security find-generic-password`: Lookout uses the
+    macOS Data Protection Keychain plus `0600` `.secrets.json` mirrors, never
+    the legacy Login Keychain (where `/usr/bin/security` can trigger macOS ACL
+    permission dialogs).
+    """
+    _ = check_keychain
     env = env if env is not None else dict(os.environ)
     if explicit and explicit.strip():
         return explicit.strip(), "flag"
     env_tok = (env.get("LOOKOUT_TOKEN") or "").strip()
     if env_tok:
         return env_tok, "environment"
-    if check_keychain and sys.platform == "darwin":
-        try:
-            proc = subprocess.run(
-                [
-                    "security",
-                    "find-generic-password",
-                    "-s",
-                    "app.fledgeling.lookout.secrets",
-                    "-a",
-                    "localIngest.bearerToken",
-                    "-w",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=3,
-                check=False,
-            )
-            if proc.returncode == 0 and proc.stdout.strip():
-                return proc.stdout.strip(), "keychain"
-        except (OSError, subprocess.SubprocessError):
-            pass
-    secrets_file = fallback_path if fallback_path is not None else default_fallback_secrets_path()
-    if secrets_file.is_file():
+
+    candidates = (fallback_path,) if fallback_path is not None else default_fallback_secrets_paths()
+    found: list[tuple[float, int, str]] = []
+    for idx, secrets_file in enumerate(candidates):
+        if not secrets_file.is_file():
+            continue
         try:
             data = json.loads(secrets_file.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 tok = str(data.get("localIngest.bearerToken") or "").strip()
                 if tok:
-                    return tok, "fallbackFile"
+                    found.append((secrets_file.stat().st_mtime, -idx, tok))
         except (OSError, json.JSONDecodeError):
             pass
+    if found:
+        found.sort(reverse=True)
+        return found[0][2], "fallbackFile"
     return None, "missing"
 
 
