@@ -82,8 +82,8 @@
     },
     {
       "name": "braindump",
-      "description": "Gets everything load-bearing out of a session and onto the page before the context holding it is thrown away. Measured across 121 real compaction events, the built-in prompt keeps 0.3% of the approaches you ruled out and 33.8% of your standing constraints; violations run 0% when a rule survives into the summary and 38% when it does not. Writes a pinned verbatim tier (constraints, corrections, dead ends and exact identifiers) ahead of the narrative, and ships a deterministic retention scorer plus a head-to-head benchmark whose baseline arm is free. Published as compaction-quality until 2026-08.",
-      "version": "2.6.0",
+      "description": "Gets everything load-bearing out of a session and onto the page before the context holding it is thrown away. Measured across 121 real compaction events, the built-in prompt keeps 0.3% of the approaches you ruled out and 33.8% of your standing constraints; violations run 0% when a rule survives into the summary and 38% when it does not. Writes a pinned verbatim tier (constraints, corrections, dead ends and exact identifiers) ahead of the narrative; before every compaction its hook archives each user input, pasted image, decision and pushback verbatim outside the context so the summary can cite them by anchor; and ships a deterministic retention scorer, a head-to-head benchmark whose baseline arm is free, and a replay harness for real ~1M-token compactions. Published as compaction-quality until 2026-08.",
+      "version": "2.8.0",
       "author": {
         "name": "Fledgeling",
         "email": "lukerhodes27@gmail.com"
@@ -744,7 +744,7 @@
     {
       "name": "app-store-connect",
       "description": "Drives App Store Connect and the Apple Developer Portal through the Rork asc CLI, and says which credential each call uses and where it lives: API keys in the system keychain behind asc profiles, Apple Account web sessions whose SMS two-factor codes are read from Messages, Warden for the rest. Account details stay in a private file on the machine, so the skill itself names no team. A bundled script provisions a new app, planning before it writes: bundle ID, capabilities reconciled from an entitlements file with push included, and the App Store Connect app record, each read back by resource ID. App Groups, iCloud containers and signing profiles are covered as commands. The APNs push key is the one piece Apple exposes to no API, so the skill treats it as a team asset created once and reused by every app.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Fledgeling",
         "email": "lukerhodes27@gmail.com"

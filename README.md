@@ -526,7 +526,7 @@ For work that needs checking on again and again. Rather than waking on a timer a
 
 ### [braindump](plugins/braindump/README.md)
 
-Gets everything important out of a session and onto the page before the older part of the conversation is thrown away. Measured across 121 real cases, what Claude does by default keeps almost none of the approaches you had already ruled out.
+Gets everything important out of a session and onto the page before the older part of the conversation is thrown away. Measured across 121 real cases, what Claude does by default keeps almost none of the approaches you had already ruled out. Since 2.7 it also keeps your own words, images and decisions in an archive the summary points at, and a session that can open it answered 82% of questions about a real 1M-token window, against 71% from the summary alone.
 
 <br clear="left" />
 
