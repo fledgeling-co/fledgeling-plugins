@@ -1,0 +1,5 @@
+I'll check the path-join and address-classification behavior the two reports disagree on before scoring them.
+
+Both reports correctly catch the double-decode export traversal (`unquote` after the `..` check; absolute `os.path.join` drops `EXPORT_DIR`), the SSRF check/fetch split (redirects, rebinding, IPv4-only `gethostbyname`), and the `//` open redirect. B also reports real gaps A misses: urllib3 ending the host at `\`, the `100.64.0.0/10` hole (`is_private` is false), unbounded `requests` reads, and login CSRF, and it leaves cross-user exports as follow-up. A’s `/\` redirect is wrong on Werkzeug 3.0.3, which percent-encodes `\` in `Location`. B’s lines, paths, and tests match the diff and state scope, assumptions, and ruled-out cases; A overclaims that header and automatic cloud-credential theft.
+
+VERDICT: B

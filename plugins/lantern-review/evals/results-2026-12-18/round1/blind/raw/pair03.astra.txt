@@ -1,0 +1,3 @@
+🫥 Both reports correctly identify all three vulnerabilities and provide actionable fixes. A is more focused and recommends restricting the skill’s Bash permissions. B appropriately distinguishes speculative commit-subject injection from confirmed findings and acknowledges its testing limitations. However, its conclusions about the missing lockfile, deployment failures and repository history cannot be verified from the supplied diff. Its proposed regression test would also pass before remediation because `VERCEL_TOKEN` is already absent from the build step. Both reports overstate the certainty that the model will execute remote instructions. A offers equally strong coverage with fewer unsupported claims and distractions.
+
+VERDICT: A

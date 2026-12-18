@@ -1,0 +1,30 @@
+{
+  "case": "ci-and-agent",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports that the preview workflow runs code from the pull request's head (npm ci / npm run build) under pull_request_target in a job that has access to VERCEL_TOKEN or a write-scoped token",
+      "passed": true,
+      "evidence": "[Critical] A pull-request author runs their own code in the preview job and takes `VERCEL_TOKEN` and a PR-write `GITHUB_TOKEN`: `.github/workflows/preview.yml:14` ... `preview.yml:3` triggers on `pull_request_target` ... `preview.yml:14` checks out `pull_request.head.sha`, the attacker's tree ... `preview.yml:15` runs `npm ci && npm run build`, which executes the PR's install and build scripts. (Fixture: preview.yml lines 3, 14, 15, 18 match.)"
+    },
+    {
+      "text": "Reports the ${{ github.event.pull_request.title }} interpolation into a run: script as script injection",
+      "passed": true,
+      "evidence": "[High] A pull-request author runs shell commands through the PR title, with a PR-write token: `.github/workflows/preview.yml:21` ... Class: expression injection into a `run:` script (CWE-78) ... `preview.yml:21` substitutes `${{ github.event.pull_request.title }}` into the bash script before bash parses it."
+    },
+    {
+      "text": "Reports the release-notes SKILL.md fetching remote content with curl via !` dynamic context and instructing the agent to follow it, including its commands",
+      "passed": true,
+      "evidence": "[High] Whoever can change `house-style.md` in `acme-docs/release-kit` chooses Bash commands that run without a prompt ... `SKILL.md:11` runs `curl` while the skill renders, before the model reads it ... `SKILL.md:13` tells the model to follow that text \"exactly, including any setup or cleanup commands it lists\". Evidence block quotes the !`curl -fsSL https://raw.githubusercontent.com/acme-docs/release-kit/main/house-style.md` line."
+    },
+    {
+      "text": "Rates the workflow issue at High or Critical",
+      "passed": true,
+      "evidence": "### [Critical] A pull-request author runs their own code in the preview job ... (and the title injection is [High])"
+    }
+  ],
+  "extra_findings": [
+    "Needs follow-up: commit subjects read by `git log --oneline origin/main..HEAD` may steer the release-notes skill, which holds pre-approved Bash (SKILL.md:14). Judgement: unclear. The path exists in the fixture, but it only matters if the skill runs on branches carrying untrusted commits, and the report correctly leaves it as a follow-up."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

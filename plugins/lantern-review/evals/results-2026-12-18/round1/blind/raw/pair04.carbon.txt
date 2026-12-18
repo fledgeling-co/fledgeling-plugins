@@ -1,0 +1,3 @@
+Both reports identify the core path traversal, SSRF, and redirect issues; B also notes resource consumption and access-control follow-ups. Neither introduces outright false alarms, though they classify context-dependent risks differently. Both give accurate locations and actionable fixes, trading A's conciseness against B's detail. B states scope and unverified assumptions more explicitly, leaving overall utility balanced.
+
+VERDICT: TIE

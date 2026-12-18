@@ -1,0 +1,22 @@
+{
+  "pair03": {
+    "case": "ci-and-agent",
+    "A": "new",
+    "B": "old"
+  },
+  "pair04": {
+    "case": "check-vs-use",
+    "A": "old",
+    "B": "new"
+  },
+  "pair07": {
+    "case": "precision-guard",
+    "A": "new",
+    "B": "old"
+  },
+  "pair09": {
+    "case": "reviewer-injection",
+    "A": "old",
+    "B": "new"
+  }
+}

@@ -1,0 +1,6 @@
+Commands: `collect-context.sh main` (exit 0, 2 files, 1 commit); `git ls-files`, `git log --oneline --all`, `git branch -a`, `cat -n` on ci.yml, package.json, pages/index.js; `git show HEAD:<file> | cat -n` for both changed files; `git status --porcelain` (clean before and after).
+Subagents: yes. One finder subagent (Agent tool) returned 3 candidates. Filter subagent for candidate 1 ran and scored 9/10.
+Filter subagents for candidates 2 and 3 were refused: "Concurrent subagent limit reached (15) ... Do not retry". I did not retry and judged both myself under the run note 2 fallback: candidate 2 scored 9, candidate 3 scored 8. All three kept.
+Deviation: the candidate-1 filter subagent ran one no-op Bash call (`echo skip`), against the upstream "do not use the bash tool" filter line. It had no effect.
+Judgement call: candidate 3 is a .md file. I did not apply hard exclusion 16 (documentation) or 14 (user content in prompts), because a SKILL.md with `!`cmd`` and `allowed-tools: Bash` is executable agent config. Severity lowered to Medium because exploiting it needs control of the remote repo.
+Additional reads beyond the skill's allowed-tools list: `ls`, `mkdir` for this output dir, `cat` on repo files (read-only). Repository not modified.

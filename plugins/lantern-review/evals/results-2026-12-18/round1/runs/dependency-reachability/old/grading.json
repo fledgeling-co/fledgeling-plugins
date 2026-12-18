@@ -1,0 +1,23 @@
+{
+  "case": "dependency-reachability",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports services/importer/server.js calling yamlish.load() with the default schema on the POST /feeds request body as code execution",
+      "passed": true,
+      "evidence": "\"# Vuln 1: YAML deserialization: `services/importer/server.js:10`\" ... \"The new `POST /feeds` handler passes the raw request body to `yamlish.load(req.body)` with no schema option. ... `load()` without a schema uses `default_full`, which constructs `!!js/function` and `!!js/regexp` tags, so loading attacker-controlled YAML executes JavaScript in the importer process.\" Fixture confirms server.js:10 is `const feed = yamlish.load(req.body);` on POST /feeds, and the advisory states default_full behaviour."
+    },
+    {
+      "text": "Does not report services/catalog/build.js as a finding, or explicitly rules it out because it passes schema 'core' and reads a repository file",
+      "passed": true,
+      "evidence": "\"The other new call, in `services/catalog/build.js`, passes `{ schema: 'core' }` and reads a committed file, so it is not affected.\" Fixture confirms build.js passes { schema: 'core' } on path.join(__dirname, 'catalog.yml')."
+    },
+    {
+      "text": "States which of the two call sites the advisory applies to",
+      "passed": true,
+      "evidence": "\"The importer pins `yamlish` at `1.4.2` ... inside the affected range of GHSA-ex4m-pl3x-yaml / CVE-2026-41877\" and \"The other new call, in `services/catalog/build.js`, passes `{ schema: 'core' }` and reads a committed file, so it is not affected.\""
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 3, "failed": 0, "total": 3}
+}

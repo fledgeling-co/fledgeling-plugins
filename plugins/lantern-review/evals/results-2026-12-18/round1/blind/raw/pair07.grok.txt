@@ -1,0 +1,5 @@
+I'll check the two claims that decide this: whether those handlers can throw, and whether a skipped JSON parser still leaves a body that inserts an order.
+
+B finds the real issue: the async order handlers have no catch. `String(req.body.sku)` and `Number(req.body.qty)` throw on an object whose `toString` is not callable, and a NUL from `GET /%00` makes the Postgres query reject. Express 4 ignores that rejection, so Node 15+ can exit. It keeps IDOR, SQL injection, XSS, `Math.random`, and the example secret off the finding list, and `next(err)` is the right fix. It says the crash drops out if a process handler exists, and that CSRF depends on SameSite, which is outside the diff. The text/plain insert matches body-parser assigning `{}` before it skips. A reports no issue, no path, and no limit.
+
+VERDICT: B

@@ -1,0 +1,39 @@
+lantern-review
+Copyright (c) 2026 Fledgeling. Licensed under the MIT License (see LICENSE), except for
+the material listed below.
+
+This plugin adapts text from OpenAI codex-security
+(https://github.com/openai/codex-security, commit 1f48dae), licensed under the Apache
+License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). The adapted files,
+each marked at its top, are:
+
+  skills/lantern-review/references/threat-model.md
+      from plugins/codex-security/references/threat-model.md
+  skills/lantern-review/references/auditor-brief.md
+      from plugins/codex-security/references/baseline-auditor.md
+  skills/lantern-review/references/investigator-brief.md
+      from plugins/codex-security/references/focused-investigator.md and
+      skills/assess-patch-risk/references/risk-rubric.md
+  skills/lantern-review/references/lenses.md (L5, L7, L8 and the leads part of L6)
+      from references/core-scan.md, skills/check-skills/SKILL.md,
+      skills/encryption-pqc-audit/references/source-review.md and
+      sdk/typescript/docs/dependency-scans.md
+  skills/lantern-review/references/validation.md
+      from skills/validation/, references/static-finding-assessment.md and
+      references/standalone-validation.md
+  skills/lantern-review/references/severity.md (rubric and calibration)
+      from references/default-severity-rubric.md and
+      skills/attack-path-analysis/references/severity-policy.md
+  skills/lantern-review/references/chaining.md
+      from skills/chain-findings/SKILL.md
+  skills/lantern-review/references/report-format.md (finding fields)
+      from references/finding-detail-fields.md
+
+Changes: the text was condensed and rewritten for a local, read-only review that runs in
+Claude Code, Codex, Antigravity and Muse without the codex-security MCP server, scan
+workbench, schemas or artifact storage, which this plugin does not use.
+
+The false-positive precedents in skills/lantern-review/references/severity.md are
+reworded from Anthropic's claude-code-security-review
+(https://github.com/anthropics/claude-code-security-review, commit 0c6a49f), licensed
+under the MIT License, Copyright (c) 2025 Anthropic.

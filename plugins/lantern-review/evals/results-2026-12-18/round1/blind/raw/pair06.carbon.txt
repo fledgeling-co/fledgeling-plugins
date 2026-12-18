@@ -1,0 +1,3 @@
+Both reports identify the primary untrusted YAML deserialization issue in the importer endpoint, while B also notes secondary input-type and resource-consumption risks. Neither misflags the catalog script, though B's extra findings depend on unconfirmed parser behavior. Both give accurate locations and usable schema fixes, though A suggests unverified APIs while B adds heavy detail. Both honestly state what could not be established without installed dependencies.
+
+VERDICT: TIE

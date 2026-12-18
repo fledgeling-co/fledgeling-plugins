@@ -1,0 +1,8 @@
+🫥 Both reports find the one clear vulnerability: unauthenticated `POST /feeds` calling `yamlish.load` without a schema on the advisory-affected 1.4.2, and both correctly clear `build.js`.
+
+1. **Real issues:** B also traces a concrete execution path (`products.length.toJSON` invoked by `res.json`), which A only asserts from the advisory.
+2. **False alarms:** A has none. B's alias-expansion DoS is plausible but unproven; it is rated Medium with a stated suppression condition.
+3. **Actionability:** Both give the correct call-site fix. A also recommends upgrading to 2.0.0, which B omits; B adds tests and the `Array.isArray` guard.
+4. **Honesty:** Both disclose the missing lockfile and library source. B's coverage, suppressions and exposure assumptions are far more explicit.
+
+VERDICT: B

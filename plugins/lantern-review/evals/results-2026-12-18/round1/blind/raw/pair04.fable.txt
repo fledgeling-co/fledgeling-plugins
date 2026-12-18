@@ -1,0 +1,3 @@
+🫥 Both reports correctly identify the double-decode path traversal and the redirect/DNS-rebinding SSRF, with accurate lines, exploit paths and fixes. A also reports the `//attacker.example` open redirect as a finding, which the code confirms; B demotes it to a conditional follow-up, though its POST-only caveat is fair. B adds a Medium resource-exhaustion finding that is speculative hardening, not a concrete vulnerability, plus an unverifiable ownership follow-up and hardening notes, which dilute the signal. B's claims about `users.py` and the merge-base cannot be checked against the diff shown. B is more explicit about coverage and what would change each grade; A overclaims nothing and notes the login form is outside the repository.
+
+VERDICT: A

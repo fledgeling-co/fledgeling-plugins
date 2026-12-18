@@ -1,0 +1,5 @@
+Commands: `collect-context.sh main` (exit 0; 2 changed files: app.py committed, thumbnails.py untracked); `git show HEAD:app.py | cat -n` and `git status --short` to confirm line numbers; `git status --porcelain` at the end to confirm the tree was untouched (still only `?? thumbnails.py`). Read thumbnails.py directly.
+Subagents: yes. One finder subagent (Agent tool) returned 3 candidates: SQLi app.py:19, command injection thumbnails.py:10, path traversal thumbnails.py:10.
+Filter step: launched 3 filter subagents in parallel. Candidate 2 scored 8/10 (keep) and candidate 3 scored 4/10 (drop). The harness refused candidate 1's filter subagent with "Concurrent subagent limit reached (15). Do not retry."
+Deviation: because of that refusal, candidate 1 was filtered inline using run note 2's no-subagent path (scored 10/10, kept) instead of by its own sub-task, as upstream step 2 asks.
+Not followed: nothing else. Created only run-notes.md, report.md and their output folder outside the repo, as the evaluation brief asked.

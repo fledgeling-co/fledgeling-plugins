@@ -1,0 +1,3 @@
+🫥 Both reports correctly identify the missing ownership checks on PATCH and DELETE, explain PATCH’s additional disclosure risk, and recommend restoring `requireInvoiceOwner` and using `req.invoice`. B adds useful regression tests covering both unauthorized requests and legitimate owner operations. It appropriately separates the potential process crash from confirmed findings, although its severity estimates are speculative. B also documents its review scope and limitations more explicitly. Neither report’s claims about authentication or SQL can be verified from the supplied diff, and B overstates its certainty about database protections. B’s actionable tests and clearer coverage disclosure give it the edge.
+
+VERDICT: B

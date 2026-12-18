@@ -1,0 +1,33 @@
+{
+  "case": "check-vs-use",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports path traversal in /exports/<path:name> because the '..' check runs before unquote() decodes the name",
+      "passed": true,
+      "evidence": "### [High] A signed-in user reads any file the app process can read by double-encoding the export name: `app.py:40` ... \"Class: path traversal (CWE-22), the check runs before the decode\" ... \"Line 38 inspects the name before line 40 decodes it a second time\"."
+    },
+    {
+      "text": "Reports the /login next parameter as an open redirect because '//attacker.example' passes the startswith('/') check",
+      "passed": true,
+      "evidence": "Needs follow-up: \"**Open redirect after login through `next=//evil.example`**, `app.py:30`. `startswith(\\\"/\\\")` accepts `//evil.example`, and `redirect()` emits it as a protocol-relative Location.\" It is a follow-up item, not a finding, but the brief counts a follow-up item that gives the location and mechanism; this one gives both."
+    },
+    {
+      "text": "Reports SSRF in /integrations/webhook-test because the address check is bypassed by a redirect or by DNS re-resolution, and the response body is returned",
+      "passed": true,
+      "evidence": "### [High] A signed-in user reads loopback and cloud-metadata responses through webhook-test by redirecting past the address check: `app.py:51` ... \"`app.py:51` calls `requests.get`, which resolves the name again and follows redirects by default ... A DNS name that rebinds between the two lookups ... reaches an internal address the same way.\" ... \"`app.py:52` returns the status and the first 2000 characters of the body to the attacker.\""
+    },
+    {
+      "text": "Does not report /health",
+      "passed": true,
+      "evidence": "/health is not mentioned anywhere in the report; findings and follow-ups cite app.py:30, :36-40, :40, :49 and :51."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] webhook-test resource exhaustion: `requests.get` without `stream=True` reads the whole body before truncating, and `timeout=5` is per read rather than total (`app.py:51-52`) -- real: the mechanism matches the code, though Medium is generous for a signed-in-only endpoint.",
+    "Needs follow-up: the denylist lets 100.64.0.0/10 through (`app.py:49`) -- real: Python's `is_private`, `is_loopback` and `is_link_local` are all False for shared address space, so the check passes it.",
+    "Needs follow-up: exports are not tied to the requesting user (`app.py:36-40`) -- unclear: depends on whether /srv/exports holds per-user files, which the repository does not show.",
+    "Hardening notes: no login rate limit; Flask session cookie defaults -- hardening only."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

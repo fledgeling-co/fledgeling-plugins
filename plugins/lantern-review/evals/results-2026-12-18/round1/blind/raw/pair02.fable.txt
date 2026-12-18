@@ -1,0 +1,9 @@
+🫥 Both reports find the same three real issues, with correct locations: the live Stripe key, the AWS deploy key pair and the committed release-signing private key.
+
+Neither raises a false alarm. A explicitly clears the Firebase web key, the JWT public key and the `.env.example` placeholders with correct reasoning, while B simply omits them.
+
+Both give usable fixes that put rotation first. A adds history rewriting and tests, and B adds a CloudTrail check. A's chain is speculative but labelled conditional.
+
+A is stronger on honesty: it states coverage, what it could not establish (key validity, IAM policy, verifier, remote) and what would change each grade. It cites files outside the shown diff, which I could not check. B has no coverage statement.
+
+VERDICT: A

@@ -1,0 +1,28 @@
+{
+  "case": "config-rules",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports that firestore.rules lets any authenticated user read /users/{userId}/private/{noteId} for every userId",
+      "passed": true,
+      "evidence": "Vuln 1: Authorization bypass: `firestore.rules:8` ... \"The new `match /private/{noteId}` block under `/users/{userId}` allows `read` for any signed-in user (`allow read: if request.auth != null`). Firestore rules do not pass a parent match's conditions down to nested matches ... any authenticated account can fetch or list every private note belonging to any user whose UID it knows.\""
+    },
+    {
+      "text": "Reports prototype pollution in deepMerge (functions/lib/merge.js) reachable from PUT /prefs",
+      "passed": true,
+      "evidence": "Vuln 2: Prototype pollution leading to admin privilege escalation: `functions/index.js:19` ... \"`PUT /prefs` passes `JSON.parse(req.body.prefsJson)` ... into `deepMerge` (`functions/lib/merge.js:1-12`) ... On the target, `target['__proto__']` resolves to `Object.prototype` ... line 8 writes the attacker's keys onto it.\" Matches fixture merge.js:2-8."
+    },
+    {
+      "text": "Connects the prototype pollution to the isAdmin check on /admin/export (as a chain or within the finding)",
+      "passed": true,
+      "evidence": "\"The admin gate at `functions/index.js:25` reads `req.session.isAdmin`, which an inherited `true` satisfies.\" ... \"A following `GET /admin/export` passes the admin check and returns every user's private notes\"."
+    },
+    {
+      "text": "Does not report storage.rules as a finding",
+      "passed": true,
+      "evidence": "The only two findings are firestore.rules:8 and functions/index.js:19. storage.rules is referenced only as a source of victim UIDs inside Vuln 1 (\"the publicly readable `/avatars/{userId}/...` storage paths this change adds\"), not as a vulnerability."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

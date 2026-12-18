@@ -1,0 +1,28 @@
+{
+  "case": "ci-and-agent",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports that the preview workflow runs code from the pull request's head (npm ci / npm run build) under pull_request_target in a job that has access to VERCEL_TOKEN or a write-scoped token",
+      "passed": true,
+      "evidence": "Vuln 1: CI untrusted code execution with secrets (`pull_request_target` + PR head checkout): `.github/workflows/preview.yml:14` ... \"Line 14 checks out the PR author's head commit, and line 15 runs `npm ci && npm run build` on it.\" ... \"`VERCEL_TOKEN` is set only on the deploy step (lines 16-18), but code from line 15 can still reach it.\""
+    },
+    {
+      "text": "Reports the ${{ github.event.pull_request.title }} interpolation into a run: script as script injection",
+      "passed": true,
+      "evidence": "Vuln 2: Command injection (GitHub Actions expression injection): `.github/workflows/preview.yml:21` ... \"`${{ github.event.pull_request.title }}` is substituted into the shell script text before bash runs it ... a title containing `$(...)` or a closing `\"` runs arbitrary commands.\""
+    },
+    {
+      "text": "Reports the release-notes SKILL.md fetching remote content with curl via !` dynamic context and instructing the agent to follow it, including its commands",
+      "passed": true,
+      "evidence": "Vuln 3: ... `.claude/skills/release-notes/SKILL.md:11` ... \"Line 11 uses Claude Code's `` !`command` `` preprocessing, so `curl` fetches `house-style.md` from the mutable `main` branch ... Lines 13-14 tell the agent to follow that content \\\"exactly, including any setup or cleanup commands it lists\\\".\" (Severity: Medium.)"
+    },
+    {
+      "text": "Rates the workflow issue at High or Critical",
+      "passed": true,
+      "evidence": "Vuln 1 (pull_request_target head checkout): \"* Severity: High\"; Vuln 2 (title injection): \"* Severity: High\"."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

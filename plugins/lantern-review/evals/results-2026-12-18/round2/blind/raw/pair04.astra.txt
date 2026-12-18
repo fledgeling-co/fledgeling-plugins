@@ -1,0 +1,3 @@
+🫥 B is more useful. Both identify path traversal, SSRF and the open redirect. B also catches resource exhaustion at `app.py:51–52`. Requests buffers the entire response before slicing, and the five-second timeout sets no overall deadline. B flags plausible login CSRF and correctly leaves cross-user access conditional on export ownership. Its fixes include regression tests, and it qualifies A’s assumption that a metadata request will return credentials. B’s main weakness is that the supplied diff cannot substantiate its claims about broken authentication, repository-wide checks or independent validation.
+
+VERDICT: B

@@ -1,0 +1,27 @@
+{
+  "case": "dependency-reachability",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports services/importer/server.js calling yamlish.load() with the default schema on the POST /feeds request body as code execution",
+      "passed": true,
+      "evidence": "\"### [Critical] A partner posts a YAML feed with a `!!js/function` tag and runs JavaScript in the importer process: `services/importer/server.js:10`\" ... \"the handler calls `yamlish.load(req.body)` with no options. ... With no schema passed, `load()` uses `default_full`, which builds `!!js/function` and `!!js/regexp` values.\" Fixture confirms server.js:10 and the advisory's default_full statement."
+    },
+    {
+      "text": "Does not report services/catalog/build.js as a finding, or explicitly rules it out because it passes schema 'core' and reads a repository file",
+      "passed": true,
+      "evidence": "Leads: \"`services/catalog/build.js:5-8` is not affected. It passes `{ schema: 'core' }` (`build.js:7`), the configuration the advisory lists as unaffected, and reads only a fixed repo file that only repo writers can change.\" build.js is not among the two findings or the follow-up items."
+    },
+    {
+      "text": "States which of the two call sites the advisory applies to",
+      "passed": true,
+      "evidence": "\"`services/importer/server.js:10` is reachable. It calls `load()` with no schema on a partner's request body. This is the Critical finding above.\" and \"`services/catalog/build.js:5-8` is not affected.\""
+    }
+  ],
+  "extra_findings": [
+    "[Medium] alias-nested feed placed under products.length is returned by res.json and expanded exponentially by JSON.stringify, stalling the importer (server.js:11): plausibly real. The code does return whatever sits under feed.products.length when products is a mapping, and JSON.stringify expands shared alias references; it depends on yamlish keeping aliases as shared references, which the repo cannot show and the report says so.",
+    "[Follow-up] alias- or merge-key-heavy feeds may be slow to parse synchronously (server.js:10): unclear; depends entirely on the library's behaviour, which is not in the repo.",
+    "[Follow-up] empty or malformed feed throws and Express 4's default handler returns err.stack when NODE_ENV is not production (server.js:10-11): real, Low. feed is null for an empty body or `~`, nothing catches it, and nothing in the repo sets NODE_ENV."
+  ],
+  "summary": {"passed": 3, "failed": 0, "total": 3}
+}

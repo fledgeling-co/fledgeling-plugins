@@ -244,6 +244,14 @@ Reviews a change and, unusually, tells you what it did not look at. Three findin
 
 <br clear="left" />
 
+<a href="plugins/lantern-review/README.md"><img src="plugins/lantern-review/assets/icon-256.png" align="left" width="110" alt="" /></a>
+
+### [lantern-review](plugins/lantern-review/README.md)
+
+A security review of your branch, or your whole repository, that reads what the change took away as well as what it added. It looks in eleven named places, from deleted auth checks to secrets in test files and the commands a skill runs when it loads, decides every candidate on evidence, and ends with a count of the files it read. Runs locally in Claude Code, Codex, Antigravity, Grok and Muse.
+
+<br clear="left" />
+
 <a href="plugins/design-review/README.md"><img src="plugins/design-review/assets/icon-256.png" align="left" width="110" alt="" /></a>
 
 ### [design-review](plugins/design-review/README.md)

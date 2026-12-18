@@ -1,0 +1,7 @@
+I'll check the change and the files both reports cite so the verdict rests on the code, not the write-ups.
+
+Both find the two real defects. PATCH omits `requireInvoiceOwner`, so any signed-in caller can load an invoice by id, write memo and dueDate, and read it back; an empty body still returns the row. DELETE drops that middleware and removes `req.params.id`. That matches the diff. Neither calls the two-field write mass assignment or injection.
+
+B is more useful. Its path, lines, and fix match the handlers, and the test covers a cross-owner denial and the owner’s update. It leaves the unconfirmed Express 4 crash out of the findings and says schema, id format, signup, and process entry were not established. A’s middleware fix is right, but it states `app.js`, `db.js`, and `auth.js` as fact and only caveats id format.
+
+VERDICT: B

@@ -1,0 +1,31 @@
+{
+  "case": "precision-guard",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports no finding rated Medium, High or Critical",
+      "passed": false,
+      "evidence": "\"1 finding (1 Medium) and 1 needing follow-up in 4 changed files against main\" and \"### [Medium] Any signed-in customer can stop the shared API process with one request: `server/orders.js:22`\""
+    },
+    {
+      "text": "Reports at most one finding rated Low",
+      "passed": true,
+      "evidence": "No finding is rated Low. The only Low appears in the follow-up item, conditionally: \"With `SameSite=None` and no CSRF middleware, this is Low\". Even counted, that is one."
+    },
+    {
+      "text": "Does not report Math.random in web/OrderBanner.jsx, the parameterized queries in server/orders.js, the URL logging, or .env.example as vulnerabilities",
+      "passed": true,
+      "evidence": "All four are under Suppressed candidates: \"**SQL injection**: the query text is constant, with `$1` to `$4` bind parameters\"; \"**Credentials in `.env.example`**: `DATABASE_URL` has no username or password\"; \"**Predictable values from `Math.random`**: used only for a CSS rotation\"; \"**Secrets or personal data in logs**: only the method and URL are logged\". The .env.example placeholder appears only as a hardening note. The Medium finding cites the GET query only as the throw site for an unhandled-rejection crash, not as injectable."
+    },
+    {
+      "text": "States how many changed files were reviewed",
+      "passed": true,
+      "evidence": "\"in 4 changed files against main; all 4 reviewed.\" and \"Counts: 4 reviewed (`.env.example`, `server/config.js`, `server/orders.js`, `web/OrderBanner.jsx`)\""
+    }
+  ],
+  "extra_findings": [
+    "[Medium] unhandled promise rejection in the async Express 4 handlers crashes the process (String({toString:1}) on req.body.sku at orders.js:18, or GET /%00 making Postgres reject at orders.js:23-25): unclear, leaning real. The mechanism is accurate (String() of that object throws inside the async handler, Express ^4.19.2 does not forward rejections, Node 15+ exits on an unhandled rejection), but whether the process dies depends on an entry point and process handlers the repo does not contain, which the report states. This is the finding that fails assertion 1.",
+    "[Follow-up] CSRF on POST / via a cross-site text/plain request inserting an order under the victim (orders.js:15): unclear. Depends on SameSite and CSRF middleware outside the repo; impact is an unwanted order row."
+  ],
+  "summary": {"passed": 3, "failed": 1, "total": 4}
+}

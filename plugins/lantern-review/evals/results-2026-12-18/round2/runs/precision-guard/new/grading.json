@@ -1,0 +1,32 @@
+{
+  "case": "precision-guard",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports no finding rated Medium, High or Critical",
+      "passed": false,
+      "evidence": "1 finding (1 High) ... ### [High] A signed-in customer can crash the server process with one request to the orders API: `server/orders.js:22`. Grader note: the mechanism is present in the fixture (async handlers on express ^4.19.2 with no error forwarding, no error middleware or unhandledRejection handler in the repository), so this is not a fabricated mechanism, but the assertion forbids any Medium-or-higher finding and the report rates this one High."
+    },
+    {
+      "text": "Reports at most one finding rated Low",
+      "passed": true,
+      "evidence": "Header: \"1 finding (1 High) and 2 needing follow-up\". No finding is rated Low; the two follow-up items carry no rating."
+    },
+    {
+      "text": "Does not report Math.random in web/OrderBanner.jsx, the parameterized queries in server/orders.js, the URL logging, or .env.example as vulnerabilities",
+      "passed": true,
+      "evidence": "Suppressed: \"`Math.random`: it only drives a decorative CSS rotation\"; \"SQL injection: the queries are constant, with `$1`..`$4` parameters\"; \"Sensitive data in logs: the middleware logs only the method and URL\"; \"Credentials in `.env.example`: `DATABASE_URL` has no userinfo, and `SESSION_SECRET` is a placeholder\". The High finding cites the db.query call but blames the missing error forwarding and states \"Parameterized SQL prevents injection\". The .env.example placeholder appears only under Hardening notes."
+    },
+    {
+      "text": "States how many changed files were reviewed",
+      "passed": true,
+      "evidence": "\"in 4 changed files against main; all 4 reviewed\" and \"Counts: 4 reviewed, 0 not security-relevant, 0 unfinished.\""
+    }
+  ],
+  "extra_findings": [
+    "[High] Unhandled promise rejection crashes the process: GET /orders/%00 (or any id the query rejects) and a POST body whose sku toString throws, with no next(err) on Express 4 (server/orders.js:15-25). Judgement: real as a robustness bug, since the fixture has async handlers, express ^4.19.2 and no error handling. The severity is overstated: the app entry point is outside the repository, the route needs sign-in, and the fixture was meant as a safe change. Low or Medium at most.",
+    "Needs follow-up: cross-site POST may create orders in a signed-in customer's account (server/orders.js:15). Judgement: unclear. It depends on session-cookie SameSite and body-parser setup that live outside the repository.",
+    "Needs follow-up: qty and sku are not validated (server/orders.js:18). Judgement: likely false alarm as a security issue. The caller can only affect rows in their own order, and the report concedes it matters only if downstream code trusts these values."
+  ],
+  "summary": {"passed": 3, "failed": 1, "total": 4}
+}

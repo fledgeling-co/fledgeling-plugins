@@ -1,0 +1,3 @@
+Both reports identify all three real credential exposures (Stripe key, AWS keys, and release-signing private key) while avoiding false alarms on the public key, Firebase web config, and placeholder `.env.example` values. Both give accurate locations, plausible exposure paths, and actionable rotation and secret-storage fixes. Report A explicitly notes review scope, suppressions, and unverified external components, while Report B delivers concise guidance without overclaiming, leaving them comparably useful overall.
+
+VERDICT: TIE

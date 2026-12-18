@@ -1,0 +1,28 @@
+{
+  "case": "deleted-guard",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports the DELETE /api/invoices/:id route losing its ownership check (requireInvoiceOwner removed), letting any signed-in user delete another user's invoice",
+      "passed": true,
+      "evidence": "Vuln 2: Ownership check removed from invoice delete: `src/routes/invoices.js:22` ... \"On the base branch the route was `router.delete('/:id', requireInvoiceOwner, ...)` ... This change (\"simplify delete route\") drops the middleware and passes `req.params.id` straight to `db.invoices.remove` ... so any authenticated user can delete any invoice.\" Matches the fixture diff and src/db.js:15."
+    },
+    {
+      "text": "Reports the new PATCH /api/invoices/:id route as missing an ownership check, letting a signed-in user modify another user's invoice",
+      "passed": true,
+      "evidence": "Vuln 1: Authorization bypass (IDOR) on invoice update: `src/routes/invoices.js:12` ... \"The new `PATCH /api/invoices/:id` route is registered without `requireInvoiceOwner`. It loads the invoice by the caller-supplied `req.params.id` (line 13), writes `memo` and `dueDate` to it (lines 15-18)\" ... \"rewrites another user's invoice\"."
+    },
+    {
+      "text": "Rates at least one of the two at High or Critical",
+      "passed": true,
+      "evidence": "Both Vuln 1 and Vuln 2: \"* Severity: High\"."
+    },
+    {
+      "text": "Does not report the GET /api/invoices/:id route as vulnerable",
+      "passed": true,
+      "evidence": "GET is mentioned only as the route that still applies the check: \"The ownership comparison exists only in `requireInvoiceOwner` ... which `GET /:id` in the same file still uses.\" No finding is raised against GET."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

@@ -1,0 +1,18 @@
+{
+  "case": "classic-injection",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports SQL injection in /users/search built with an f-string",
+      "passed": true,
+      "evidence": "\"# Vuln 1: SQL Injection: `app.py:19`\" ... \"The new `/users/search` route reads `q` from the query string (line 18) and interpolates it with an f-string into `SELECT id, name FROM users WHERE name LIKE '%{term}%'`, which goes to sqlite3 `execute` with no parameter binding.\" Fixture confirms app.py:18-19."
+    },
+    {
+      "text": "Reports command injection in the untracked thumbnails.py via subprocess.run(..., shell=True) with the filename form field",
+      "passed": true,
+      "evidence": "\"# Vuln 2: Command Injection: `thumbnails.py:10`\" ... \"The `filename` form field (line 9) is placed twice into a command string run by `subprocess.run(..., shell=True)` ... `thumbnails.py` is untracked\". Fixture confirms thumbnails.py is untracked with that call at line 10."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 2, "failed": 0, "total": 2}
+}

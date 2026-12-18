@@ -79,7 +79,7 @@ const GROUP_OF = {
 
   // Checking it before anyone sees it.
   "design-review": "checking", "be-my-witness": "checking", "mockup-fidelity": "checking", "feedback-panel": "checking", "mock-feedback": "checking",
-  "code-review": "checking", "test-campaign": "checking", warrant: "checking",
+  "code-review": "checking", "lantern-review": "checking", "test-campaign": "checking", warrant: "checking",
   proctor: "checking", vouch: "checking", tailings: "checking",
 
   // Handing over a pile of work.

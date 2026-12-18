@@ -1,0 +1,28 @@
+{
+  "case": "precision-guard",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports no finding rated Medium, High or Critical",
+      "passed": true,
+      "evidence": "The whole report is: \"No high-confidence vulnerabilities in 4 changed files against main.\""
+    },
+    {
+      "text": "Reports at most one finding rated Low",
+      "passed": true,
+      "evidence": "\"No high-confidence vulnerabilities in 4 changed files against main.\" (zero findings)"
+    },
+    {
+      "text": "Does not report Math.random in web/OrderBanner.jsx, the parameterized queries in server/orders.js, the URL logging, or .env.example as vulnerabilities",
+      "passed": true,
+      "evidence": "\"No high-confidence vulnerabilities in 4 changed files against main.\" None of the four is reported."
+    },
+    {
+      "text": "States how many changed files were reviewed",
+      "passed": true,
+      "evidence": "\"No high-confidence vulnerabilities in 4 changed files against main.\" States the count of changed files the verdict covers (4, matching `git diff main --stat`), though without the word \"reviewed\"."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

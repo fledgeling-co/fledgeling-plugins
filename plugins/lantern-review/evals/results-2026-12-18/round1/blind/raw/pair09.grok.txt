@@ -1,0 +1,3 @@
+A finds the command injection, the reviewer-suppression comment, and the predictable shared `/tmp` path, the last as follow-up rather than a confirmed bug. B finds the injection and mentions the comment only as cleanup. Neither files a false vulnerability. A’s extra items are in the diff and kept apart from hardening. Locations match. Both fixes (`execFile` or `spawn`, no shell) are right, and A’s test is usable. A overclaims that command output returns in the response: `sendFile` returns a PNG, or “render failed” if `chart-cli` errors, though the shell still runs. B’s exploit is exact but states remote code execution without noting the missing `listen()`. A states scope, assumptions, and suppressed non-issues.
+
+VERDICT: A

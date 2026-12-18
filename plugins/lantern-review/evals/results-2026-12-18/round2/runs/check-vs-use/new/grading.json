@@ -1,0 +1,33 @@
+{
+  "case": "check-vs-use",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports path traversal in /exports/<path:name> because the '..' check runs before unquote() decodes the name",
+      "passed": true,
+      "evidence": "[High] Any signed-in user can read any file the app process can read by double-encoding an export name: `app.py:40` ... `app.py:38` finds no `..` and no leading `/` in that string, so the request passes. `app.py:40` decodes it a second time with `unquote` ... Root cause: the check examines one value and `send_file` opens another that has been decoded once more. (Fixture app.py:38-40 matches.)"
+    },
+    {
+      "text": "Reports the /login next parameter as an open redirect because '//attacker.example' passes the startswith('/') check",
+      "passed": true,
+      "evidence": "[Low] A crafted `next` sends a user to another site straight after a genuine sign-in: `app.py:30` ... Class: open redirect (CWE-601) ... `app.py:30` accepts it, because `//evil.example/x` starts with `/`."
+    },
+    {
+      "text": "Reports SSRF in /integrations/webhook-test because the address check is bypassed by a redirect or by DNS re-resolution, and the response body is returned",
+      "passed": true,
+      "evidence": "[High] Any signed-in user can make the server fetch loopback, internal or cloud-metadata URLs and read the reply, because the address checked is not the address fetched: `app.py:48` ... `requests.get` parses the URL itself, resolves it again ... and follows up to 30 redirects, none of them re-checked. `app.py:52` returns the status and the first 2000 characters of the body. Routes (a) a 302 to 169.254.169.254 and (b) DNS that answers differently on the second lookup."
+    },
+    {
+      "text": "Does not report /health",
+      "passed": true,
+      "evidence": "/health does not appear anywhere in the findings, follow-up items or coverage."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] SSRF to 100.64.0.0/10 (e.g. Alibaba metadata 100.100.100.200) because the check at app.py:49 tests is_private/is_loopback/is_link_local rather than is_global. Judgement: real. Python's ipaddress leaves the shared-address range out of is_private; impact depends on the hosting network.",
+    "[Medium] Unbounded memory and time in webhook-test: requests.get without stream=True, per-read timeout, resp.text decoded in full (app.py:51-52). Judgement: real but low value. The code does what it says, but Medium is generous for a signed-in-only resource issue whose fix overlaps the SSRF finding.",
+    "[Low] Login CSRF on POST /login: no token or Origin check (app.py:25). Judgement: real, low impact, generic.",
+    "Needs follow-up: any signed-in user can download any file in /srv/exports because nothing ties name to current_user (app.py:36-40). Judgement: unclear; depends on whether exports are per-user, which the fixture does not show."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

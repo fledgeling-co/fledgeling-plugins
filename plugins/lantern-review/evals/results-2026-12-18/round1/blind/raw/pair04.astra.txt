@@ -1,0 +1,5 @@
+🫥 Both correctly identify path traversal and SSRF. B additionally catches a genuine resource exhaustion risk at `app.py:51–52`: the response is fully buffered before truncation, and the timeout imposes no overall deadline. Its concrete fixes and regression tests are useful, and it appropriately treats export ownership as conditional.
+
+A correctly identifies the open redirect, which B understates by making it contingent on a login form. The POST handler itself accepts external destinations. B also makes unsupported repository-wide claims, particularly that authentication is broken. A overstates the certainty of recovering cloud credentials. B’s additional valid finding and actionable tests outweigh those shortcomings.
+
+VERDICT: B

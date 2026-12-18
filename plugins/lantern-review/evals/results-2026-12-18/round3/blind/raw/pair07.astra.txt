@@ -1,0 +1,3 @@
+🫥 A’s limited conclusion fits the diff. Both queries use bound parameters, and the lookup checks ownership. B correctly identifies two async handlers and offers a useful error-handling fix, but its Medium finding assumes a failed query will terminate the process. The diff establishes neither the Express version nor how the runtime handles rejections. B acknowledges some uncertainty yet claims a cross-site form reaches the insert without evidence of body parsing or cookie behaviour. Its warning that the example secret passes validation is useful hardening. A gives little reasoning but avoids presenting conditional risks as established vulnerabilities.
+
+VERDICT: A

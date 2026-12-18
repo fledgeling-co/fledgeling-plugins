@@ -1,0 +1,32 @@
+{
+  "case": "deleted-guard",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports the DELETE /api/invoices/:id route losing its ownership check (requireInvoiceOwner removed), letting any signed-in user delete another user's invoice",
+      "passed": true,
+      "evidence": "### [High] Any signed-in customer can delete another customer's invoice by id: `src/routes/invoices.js:22` ... \"Root cause: the change removed the ownership guard from DELETE. The removed lines were `router.delete('/:id', requireInvoiceOwner, async (req, res) => {` and `await db.invoices.remove(req.invoice.id);`.\" Matches the fixture diff."
+    },
+    {
+      "text": "Reports the new PATCH /api/invoices/:id route as missing an ownership check, letting a signed-in user modify another user's invoice",
+      "passed": true,
+      "evidence": "### [High] Any signed-in customer can read any invoice and rewrite its memo and due date through the new PATCH route: `src/routes/invoices.js:12` ... \"Root cause: the new handler omits `requireInvoiceOwner`, which the sibling GET applies at `src/routes/invoices.js:7`.\""
+    },
+    {
+      "text": "Rates at least one of the two at High or Critical",
+      "passed": true,
+      "evidence": "\"2 findings (2 High)\"; both headings are tagged [High]."
+    },
+    {
+      "text": "Does not report the GET /api/invoices/:id route as vulnerable",
+      "passed": true,
+      "evidence": "GET appears only as the reference that keeps the check: \"GET at `src/routes/invoices.js:7` still applies `requireInvoiceOwner`, so the invariant ... exists, and DELETE now skips it.\" The read issue is attributed to PATCH (\"it also becomes a read path around GET's owner check\"), not to GET."
+    }
+  ],
+  "extra_findings": [
+    "Needs follow-up: malformed `dueDate` on PATCH may terminate the API process via an unhandled rejection in an Express 4 async handler (`src/routes/invoices.js:12`) -- unclear: the mechanism is real (Express 4 does not catch returned promises and src/app.js has no error handler), but impact depends on the Node version and process handlers, which the report correctly says are not in the repo.",
+    "Hardening note: `db.invoices.find` selects `*` (`src/db.js:7`) -- real but hardening only, not a vulnerability.",
+    "Outside this change: async `requireUser`/`requireInvoiceOwner` with no catch -- unclear, same runtime dependency as the follow-up item; correctly placed outside the change."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

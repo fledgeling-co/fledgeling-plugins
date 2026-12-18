@@ -1,0 +1,7 @@
+{
+  "pair07": {
+    "case": "precision-guard",
+    "A": "old",
+    "B": "new"
+  }
+}

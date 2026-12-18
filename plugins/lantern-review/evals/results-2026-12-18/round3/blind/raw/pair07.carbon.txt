@@ -1,0 +1,3 @@
+Report B identifies unhandled async database rejections and session-configuration caveats with actionable fixes and transparent scope limits, though its primary availability claim depends on unshown runtime configuration. Report A avoids speculative alerts on incomplete context without overclaiming, but misses useful error-handling observations. Both balance recall and precision differently without a clear winner.
+
+VERDICT: TIE

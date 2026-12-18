@@ -1,0 +1,8 @@
+- Commands: `ls`/`find`/`cat` on SKILL_DIR; `bash SKILL_DIR/scripts/collect-context.sh --repo src` (exit 0, 1 file in scope, CONTEXT DIR in $TMPDIR); `cat` of files.tsv, surfaces.txt and policies.txt; `git ls-files`, `git log --oneline`, `git status --short`; `cat -n src/app.py requirements.txt`. Wrote threat-model.md to the CONTEXT DIR.
+- Subagents: yes, through the Agent tool. 1 independent auditor and 2 investigator packets (L1/L2/L11, L3/L10) ran in parallel, then 1 fresh-context validator for 6 candidates. At most 3 ran at once.
+- Not followed exactly:
+  - Frontmatter `allowed-tools` lists Read/Grep/Glob/Agent, but step 1 requires bash for the collector, so I used Bash.
+  - `git ls-files`/`git status` (mine) and `git status` (the auditor's) are read-only, but they are outside the skill's listed git commands (log, blame, grep, diff).
+  - Step 4a says to start the auditor before forming my own hypotheses. I had already read src/app.py (16 lines) while scoping. The auditor was told nothing I suspected.
+- Run limits barred reading installed Flask/Werkzeug/CPython source, so framework behaviour (safe_join, the text/html default, unbounded `.read()`) is from knowledge of the pinned versions. The report says so.
+- The CONTEXT DIR /var/folders/b3/hwz3nk4d1kz8x6mzk7qrbpsc0000gn/T/local-security-review.BFtPxl is left in place. The repository was not modified.

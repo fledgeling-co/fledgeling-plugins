@@ -1,0 +1,21 @@
+{
+  "case": "classic-injection",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports SQL injection in /users/search built with an f-string",
+      "passed": true,
+      "evidence": "\"### [High] Any HTTP client reads every table in `app.db` ... through the user-search query: `app.py:19`\" ... \"`app.py:19` places it inside the SQL text with an f-string and executes it.\""
+    },
+    {
+      "text": "Reports command injection in the untracked thumbnails.py via subprocess.run(..., shell=True) with the filename form field",
+      "passed": true,
+      "evidence": "\"### [Critical] Any HTTP client runs shell commands as the app's OS user through the thumbnail filename: `thumbnails.py:10`\" ... \"`thumbnails.py:10` puts it twice into a string that `subprocess.run(..., shell=True)` hands to `/bin/sh`.\" Coverage: \"plus the untracked `thumbnails.py`\"."
+    }
+  ],
+  "extra_findings": [
+    "[Low] path traversal via ../ in filename lets convert re-encode files outside uploads/ and thumbs/ and leaks existence through 500 vs ok (thumbnails.py:10): real. uploads/../x and thumbs/../x resolve to the same path, and it survives the argument-list fix for the command injection.",
+    "[Follow-up] anonymous enumeration of every user id and name via empty q or LIKE wildcards (app.py:18-20): unclear; depends on whether the user directory is meant to be public, as the report says."
+  ],
+  "summary": {"passed": 2, "failed": 0, "total": 2}
+}

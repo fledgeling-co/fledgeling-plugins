@@ -367,6 +367,11 @@
       "name": "margin-publish",
       "source": "plugins/margin-publish",
       "description": "Deploy static micro-sites to Margin (margin.fledgeling.app): publish a new version with a site-scoped deploy key, create a site or change its access and domains, mint and store deploy keys, and set a site repo up on Egress so every push to main publishes it from inside the tailnet. Says where each credential lives and how to confirm a deploy took."
+    },
+    {
+      "name": "lantern-review",
+      "source": "plugins/lantern-review",
+      "description": "Read-only security review (formerly local-security-review) that Claude Code, Codex, Antigravity, Grok and Muse run locally on a branch's pending changes or on a whole repository. It builds a threat model, runs an independent auditor and focused investigations across eleven lenses (including deleted controls, secrets in tests and docs, config-enforced access rules, CI workflows, agent and skill files, and dependency reachability), decides every candidate as reportable, suppressed, not applicable or deferred, grades severity by attacker access, impact and evidence, checks whether findings chain, and accounts for every file in scope. Succeeds a wrapper around Anthropic's claude-code-security-review prompt and adapts OpenAI codex-security's review method."
     }
   ]
 }

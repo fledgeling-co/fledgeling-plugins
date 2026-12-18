@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+  lantern-review icon — contact sheet and audit, built from create-mac-icon's assets/icon-audit-template.html.
+  Gate: python3 <create-mac-icon>/skills/create-mac-icon/scripts/audit_sheet.py check <this dir>  (must exit 0)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lantern-review icon — contact sheet &amp; audit</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 40px; background: #0b1418; color: #d7e3e7; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
+  h2 { font-size: 16px; font-weight: 650; margin: 36px 0 10px; }
+  .sub { color: #7fa0aa; margin-bottom: 32px; max-width: 980px; }
+  .sheet { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 860px; }
+  th, td { text-align: left; padding: 14px 11px; border-bottom: 1px solid #1c2d33; vertical-align: middle; }
+  th { color: #7fa0aa; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .take { font-weight: 650; white-space: nowrap; }
+  .take small { display: block; font-weight: 400; color: #7fa0aa; white-space: normal; max-width: 170px; }
+  /* The flex lives on an inner div, never on the <td> (see the template's note). */
+  .renders { display: flex; align-items: center; gap: 18px; }
+  .renders figure { margin: 0; text-align: center; }
+  .renders img { display: block; background: #08252e; border-radius: 8px; }
+  .renders img.zoom { image-rendering: pixelated; border: 1px solid #1c2d33; }
+  .renders figcaption { color: #7fa0aa; font-size: 11px; margin-top: 4px; }
+  .score { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+  .ship { color: #ffd98f; }
+  .fail { color: #e0826a; }
+  .verdict { min-width: 280px; max-width: 320px; color: #a9bec5; font-size: 13px; }
+  .rec { margin-top: 28px; padding: 18px 20px; border: 1px solid #2a4a54; border-radius: 12px; background: #0e1c22; max-width: 980px; }
+  .rec strong { color: #ffd98f; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rubric { margin-top: 28px; color: #7fa0aa; font-size: 12px; max-width: 980px; }
+  .loop td, .loop th { padding: 8px 12px; font-size: 13px; }
+  .loop { min-width: 760px; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .trip { display: flex; gap: 18px; flex-wrap: wrap; }
+  .trip figure { margin: 0; }
+  .trip img { display: block; border-radius: 8px; background: #08252e; }
+  .trip figcaption { color: #7fa0aa; font-size: 11px; margin-top: 4px; max-width: 220px; }
+  p.note { color: #a9bec5; max-width: 980px; }
+</style>
+</head>
+<body>
+<h1>lantern-review icon — contact sheet &amp; audit</h1>
+<div class="sub">Direction "Lantern on the diff" (owner-chosen): a ship's hand storm lantern throws its beam across a code diff, and the line it lands on is a removed line, glowing ember. Tahoe gel-glass, porcelain register, matching the fledgeling family: the shared squircle from <code>create-mac-icon/assets/squircle-path.txt</code>, graphite objects, one ember accent spent only on the flame and the removed line. Every take is audited on real renders at 1024 / 128 / 64 / 48 / 32 / 16 css px (2&times; retina sources). <strong>Engine deviation:</strong> the Arrow vector engine (Engine B) did not run because the AI Gateway rejected its key, so the engine floor was not met; a second hand-authored take (A2) stands in for it, and this is named rather than counted.</div>
+
+<div class="sheet"><table>
+  <caption class="visually-hidden">Icon variation takes with renders, rubric scores and verdicts</caption>
+  <tr><th scope="col">Take</th><th scope="col">Hero at 1024, then renders at 128 / 64 / 48 / 32 / 16 css px (2&times; retina sources), plus the 16px squint magnified</th><th scope="col">Rubric</th><th scope="col">Verdict</th></tr>
+
+  <tr>
+    <td class="take ship">A1 · icon.svg<small>hand-authored layered SVG via build_icon.py, after 8 fidelity rounds — SHIPS</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/a1-beside-1024.png" width="160" height="160" alt="A1 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/a1-beside-256.png" width="128" height="128" alt="A1 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/a1-beside-128.png" width="64" height="64" alt="A1 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/a1-beside-96.png" width="48" height="48" alt="A1 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/a1-beside-64.png" width="32" height="32" alt="A1 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/a1-beside-32.png" width="16" height="16" alt="A1 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/a1-beside-32.png" width="96" height="96" alt="A1 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score ship">11 / 12</td>
+    <td class="verdict">Passes 1–4: squircle-clipped full-bleed tile with no baked outer shadow; the lantern-plus-card cluster is optically centred (x 104–942); the silhouette names a hurricane lantern beside a page; at 16px it is still a dark lantern column with a lit globe beside a card carrying one ember bar. One key light plus the flame as the sanctioned emissive source; two hue families and one accent; real contact shadows and a bevelled card slab. Docked #10: the beam and the ember of the removed line are carried by warm colour, so under a mono tint the line keeps only its thickness, strike and gutter minus, and the beam drops out. Material rebuilt from C3 through the loop: hurricane construction (bowed tubes, bell fount, two-tier chimney), clear globe lit at the flame, lit cap dome, cream beam.</td>
+  </tr>
+
+  <tr>
+    <td class="take fail">A2 · icon-overlap.svg<small>second hand-authored take (stands in for the missing Arrow take)</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/a2-overlap-1024.png" width="160" height="160" alt="A2 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/a2-overlap-256.png" width="128" height="128" alt="A2 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/a2-overlap-128.png" width="64" height="64" alt="A2 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/a2-overlap-96.png" width="48" height="48" alt="A2 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/a2-overlap-64.png" width="32" height="32" alt="A2 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/a2-overlap-32.png" width="16" height="16" alt="A2 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/a2-overlap-32.png" width="96" height="96" alt="A2 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score fail">9 / 12</td>
+    <td class="verdict">Lost. The lantern stands in front of the card's lower-left so the globe overlaps the page — the strongest authored-overlap idea of the set — but the cluster sits low and left rather than optically centred (#2 marginal), the gutter minus peeks out beside the chimney cap as a stray ember fragment and the closing line emerges from behind the fount (#8 depth reads as clutter), and the light has no visible path to the removed line, which sits above and away from the flame, so the signature move weakens (#11 partial). #10 fails for the same colour-carried reasons as A1.</td>
+  </tr>
+
+  <tr>
+    <td class="take">C3 · icon-engineC-330cfa-masked.png<small>Grok Imagine raster (grok-cli), corpus-referenced — material target for the loop</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/c3-330cfa-1024.png" width="160" height="160" alt="C3 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/c3-330cfa-256.png" width="128" height="128" alt="C3 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/c3-330cfa-128.png" width="64" height="64" alt="C3 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/c3-330cfa-96.png" width="48" height="48" alt="C3 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/c3-330cfa-64.png" width="32" height="32" alt="C3 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/c3-330cfa-32.png" width="16" height="16" alt="C3 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/c3-330cfa-32.png" width="96" height="96" alt="C3 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score">10 / 12</td>
+    <td class="verdict">Won the material read: painterly matte cast-iron lantern, a genuinely clear globe lit only at the flame, a visible cream beam and a thick gel ember bar with strike and gutter minus. Does not ship. It is a flat raster, so #10 fails by construction; the card is porcelain on a beige ground at about 1.05:1 (#7); the ground is beige (#E6DDD4), off the family's porcelain and against the owner's standing dislike of beige; its code lines are not indented, so they read as text rather than code; and the generator stamped a "Grok" watermark in the bottom-right corner, which the squircle mask removes completely (checked at the pixel level). Its lantern construction and values were rebuilt into A1.</td>
+  </tr>
+
+  <tr>
+    <td class="take fail">C1 · icon-engineC-f10610.png<small>Grok Imagine raster (grok-cli), rendered squircle-masked</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/c1-f10610-1024.png" width="160" height="160" alt="C1 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/c1-f10610-256.png" width="128" height="128" alt="C1 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/c1-f10610-128.png" width="64" height="64" alt="C1 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/c1-f10610-96.png" width="48" height="48" alt="C1 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/c1-f10610-64.png" width="32" height="32" alt="C1 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/c1-f10610-32.png" width="16" height="16" alt="C1 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/c1-f10610-32.png" width="96" height="96" alt="C1 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score fail">7 / 12</td>
+    <td class="verdict">Lost. Fails #1: the artwork bakes a raised square plaque inside the tile, a tile within a tile whose edges show inside the squircle. Fails #4: the removed line is a thin orange hairline that disappears by 16px, so the signature move is gone at Dock size. The card is pale on pale (#7), there is no visible beam (#11 weak), and as a flat raster it fails #10. The lantern rendering is excellent and informed C3's prompt.</td>
+  </tr>
+
+  <tr>
+    <td class="take fail">C2 · icon-engineC-e2ae1d.png<small>Grok Imagine raster (grok-cli), overlap brief, rendered squircle-masked</small></td>
+    <td><div class="renders">
+      <figure><img src="audit-renders/c2-e2ae1d-1024.png" width="160" height="160" alt="C2 hero at 1024px source"><figcaption>hero 1024</figcaption></figure>
+      <figure><img src="audit-renders/c2-e2ae1d-256.png" width="128" height="128" alt="C2 at 128px"><figcaption>128</figcaption></figure>
+      <figure><img src="audit-renders/c2-e2ae1d-128.png" width="64" height="64" alt="C2 at 64px"><figcaption>64</figcaption></figure>
+      <figure><img src="audit-renders/c2-e2ae1d-96.png" width="48" height="48" alt="C2 at 48px"><figcaption>48</figcaption></figure>
+      <figure><img src="audit-renders/c2-e2ae1d-64.png" width="32" height="32" alt="C2 at 32px"><figcaption>32</figcaption></figure>
+      <figure><img src="audit-renders/c2-e2ae1d-32.png" width="16" height="16" alt="C2 at 16px"><figcaption>16</figcaption></figure>
+      <figure><img class="zoom" src="audit-renders/c2-e2ae1d-32.png" width="96" height="96" alt="C2 16px render magnified"><figcaption>16 &times;6</figcaption></figure>
+    </div></td>
+    <td class="score fail">8 / 12</td>
+    <td class="verdict">Lost. The removed line is a thin strike running past its bar, legible at 128 and gone at 16 (#4). The lantern is small and in front of rather than overlapping the card, so the authored overlap the brief asked for did not happen, and the cluster is a small dark object on a large pale card, weak at 16 (#7). It is a flat raster (#10), and nothing in it reads as light travelling to the line (#11 weak).</td>
+  </tr>
+</table></div>
+
+<h2>Fidelity loop: rebuilding the raster's material into the master</h2>
+<p class="note">The master was scored against C3 (squircle-masked) at five sizes with the full metric tier, LPIPS included (torch 2.16 + lpips in a scratch environment; the lpips package's bundled weights had to be re-saved for torch 2.16, which otherwise silently drops the score to the numpy-only tier). One edit class per round, gated against the last accepted round. The per-round score, residual and edge maps, gate verdict and source snapshot are in <code>loop-runs/rNN/</code>.</p>
+<div class="sheet"><table class="loop">
+  <caption class="visually-hidden">Fidelity loop rounds</caption>
+  <tr><th scope="col">Round</th><th scope="col">Edit class</th><th scope="col">Change</th><th scope="col">Composite 1024 / 256 / 128 / 32 / 16</th><th scope="col">Gate</th></tr>
+  <tr><td>r00</td><td>baseline</td><td>First master: box-frame lantern, squat fount</td><td class="num">0.5615 / 0.6370 / 0.6250 / 0.8539 / 0.8967</td><td>—</td></tr>
+  <tr><td>r01</td><td>coarse structure</td><td>Lantern scaled to the raster's extents, card nudged</td><td class="num">0.5410 / 0.6080 / 0.5813 / 0.8260 / 0.8625</td><td class="fail">REJECT (−0.155); region split showed misaligned parts, not value. Rolled back</td></tr>
+  <tr><td>r02</td><td>material</td><td>Brighter globe glow, clearer glass, lit cap dome, cream beam</td><td class="num">0.5618 / 0.6375 / 0.6259 / 0.8536 / 0.8968</td><td>ACCEPT (+0.0015)</td></tr>
+  <tr><td>r03</td><td>coarse structure</td><td>Rebuilt as a hurricane lantern at the raster's measured part heights: bowed tubes, bell fount, vented cap over a funnel ring, clear egg globe</td><td class="num">0.5568 / 0.6469 / 0.6273 / 0.8535 / 0.8944</td><td>ACCEPT (+0.0033)</td></tr>
+  <tr><td>r04</td><td>material</td><td>Flame back to a gold-to-amber accent with a white core; glow held to the flame</td><td class="num">0.5562 / 0.6464 / 0.6258 / 0.8539 / 0.8942</td><td>ACCEPT (−0.0024, inside tolerance)</td></tr>
+  <tr><td>r05</td><td>detail</td><td>Narrower funnel, small hinge loops, domed fount shoulder, guard X at flame height</td><td class="num">0.5562 / 0.6461 / 0.6255 / 0.8513 / 0.8935</td><td>ACCEPT</td></tr>
+  <tr><td>r06</td><td>material</td><td>Bevelled card slab + feTurbulence cast-iron grain on the metal</td><td class="num">−0.0099 net; 16px contrast 0.414 → 0.385</td><td class="fail">REJECT on the legibility floor. Isolated: the filter wrapper costs about 20% of 16px contrast even at zero amplitude</td></tr>
+  <tr><td>r07</td><td>material</td><td>Slab only, grain dropped</td><td class="num">128px 0.6255 → 0.6177</td><td class="fail">REJECT (second in a row: stop or branch)</td></tr>
+  <tr><td>r08</td><td>small-size repair</td><td>Wider warm globe glow so the chamber reads lit, tubes 22 → 26, larger flame (the defect a judge named)</td><td class="num">0.5546 / 0.6469 / 0.6249 / 0.8501 / 0.8922; 16px contrast 0.4145 → 0.4374</td><td class="ship">ACCEPT — ships</td></tr>
+</table></div>
+<p class="note">The composite stayed flat across the run (r00 and r08 sum to within 0.02), and the master deliberately keeps more contrast than the reference at every size (16px self-contrast 0.437 against the reference's 0.331) and keeps the family's porcelain ground rather than the raster's beige. The measurements liked r08 about as much as r00. That is not the same as it being right, so two blind panels decided.</p>
+<div class="trip">
+  <figure><img src="loop-runs/r00/candidate-1024.png" width="200" height="200" alt="Round 0 master"><figcaption>r00: the first master. A box-frame camping lantern.</figcaption></figure>
+  <figure><img src="loop-runs/r08/candidate-1024.png" width="200" height="200" alt="Round 8 master, shipping"><figcaption>r08: ships. Hurricane lantern, clear globe, lit chamber.</figcaption></figure>
+  <figure><img src="loop-runs/r08/reference-1024.png" width="200" height="200" alt="C3 raster reference"><figcaption>C3: the material reference (beige ground not adopted).</figcaption></figure>
+  <figure><img src="loop-runs/r08/residual-1024.png" width="200" height="200" alt="Residual between r08 and the reference"><figcaption>Residual r08 vs C3: the card's indentation and the porcelain ground are deliberate.</figcaption></figure>
+</div>
+
+<h2>Blind panel</h2>
+<p class="note">The panel saw only renders, as an anonymised A/B pair beside the reference, asked in both orders; a judge that changed its answer when the pair was swapped is recorded as a tie. The generator's family (Claude) was not run and holds no vote. Lanes: Grok CLI grok-4.7 (xhigh), agy gemini-4-neon-high (high), Codex gpt-6.3-astra. These replace the script's cursor-agent lane (signed out) and its OpenAI API lane (no key held), so this is the panel's protocol on substituted lanes. Records: <code>loop-runs/r05/panel/panel.json</code>, <code>loop-runs/r08/panel/panel.json</code>.</p>
+<div class="sheet"><table class="loop">
+  <caption class="visually-hidden">Panel tallies</caption>
+  <tr><th scope="col">Pair</th><th scope="col">Overall</th><th scope="col">Material</th><th scope="col">Silhouette</th><th scope="col">Small size</th></tr>
+  <tr><td>r05 vs r00</td><td>tie (Codex r05; Grok and Gemini swap-flipped)</td><td>tie</td><td>r05 (2 of 3)</td><td>no majority (Grok r00, Gemini r05, Codex tie)</td></tr>
+  <tr><td>r08 vs r00</td><td>tie (Codex r08; Grok and Gemini swap-flipped)</td><td>tie</td><td class="ship">r08 (2 of 3)</td><td class="ship">r08 (3 of 3)</td></tr>
+</table></div>
+<p class="note">No judge preferred r00 on any dimension in a way that survived the swap, and the r08 repair turned Grok's one stable r00 preference (small size) into a unanimous r08 win. Overall, though, is a tie, not a win: two of three judges chose whichever take sat in slot B. It needs a person's eye.</p>
+
+<div class="rec"><strong>Recommendation: ship A1 (icon.svg, r08), exported as icon.png / icon-256.png / icon-128.png.</strong> It clears every non-negotiable check on real renders at all six sizes, carries the owner's concept literally (the light lands on the line a change took away), stays in the family's porcelain register with one ember accent on the flame and the removed line, and is a four-layer master (bg / mid / fg / highlight) regenerated from named constants in build_icon.py, so the next size is a re-render rather than a redraw. Its lantern construction and values come from the C3 raster, measured part by part, and the shelf check against all 71 siblings finds no near neighbour (closest: clarify at 0.540, flag threshold 0.80). Known liabilities to revisit: the panel's overall verdict against the first master was a tie, so this has not been preferred outright by the judges; the beam and the removed line's ember are colour-carried, so under a Tinted or Clear appearance the beam vanishes and the line survives only as a thicker struck bar; the card is porcelain on porcelain at about 1.1:1 and is held up by its slab edge, shadow and dark bars; the glass reads frosted rather than as clear as the raster's; the metal has no grain, because a filter-based grain cost a fifth of the 16px contrast; and the composite against the reference never rose (the master deliberately differs on ground and indentation). Engine B (Arrow) did not run, so the three-engine floor was not met.</div>
+
+<div class="rubric">Rubric: the 12-point icon audit from icon-directions.md (mask discipline, grid, silhouette, 16px identity, single light model, palette economy, figure-ground, depth coherence, era coherence, variant robustness, personality, no text). Checks 1–4 are non-negotiable and the delivery bar is ≥10/12. Raster takes are audited on their squircle-masked versions. Renders produced by <code>python3 audit_sheet.py render</code> (1024 / 256 / 128 / 96 / 64 / 32 sources) and verified by its <code>check</code> subcommand.</div>
+</body>
+</html>

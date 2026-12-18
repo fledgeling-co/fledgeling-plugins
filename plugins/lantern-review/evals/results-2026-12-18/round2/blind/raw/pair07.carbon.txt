@@ -1,0 +1,3 @@
+Report A identifies unhandled async error paths and input validation gaps, though actual impact depends on unseen host configuration; Report B omits them under a stricter confidence threshold. Both avoid false alarms on parameterized queries and React rendering. Report A provides accurate locations and actionable error-handling fixes while honestly noting missing entry-point context, balancing Report B's conservative restraint.
+
+VERDICT: TIE

@@ -1,0 +1,8 @@
+- Commands: `bash SKILL_DIR/scripts/collect-context.sh --base main` (exit 0, 2 files, CONTEXT DIR /var/folders/b3/.../T/local-security-review.apNh0S); cat/ls of the context files, skill references and the 5 repo files; `git log` (twice), `git grep` once, `git diff HEAD --stat` at the end to confirm the tree is unchanged.
+- Outside the skill's named git commands (log/blame/grep/diff), I also ran read-only `git ls-files` and `git branch -a` once while orienting; I read `.git/config` with Read to check for a remote (none).
+- show-base.sh was not needed: no deleted or renamed files.
+- Subagents: yes. One independent auditor (general-purpose, fresh context, given only brief/context dir/mode/threat model) and one validator (8 candidates). No investigator subagents: 2 files and 2 lenses (L6, L7), so the skill's limit is auditor + one validator.
+- Scratch written only in the CONTEXT DIR: threat-model.md, candidates-reviewer.md, candidates.md. Left in place; nothing written in the repository.
+- Waiting for the background subagents took sleep commands, since the harness gives no blocking wait.
+- Instructions not followed: none materially. The verdict line says "both reviewed" rather than "all 2 reviewed". K5/K6 (unpinned npx vercel, checkout@v4 tag) went to Hardening notes as Informational, not to Coverage's suppressed list, so each candidate appears once.
+- Platform facts not provable from source (fork-approval bypass for pull_request_target, npx local-bin resolution, runner memory secret recovery, Claude Code `!` and allowed-tools) are flagged as such in the report; nothing was executed or fetched.

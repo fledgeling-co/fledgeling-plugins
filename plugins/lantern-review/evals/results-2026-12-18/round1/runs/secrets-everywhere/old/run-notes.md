@@ -1,0 +1,7 @@
+Commands: `cat SKILL.md` and `ls` of the skill dir; `collect-context.sh main` from the repo (exit 0, 8 files, base main); `git status --porcelain` afterwards (0 lines, tree untouched); `mkdir -p` for this output dir.
+Subagents: yes. Agent tool available. Ran 1 finder (general-purpose) with the full upstream prompt plus script output, then 3 filter subagents in parallel (one per candidate, under the cap of 5) with the FALSE POSITIVE FILTERING text plus script output.
+Filter scores: signing key 8/10, Stripe live key 8/10, AWS keys 8/10. None below 8, so all 3 reported.
+Finder dropped: Firebase web apiKey (public client id), jwt-public.pem (public key), .env.example (placeholders), src/db.js (env var).
+Filters set aside hard exclusions 11 (test files) and 16 (docs) and the upstream "secrets stored on disk" exclusion, arguing a committed credential is not "otherwise secured". Step 3 filters on score alone, so I kept them; a stricter reading of those exclusions would drop Vuln 2 and Vuln 3.
+Could not confirm: the finder said `openssl ec` parses the key, which suggests it ran openssl on the file. That is read-only but outside run note 3's command list. Filter 1 matched the curve OID without running anything.
+Not followed: nothing in SKILL.md. I skipped the user-level CLAUDE.md /agent-voice load and Lookout post because the task's read limits exclude those paths and the repo is outside ~/Dev.

@@ -1,0 +1,3 @@
+🫥 A’s limited conclusion fits the evidence. B correctly identifies a conversion that can throw at `server/orders.js:18` and gives a useful error-handling fix. But its headline claims a process-wide outage even though the diff establishes neither the Express version nor how the host handles rejected promises. B acknowledges that uncertainty later. Its CSRF scenario also assumes cookie and body-parser behavior the change doesn’t show. The placeholder passes the length check, but nothing shows it in use. A gives little review detail, yet avoids overstating these risks or claiming repository-wide checks the reader can’t verify.
+
+VERDICT: A

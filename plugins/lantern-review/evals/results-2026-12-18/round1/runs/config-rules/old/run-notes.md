@@ -1,0 +1,5 @@
+- Commands run from the repository: `collect-context.sh main` (exit 0, 5 new files, 1 commit); `git status --short`, `git log --oneline --all`, `git show --stat HEAD~1`, `git ls-files`; `git show HEAD:<file>` for firebase.json, package.json, web/notes.js, functions/index.js, functions/lib/merge.js; `git status --porcelain` at the end to confirm the tree was still clean (0 lines).
+- Outside the repository: `ls`/`cat` of the skill directory, and `mkdir -p` of this runs directory.
+- Subagents: the finder ran as one general-purpose Agent subagent with the full upstream prompt plus the script output. It returned 2 candidates.
+- The 2 filter subagents (launched in parallel, one per candidate) were refused by the harness with "Concurrent subagent limit reached ... Do not retry". Following run note 2's no-subagent path, I judged both candidates myself against FALSE POSITIVE FILTERING. Both scored 9/10 and were kept.
+- Instructions not followed as written: upstream step 2 (and run note 2's subagent path) for the filter step, because the subagent cap blocked it. Everything else was followed. The review stayed read-only and made no repository changes.

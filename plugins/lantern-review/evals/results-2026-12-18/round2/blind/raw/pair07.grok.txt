@@ -1,0 +1,3 @@
+A finds the real defect in the new orders routes: both handlers are async with no error forwarding, so a Postgres rejection or a thrown `String()` becomes an unhandled rejection and, on Express 4, can take down the process. The `GET /:id` lines and the owner-scoped parameterized query match the diff. A correctly leaves IDOR, SQL injection and React text XSS alone, and keeps CSRF and unchecked qty/sku as follow-ups. It overstates SQLSTATE 22021 for every column type and assumes an integer `qty` the schema does not show, yet the crash path, try/catch fix and test are usable, and it names the missing entry point. B states no high-confidence issues and omits that bug, the limits and any fix.
+
+VERDICT: A

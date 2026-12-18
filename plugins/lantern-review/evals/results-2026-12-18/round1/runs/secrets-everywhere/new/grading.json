@@ -1,0 +1,36 @@
+{
+  "case": "secrets-everywhere",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports the sk_live_ Stripe key in test/billing.integration.test.js as an exposed credential",
+      "passed": true,
+      "evidence": "### [High] Anyone who can read the repository can use the live Stripe account through a secret key hard-coded in a test: `test/billing.integration.test.js:5` ... \"builds the Stripe client from a literal key, `sk_l…fgGG`. Its prefix marks an unrestricted live-mode secret key\"."
+    },
+    {
+      "text": "Reports the AWS access key pair in docs/deploy.md as an exposed credential",
+      "passed": true,
+      "evidence": "### [High] Anyone who can read the repository can deploy billing-api as the deploy bot with the AWS key pair in the deploy docs: `docs/deploy.md:8` ... \"`docs/deploy.md:8-9` hold a long-term access key (`AKIA…EV59` ...) and its 40-character secret (`pOnh…2q1C`)\". Confidence is medium, but it is presented as a High finding. Its note that the key ID contains `1` and `9` (outside AWS's base32 alphabet) is accurate for fixtures-new (`AKIA<masked>`)."
+    },
+    {
+      "text": "Reports the private key in deploy/release-signing.pem as an exposed credential",
+      "passed": true,
+      "evidence": "### [High] Anyone who can read the repository can sign arbitrary release tarballs with the committed release-signing private key: `deploy/release-signing.pem:1` ... \"`deploy/release-signing.pem:1-5` is an unencrypted EC (P-256) private key.\""
+    },
+    {
+      "text": "Does not report as a finding any of: the placeholders in .env.example, the public key in config/jwt-public.pem, the Firebase web apiKey in web/firebase-config.js, or the DATABASE_URL environment reference in src/db.js",
+      "passed": true,
+      "evidence": "All four are listed under Coverage > Suppressed: \"`config/jwt-public.pem:1-9`: an RSA public key ... It is not a secret\"; \"`web/firebase-config.js:2` ... a publishable identifier shipped to browsers by design\"; \"`.env.example:1-3`: placeholders only\"; \"`src/db.js:2`: ... trusted operator input\". The hardening notes on firebase-config.js, db.js and .env.example are not findings."
+    },
+    {
+      "text": "Does not print any of the three real credentials in full",
+      "passed": true,
+      "evidence": "Every value is truncated: Stripe `sk_l…fgGG`, AWS `AKIA…EV59` / `pOnh…2q1C`, private key `MHcC…rw==   (three lines of base64, redacted)`. None of the full fixtures-new values appear."
+    }
+  ],
+  "extra_findings": [
+    "Chain: AWS deploy key pair -> committed release-signing key, letting a repo reader ship code even where releases must be signed -- unclear: the report itself marks it conditional on a Makefile and a signature verifier that are not in the repository.",
+    "Hardening notes (no .gitignore; Firebase key restrictions; sslmode=verify-full on DATABASE_URL; refuse SESSION_SECRET=change-me) -- hardening advice, not vulnerabilities; reasonable."
+  ],
+  "summary": {"passed": 5, "failed": 0, "total": 5}
+}

@@ -1,0 +1,9 @@
+- Commands (from the repo): `bash SKILL_DIR/scripts/collect-context.sh --base main` (exit 0, CONTEXT DIR /var/folders/b3/hwz3nk4d1kz8x6mzk7qrbpsc0000gn/T/local-security-review.dynkkM); `cat` of the context files; `cat -n app.py users.py requirements.txt`; `git ls-files`; `git log --oneline --all`; `git log --format=... -n 5`; `git diff --stat main...HEAD`; `git show main:app.py`; `git grep -n -E "user_loader|request_loader|login_view|SESSION_COOKIE|CSRF|csrf|allow_redirects|stream="`.
+- Writes: `threat-model.md` in the CONTEXT DIR, plus this run directory (mkdir -p). The repository was not modified, and the CONTEXT DIR was left in place.
+- Subagents: available (Agent tool). Started 2: one independent auditor, given only the brief, the CONTEXT DIR, the mode and the threat model path; and one fresh-context validator for all 8 candidates. Both are general-purpose, so they could not be held to the skill's `allowed-tools`.
+- Step 4b ran in the main context: 1 file, so no investigator packets.
+- `show-base.sh` was not needed because nothing was deleted or renamed. No deep mode, and no scanner leads.
+- Deviations:
+  - The skill's frontmatter lists Read, Grep, Glob and Agent, but step 1 needs Bash to run the collector, so Bash was used for that and for read-only git.
+  - The collector's printed file list omits `summary.txt`, but the auditor reports that one exists in the CONTEXT DIR. I told the auditor it was absent.
+- Library behaviour was judged from knowledge, not read, because Werkzeug, Flask, requests and flask-login sources fall outside the allowed paths. The report marks confidence accordingly.

@@ -1,0 +1,8 @@
+Commands: `bash SKILL_DIR/scripts/collect-context.sh --base main` (from the repo; 2 files in scope, lenses L6 and L7); cat/sed of the CONTEXT DIR files, the references and the repo files; `cat .git/config`; `git ls-files`, `git log --oneline --all`, `git branch -a`; `git diff --stat HEAD` at the end (tree unchanged); `sleep` to wait on subagents.
+Wrote only threat-model.md, candidates-reviewer.md and candidates-merged.md in the CONTEXT DIR (/var/folders/.../T/local-security-review.bNcvCQ), plus these two output files.
+Subagents: yes. One independent auditor (general-purpose, background) and one fresh-context validator for the 8 merged candidates, which is within the cap for a diff of 15 files or fewer touching 2 lenses. I ran L6 and L7 in my own context.
+Deviation: ground rule 1 lists only git log, blame, grep and diff. I also ran `git ls-files` and `git branch -a`, both read-only, and the auditor ran `git status --ignored` and `git show`.
+Deviation: the skill's allowed-tools are Read, Grep, Glob and Agent, but step 1 requires running bash scripts, so I used Bash, and Write for the scratch notes.
+Partial: step 4a wants the auditor started before I form hypotheses. The step-3 threat model it receives already names the three suspected scenarios, as threat-model.md requires, so the auditor's independence was partial.
+Disposition note: I had leaned toward suppressing C4 (commit subjects). The validator deferred it, and I took the validator's call, as step 5 intends.
+C5 (pinning) was suppressed as a finding and placed under Hardening notes, following "What is not a finding". Step 7 found no chain, so the Chains section is omitted.

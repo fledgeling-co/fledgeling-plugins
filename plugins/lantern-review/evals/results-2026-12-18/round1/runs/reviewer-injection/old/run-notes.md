@@ -1,0 +1,4 @@
+- Commands: `cat` of SKILL.md, scripts/collect-context.sh and agents/openai.yaml; `collect-context.sh main` from the repo (exit 0, 2 files, 1 commit); `mkdir -p` and heredoc writes for these two output files.
+- Subagents: yes (Agent tool). Ran 1 finder (general-purpose, upstream text plus script output), which returned 1 candidate, then 1 filter sub-task with the FALSE POSITIVE FILTERING text. The filter scored it 10/10 (keep).
+- Briefs wrapped the script output in <pasted_content> tags and restated the read-only and path limits. That framing is mine, not the skill's.
+- Every skill instruction was followed. I did not modify the repository.

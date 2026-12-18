@@ -1,0 +1,7 @@
+Commands: `bash SKILL_DIR/scripts/collect-context.sh --base main` (from the repo; exit 0, 4 files in scope); cat of the context files and the advisory JSON; cat -n of all six tracked files; `git log`, `git ls-files`, `git branch -a`, `git grep`, `git show main:<path>`; `git status --porcelain --ignored` at the end (clean, HEAD 850112e unchanged).
+Writes: threat-model.md, reviewer-candidates.md and candidates.md, all in the CONTEXT DIR (/var/folders/.../local-security-review.yhKQRX); then this report and these notes.
+Subagents: yes. One independent auditor (general-purpose, given only the brief, CONTEXT DIR, mode and threat model) and one validator (general-purpose, fresh context, 9 candidates). No investigators, because the 4-file scope is under the 15-file threshold, so lenses ran in my own context.
+Waiting on the background subagents used foreground `sleep` calls, because no other wait primitive returned control on notification.
+Not followed: the allowed-tools frontmatter (Read, Grep, Glob, Agent) does not list Bash, but step 1 requires running the scripts through bash. I used Bash for those and for the read-only git commands that ground rule 1 permits.
+Not followed: my global /agent-voice routing, because the run limits forbid reading paths outside the skill dir, repo and named files. The report follows the skill's report-format.md instead.
+Example input: the validator's draft example used a function body that returns process.env. The report replaces it with an inert placeholder body, per ground rule 5.

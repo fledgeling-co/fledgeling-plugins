@@ -1,0 +1,3 @@
+Both reports catch the three real bugs: `pull_request_target` runs the PR head with secrets, the PR title is injected into the shell on line 21, and the skill `curl`s unpinned instructions under pre-approved Bash. Neither files a false vulnerability. B is more accurate: the build step plants a `vercel` that receives `VERCEL_TOKEN` on the next step, the title step runs only if that build succeeds, and its `pull_request` fix still allows same-repo deploys. A overstates that `pull_request` has no secrets and that a title alone reaches the comment step. B also says what it read and did not execute, including repo visibility. Its runner-memory note is extra, but hedged.
+
+VERDICT: B

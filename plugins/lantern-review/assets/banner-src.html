@@ -1,0 +1,136 @@
+<!--
+  lantern-review README banner. Source for assets/banner.png.
+  Render: serve this folder over HTTP, viewport 1600x520 at device scale 2, light
+  colour scheme, plain (non-full-page) screenshot -> 3200x1040.
+
+  DESIGN-CRAFT DECISIONS (design-craft:design-craft)
+  - Surface and mode: the title plate of a README, a Read surface. Its job is
+    identity first (which skill is this) and promise second (why this one).
+  - Incumbent system: the fledgeling-plugins banner family. Matched its
+    composition register: 1600x520 sheet, the real icon at 288px, a set
+    lowercase wordmark beside it, one essence line under the wordmark. Did not
+    carry over the siblings' warm porcelain ground, their right-hand echo of the
+    icon's device, or their x=112 left anchor: without the echo, a left-anchored
+    lockup left 228px empty on the right against 112px on the left, so the
+    lockup is centred as one group instead.
+  - Ground: one flat #F2F2F7 across the whole sheet. No glow, vignette, band or
+    filled container. The warm icon tile on a cool neutral ground separates by
+    temperature as well as by its shadow.
+  - Typeface: Libre Franklin, Impallari's interpretation of Morris Fuller
+    Benton's Franklin Gothic, the plain American workhorse grotesque, because a
+    storm lantern is a working tool from that same era and a security review
+    should read as a tool, not a brand. One family, two weights: 600 for the
+    wordmark (700 crowded "rn" and "vi" and outweighed the icon), 400 for the
+    essence.
+  - Scale: wordmark 100px / 600 / -0.025em tracking / line-height 1; essence
+    32px / 400. That is about 3:1, so the two never compete.
+  - Accent: ember #C4622D, used once, as the strike through "took away". It is
+    the icon's struck ember line restated in type: what the change removed is
+    what this review reads. The struck words keep full ink, so the strike marks
+    the phrase without fading it. Ember against the ground is 3.7:1, above the
+    3:1 floor for a graphic mark.
+  - Copy: the essence is drawn from the README promise and cut to one line.
+    "also" carries "not only what it added"; "security" stays because the
+    wordmark does not say it.
+  - Left out on purpose: the right-hand echo. The icon already shows the struck
+    line, the one accent is spent on the type, and the essence needs the width.
+  - Icon: assets/icon.png, unmodified, seated with a neutral two-layer shadow
+    because its top edge is lighter than the ground and would otherwise
+    dissolve.
+  - Not run: aesthetic ideation and reference trawls. The direction is bound by
+    the family register, so there is no free aesthetic axis to explore.
+
+  UX-CRAFT DECISIONS (ux-craft:ux-craft, Read / review mode)
+  - Intended reading order: (1) the icon, the largest shape and the only warm
+    colour field; (2) the wordmark, 100px in the darkest ink; (3) the essence;
+    (4) the ember strike, which pulls the last fixation onto "took away", the
+    differentiator.
+  - Cold-visitor check: in one pass the banner answers what it is (a review),
+    what kind (security), and why this one (it reads what a change removed).
+    The essence has to name "security", or the wordmark leaves it unsaid.
+  - Half-scale legibility: GitHub's README column shows this at roughly half
+    size, so the essence is set at 32px, not the family's 26px, and lands near
+    16px. The wordmark lands near 50px. Essence ink #45454F is 8.5:1 on the
+    ground and wordmark ink #1D1D22 is 15.0:1.
+  - Strike risk: a struck phrase can read as a retraction. That is mitigated
+    because nothing replaces it (deleting it would leave the sentence broken),
+    the icon beside it primes the diff reading, and the words stay at full
+    contrast.
+  - Squint test: three masses (icon, wordmark, essence line) and one warm
+    point. Nothing else on the sheet competes.
+  - Sincerity: the claim is the skill's real distinctive move, with no numbers,
+    superlatives or urgency.
+  - Not checked here: how a light banner sits on GitHub's dark page (no dark
+    version by decision), and alt text, which the README's <img> owns.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lantern review banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --ground: #F2F2F7;
+    --ink: #1D1D22;
+    --ink-2: #45454F;
+    --ember: #C4622D;
+    --shadow-near: rgba(26, 26, 46, .10);
+    --shadow-far: rgba(26, 26, 46, .13);
+
+    --icon: 288px;
+    --gap: 64px;
+  }
+
+  * { margin: 0; box-sizing: border-box; }
+
+  html, body { background: var(--ground); }
+
+  body {
+    width: 1600px; height: 520px; overflow: hidden;
+    font-family: "Libre Franklin", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lockup {
+    height: 520px;
+    display: flex; align-items: center; justify-content: center; gap: var(--gap);
+  }
+
+  .icon {
+    flex: none; display: block; width: var(--icon); height: var(--icon);
+    filter: drop-shadow(0 3px 6px var(--shadow-near))
+            drop-shadow(0 20px 38px var(--shadow-far));
+  }
+
+  .wordmark {
+    font-size: 100px; font-weight: 600; line-height: 1;
+    letter-spacing: -.025em; color: var(--ink); white-space: nowrap;
+  }
+
+  .essence {
+    margin-top: 30px;
+    font-size: 32px; font-weight: 400; line-height: 1.2;
+    letter-spacing: -.003em; color: var(--ink-2); white-space: nowrap;
+  }
+
+  /* The one accent: the icon's struck ember line, restated in type. */
+  .removed {
+    text-decoration-line: line-through;
+    text-decoration-color: var(--ember);
+    text-decoration-thickness: 3px;
+  }
+</style>
+</head>
+<body>
+  <main class="lockup">
+    <img class="icon" src="icon.png" width="288" height="288" alt="">
+    <div>
+      <h1 class="wordmark">lantern review</h1>
+      <p class="essence">A security review that also reads what your change <span class="removed">took away</span>.</p>
+    </div>
+  </main>
+</body>
+</html>

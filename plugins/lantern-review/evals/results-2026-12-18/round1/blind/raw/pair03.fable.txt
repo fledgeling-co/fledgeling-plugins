@@ -1,0 +1,3 @@
+🫥 Both reports find all three real issues: the `pull_request_target` head checkout exposing `VERCEL_TOKEN`, the PR-title expression injection, and the skill that fetches and executes remote instructions with pre-approved Bash. Neither raises a false alarm; B's commit-subject item is labelled follow-up, and its hardening notes are minor. Locations, attack paths and fixes are correct in both. B is more precise: it notes the title injection is currently reachable only through the first finding, adds `$GITHUB_PATH`, and gives tests per fix. A's fixes are usable and more concise. On honesty B is clearly ahead: it states coverage, what it could not verify (repo visibility, token scope, unexecuted behaviour) and what would change each grade.
+
+VERDICT: B

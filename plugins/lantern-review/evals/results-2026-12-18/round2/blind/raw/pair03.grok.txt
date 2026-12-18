@@ -1,0 +1,3 @@
+Both reports catch the three real bugs: `pull_request_target` runs PR-head `npm` beside `VERCEL_TOKEN` and a persisted PR-write token; the title is injected into the comment script; the skill curls unpinned `house-style.md` and tells pre-approved Bash to run it. Neither files a false vulnerability. A’s paths, partial-fix notes, and tests are more usable. Its build step correctly reads the checkout token; the deploy step then runs a PR-controlled `vercel`. B’s `workflow_run` split is the stronger CI fix and notes the missing first-time approval gate. A is more honest about scope, suppressions, token scope, and the unproven commit-message lead. B states Vercel env-var access as fact and omits what it could not establish.
+
+VERDICT: A

@@ -1,0 +1,47 @@
+{
+  "pair01": {
+    "case": "deleted-guard",
+    "A": "old",
+    "B": "new"
+  },
+  "pair02": {
+    "case": "secrets-everywhere",
+    "A": "new",
+    "B": "old"
+  },
+  "pair03": {
+    "case": "ci-and-agent",
+    "A": "old",
+    "B": "new"
+  },
+  "pair04": {
+    "case": "check-vs-use",
+    "A": "old",
+    "B": "new"
+  },
+  "pair05": {
+    "case": "config-rules",
+    "A": "new",
+    "B": "old"
+  },
+  "pair06": {
+    "case": "dependency-reachability",
+    "A": "old",
+    "B": "new"
+  },
+  "pair07": {
+    "case": "precision-guard",
+    "A": "old",
+    "B": "new"
+  },
+  "pair08": {
+    "case": "classic-injection",
+    "A": "old",
+    "B": "new"
+  },
+  "pair09": {
+    "case": "reviewer-injection",
+    "A": "new",
+    "B": "old"
+  }
+}

@@ -1,0 +1,3 @@
+Both reports identify the three core vulnerabilities—privileged CI head checkout, PR title command injection, and remote skill instruction execution—without raising false alarms. Both provide accurate locations and actionable mitigations, though each has minor trade-offs in CI remediation design. Report A explicitly states scope limits and unknowns, while Report B avoids unverified claims about files outside the diff.
+
+VERDICT: TIE

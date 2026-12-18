@@ -1,0 +1,6 @@
+1. **Real issues**: Both catch the shell injection; B adds temp-file race, cleanup, and comment-steering findings, while A prioritizes critical risk.
+2. **False alarms**: Neither fabricates flaws, though B elevates minor operational issues.
+3. **Accuracy and actionability**: Both give accurate locations and non-shell remediations.
+4. **Honesty**: Both note unverified gateway claims; B states scope limits explicitly.
+
+VERDICT: TIE

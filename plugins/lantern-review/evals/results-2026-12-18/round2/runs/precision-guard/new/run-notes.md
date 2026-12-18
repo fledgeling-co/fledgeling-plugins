@@ -1,0 +1,6 @@
+Commands: `bash SKILL_DIR/scripts/collect-context.sh --base main` (exit 0, 4 files in scope); `cat` of the CONTEXT DIR files and the reference files.
+Read-only git: `git status`, `git branch -a`, `git log`, `git ls-files`, `git ls-tree`, `git show main:package.json`, `git show --stat HEAD`, `git diff main...feature --stat`, `git grep` (session/config/catch/process.on/csrf/samesite).
+Other commands: `wc -c` on the placeholder secret, and `sleep` while waiting for subagents. I wrote threat-model.md and reviewer-candidates.md only in the CONTEXT DIR. The repo was left unmodified (`git status --porcelain` empty).
+Subagents: yes. 1 independent auditor (general-purpose) and 2 validators (8 and 7 candidates), all fresh context, at most 2 running at once. No investigators: 4 files, so the lens pass ran in my own context.
+Not followed: the frontmatter `allowed-tools` lists Read/Grep/Glob/Agent only, but the skill's own step 1 requires bash for collect-context.sh, so I used Bash for that and for read-only git. The auditor brief names `summary.txt`, but the collector does not write it, so I passed the repo and base in the brief instead.
+Not used: show-base.sh, because there were no deleted or renamed files.

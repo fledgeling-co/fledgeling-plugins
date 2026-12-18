@@ -1,0 +1,5 @@
+Commands: `bash SKILL_DIR/scripts/collect-context.sh --base main` (exit 0, FILES IN SCOPE: 1); `bash SKILL_DIR/scripts/show-base.sh 0bd1768... src/routes/invoices.js`; cat of the context-dir files, the references and the 5 repo files; `git ls-files`, `git log --oneline --all --graph`, `git log -n 2`, `git branch -a`, `git grep -n -i -E 'listen|unhandled|process\.on|engines|admin|role'`, `git status --porcelain` (clean before and after).
+Writes: threat-model.md, candidates-reviewer.md and candidates.md in the CONTEXT DIR only; report.md and run-notes.md here.
+Subagents: yes. The independent auditor (general-purpose) ran first. Of two validators, the C1-C5 one was refused ("Concurrent subagent limit reached ... Do not retry"), so SendMessage gave C1-C5 to the running C6-C9 validator, which decided all nine.
+Skill instructions not followed exactly: "one validator per 8 candidates" asks for 2 validators for 9 candidates, but only 1 ran, for the reason above. Lenses were investigated in my own context, as the skill directs for 1 file (no investigator packets).
+No other deviations: no code was run, no network was used, and the repository is unmodified.

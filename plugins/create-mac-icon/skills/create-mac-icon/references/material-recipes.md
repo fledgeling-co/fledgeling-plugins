@@ -65,6 +65,47 @@ by 0.024.
 
 ## Marketplace-confirmed wins (add new entries below, newest first)
 
+- **2026-12 · lantern-review "Lantern on the diff" — any filter on a dark mass
+  costs small-size contrast even at zero amplitude, a rescale amplifies parts that
+  sit at the wrong height, and a light beam on porcelain needs saturation the
+  reference never shows.** A storm lantern lights one struck-through ember line on a
+  code card. Eight rounds against a Grok Imagine raster; three findings, each
+  measured.
+
+  **(a) The filter wrapper is the cost, not the texture.** A cast-iron grain built
+  as `feTurbulence` → `feComposite arithmetic` on the lantern's metal group dropped
+  16px self-contrast 0.414 → 0.385 and the gate rejected it. Isolated by variant:
+  the same build with `GRAIN_AMP = 0` (an identity filter) measured 0.30 at 16px,
+  and the build with the `filter` attribute removed measured 0.4025, level with
+  the pre-grain master. So in `rsvg-convert` wrapping a group in *any* filter costs
+  about a fifth of its 16px contrast before a single grain is drawn, which extends
+  the improve-skill round-21 finding from amplitude to the wrapper itself. Leave
+  texture off a small dark object that carries the 16px read, or prove the wrapper
+  free at the smallest delivered size first.
+
+  **(b) Before scaling to the reference's extents, profile where its parts sit.**
+  r01 scaled the lantern to the raster's measured bounding box and regressed at all
+  five sizes (net −0.155). The region split said why: the lantern owned 40% of the
+  luminance residual at a signed mean of only +0.02, which is misalignment, not
+  value. The fix was a centre-line luminance profile of the reference
+  (finial 232, vented cap 240–306, funnel ring 306–418, globe 418–626, fount
+  652–822), with each part rebuilt at its measured height in base-relative local
+  coordinates (r03 accepted). Matching the box while the parts are wrong scales the
+  error.
+
+  **(c) A beam on a light ground needs warmth the raster did not use.** The
+  raster's beam is `#FEF6DF` (s≈0.12) and reads because its ground is beige at
+  v≈0.90. On the family's porcelain (v≈0.97) the same beam vanished. At
+  `#FFEDCB`–`#FFE7BE` (s≈0.2–0.25) it reads as light without spending the accent.
+  Paint it after the card face and **before** the printed bars: drawn over them, it
+  washed the gutter minus from deep ember to salmon.
+
+  The panel lesson in one line: on a close pair, two of three judges picked
+  whichever take sat in slot B in both orders, so overall came back a tie twice.
+  The one judge that named a *specific* defect ("the finer lantern collapses into
+  a grey mass at 16") gave the next round its edit, and that dimension then went
+  3–0. Fixture: `plugins/lantern-review/assets`, `loop-runs/r01`, `r06`, `r08`.
+
 - **2026-08 · positioning "the cocked hat" — a focal shape can be the region three
   translucent objects fail to cover, and a light ground gives you the multiply for
   free; an outline around that region converts it back into a symbol.** The

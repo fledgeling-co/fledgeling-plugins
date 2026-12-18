@@ -1,0 +1,8 @@
+🫥 Report A serves the developer better.
+
+1. **Real issues:** both find the same two real flaws, the `__proto__` pollution through `deepMerge` that unlocks `/admin/export`, and the owner-unbound read at `firestore.rules:8`. Both attack paths check out against the code.
+2. **False alarms:** neither reports a non-vulnerability. A's extra items are labelled hardening notes and are accurate.
+3. **Accuracy and actionability:** A adds verified detail, such as why `constructor.prototype` fails and the same-instance caveat, plus tests. Its Critical grade fits a full notes dump better than B's High. B's `Object.hasOwn` fix is a useful extra.
+4. **Honesty:** A states scope, assumptions, suppressed candidates and validation limits. B gives no coverage statement.
+
+VERDICT: A

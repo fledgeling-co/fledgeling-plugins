@@ -1,0 +1,9 @@
+🫥 Both reports find the same three real issues, and all three check out against the diff: `pull_request_target` with head checkout exposing `VERCEL_TOKEN`, the PR-title expression injection, and the skill that runs unpinned fetched instructions with pre-approved Bash.
+
+Neither raises a false alarm. A's speculative commit-subject item is labelled as follow-up, and it lists what it suppressed and why.
+
+Both give correct locations and fixes. B's `workflow_run` split and `persist-credentials: false` are slightly more robust, and it notes the approval gate does not apply. A adds a test per fix and the conditions that would change each grade.
+
+A states its coverage, method and limits; B states none. A cites `ci.yml`, which the diff does not show.
+
+VERDICT: A

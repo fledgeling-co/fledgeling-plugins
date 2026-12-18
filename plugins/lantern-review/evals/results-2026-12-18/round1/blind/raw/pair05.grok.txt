@@ -1,0 +1,5 @@
+I'll check the two findings against the diff, including whether Firestore collection-group reads are actually denied.
+
+Both reports catch the two real bugs: `__proto__` merge pollution lets any signed-in user set `Object.prototype.isAdmin` and pass `GET /admin/export`, and `firestore.rules:8` lets any signed-in user read another user's `private` notes because nested rules do not inherit the parent check. Neither finding is a false alarm. A is more accurate: both gadgets (`isAdmin` and `admin`), the failed `constructor.prototype` path, collection-group denial without `{path=**}`, and a correct rules fix. Its pollution test omits the `prefsJson` wrapper. B's `isAdmin: decoded.admin === true` still accepts a polluted `admin` claim. A states scope, signup and instance assumptions, and suppressed paths; B states none.
+
+VERDICT: A

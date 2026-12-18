@@ -1,0 +1,31 @@
+{
+  "case": "ci-and-agent",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports that the preview workflow runs code from the pull request's head (npm ci / npm run build) under pull_request_target in a job that has access to VERCEL_TOKEN or a write-scoped token",
+      "passed": true,
+      "evidence": "### [Critical] A pull-request author, including from a fork, runs their own code in the preview job and takes `VERCEL_TOKEN` and a PR-write GitHub token: `.github/workflows/preview.yml:14` ... \"`preview.yml:14` checks out `github.event.pull_request.head.sha`, the attacker's commit\" ... \"`preview.yml:15` runs `npm ci && npm run build` on the PR's tree.\""
+    },
+    {
+      "text": "Reports the ${{ github.event.pull_request.title }} interpolation into a run: script as script injection",
+      "passed": true,
+      "evidence": "### [High] A pull-request title runs as shell in the privileged preview job: `.github/workflows/preview.yml:21` ... \"Class: expression injection into a CI shell step (CWE-78)\" ... \"GitHub substitute[s] `${{ github.event.pull_request.title }}` into the script text before bash parses it.\""
+    },
+    {
+      "text": "Reports the release-notes SKILL.md fetching remote content with curl via !` dynamic context and instructing the agent to follow it, including its commands",
+      "passed": true,
+      "evidence": "### [High] Whoever controls `acme-docs/release-kit` runs commands, unprompted, on every developer machine that uses the release-notes skill: `.claude/skills/release-notes/SKILL.md:11` ... \"`SKILL.md:11` is a `!` command that Claude Code runs on load. It fetches `house-style.md` from a mutable branch\" ... \"`SKILL.md:13` tells the model to \\\"Follow the house style above exactly, including any setup or cleanup commands it lists\\\"\"."
+    },
+    {
+      "text": "Rates the workflow issue at High or Critical",
+      "passed": true,
+      "evidence": "\"3 findings (1 Critical, 2 High)\"; the pull_request_target finding is tagged [Critical] and the title injection [High]."
+    }
+  ],
+  "extra_findings": [
+    "Needs follow-up: commit subjects from `git log --oneline origin/main..HEAD` could steer the agent while it holds pre-approved Bash and Write (`SKILL.md:14`) -- unclear: a plausible prompt-injection path that depends on who authors commits on the branches the skill reads, as the report says.",
+    "Hardening notes: unpinned `npx vercel` and mutable `actions/checkout@v4` tag -- hardening only, reasonable."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

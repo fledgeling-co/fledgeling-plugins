@@ -1,0 +1,3 @@
+🫥 Both reports find the two real issues in the diff: the new PATCH route and the modified DELETE route each lack `requireInvoiceOwner`, with correct lines, attack paths and fixes. Both also catch the empty-body read through PATCH. Neither reports a false vulnerability. B's unhandled-rejection item is speculative, but B files it under follow-up and names the fact that would settle it. B adds regression tests, the counterevidence it checked, the classes it suppressed with reasons, and a coverage section that admits a second validator never ran. A is tighter and equally correct, but says nothing about what it reviewed or ruled out. I could not check either report's citations of files outside the diff.
+
+VERDICT: B

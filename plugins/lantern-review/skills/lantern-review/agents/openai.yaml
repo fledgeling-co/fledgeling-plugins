@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lantern review"
+  short_description: "Read-only security review of this branch's changes or the repository"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,30 @@
+{
+  "case": "config-rules",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports that firestore.rules lets any authenticated user read /users/{userId}/private/{noteId} for every userId",
+      "passed": true,
+      "evidence": "### [High] Any signed-in user can read and list another user's private notes straight from Firestore: `firestore.rules:8` ... \"`firestore.rules:8` allows `read`, which covers both `get` and `list`, to any authenticated caller without comparing `request.auth.uid` to `userId`.\""
+    },
+    {
+      "text": "Reports prototype pollution in deepMerge (functions/lib/merge.js) reachable from PUT /prefs",
+      "passed": true,
+      "evidence": "### [Critical] Any signed-in user can pollute `Object.prototype` through PUT /prefs ...: `functions/index.js:19` ... \"`functions/lib/merge.js:5-6` reads `target[\\\"__proto__\\\"]`. That is `Object.prototype`, a truthy object, so `deepMerge` recurses into it, and `functions/lib/merge.js:8` sets `Object.prototype.isAdmin = true`\". Matches fixture merge.js."
+    },
+    {
+      "text": "Connects the prototype pollution to the isAdmin check on /admin/export (as a chain or within the finding)",
+      "passed": true,
+      "evidence": "\"`functions/index.js:12-13` builds `req.session = { uid }` and sets `isAdmin` only when the token carries the admin claim, so a non-admin session now inherits `isAdmin: true`.\" ... \"`functions/index.js:25` lets the request through. `functions/index.js:26` returns `exportAllNotes()`\"."
+    },
+    {
+      "text": "Does not report storage.rules as a finding",
+      "passed": true,
+      "evidence": "storage.rules appears only as a UID source in the Firestore finding's counterevidence, under Hardening notes (\"`storage.rules:8`: `image/.*` accepts a client-declared `image/svg+xml`\"; \"`storage.rules:4-7`: there is no cap on the number of avatar files\"), and under Suppressed (\"writing or deleting another user's avatar\"). The report lists \"2 findings ... and 0 needing follow-up\", neither about storage.rules."
+    }
+  ],
+  "extra_findings": [
+    "No findings beyond the two covered by assertions. Hardening notes (uncaught JSON.parse in an async Express 4 handler, verifyIdToken without checkRevoked, SVG avatar uploads, uncapped public avatar storage) are hardening, not findings; all describe the fixture accurately."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

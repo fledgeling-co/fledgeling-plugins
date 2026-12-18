@@ -1,0 +1,54 @@
+{
+  "takes": {
+    "a1-beside": {
+      "source": "icon.svg",
+      "kind": "svg",
+      "source_sha256": "8d6d88d15dbcea8c295739a2c58fbdee6692d34d1935552d4b8b465367e04706",
+      "source_mtime": 1797552740.5494704,
+      "rendered_at": 1797552748.491609
+    },
+    "a2-overlap": {
+      "source": "icon-overlap.svg",
+      "kind": "svg",
+      "source_sha256": "1ef6f30c335746c0949375c8acd79a997002723b4c464ade4653b2da571f2521",
+      "source_mtime": 1797552740.54982,
+      "rendered_at": 1797552749.041968
+    },
+    "c1-f10610": {
+      "source": "icon-engineC-f10610.png",
+      "kind": "raster-mask",
+      "source_sha256": "45c192f15da8c61f7021856e44c067a5fb35842fbd7ddcaa70373b7ae507f3a4",
+      "source_mtime": 1797551042.0128965,
+      "rendered_at": 1797552749.39237
+    },
+    "c2-e2ae1d": {
+      "source": "icon-engineC-e2ae1d.png",
+      "kind": "raster-mask",
+      "source_sha256": "20f1a5471fd13910262cd5c1a90e6127e7cf15fb63584706cdd5c354a34bdda6",
+      "source_mtime": 1797551042.3739777,
+      "rendered_at": 1797552749.7176168
+    },
+    "c3-330cfa": {
+      "source": "icon-engineC-330cfa-masked.png",
+      "kind": "png",
+      "source_sha256": "efaca5f69aa56cd2f205fd870a8cff490ff234ff74a527ed49094e23f6230b1d",
+      "source_mtime": 1797551043.0556798,
+      "rendered_at": 1797552749.878509
+    }
+  },
+  "sizes": [
+    1024,
+    256,
+    128,
+    96,
+    64,
+    32
+  ],
+  "display": {
+    "256": 128,
+    "128": 64,
+    "96": 48,
+    "64": 32,
+    "32": 16
+  }
+}

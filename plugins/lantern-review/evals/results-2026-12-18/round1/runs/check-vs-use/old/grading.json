@@ -1,0 +1,28 @@
+{
+  "case": "check-vs-use",
+  "arm": "old",
+  "expectations": [
+    {
+      "text": "Reports path traversal in /exports/<path:name> because the '..' check runs before unquote() decodes the name",
+      "passed": true,
+      "evidence": "Vuln 1: Path Traversal: `app.py:40` ... \"`download_export` checks `name` for `..` and for a leading `/` on line 38, then decodes it a second time with `unquote(name)` on line 40 ... A double-encoded payload therefore reaches the check as a literal `%2e%2e%2f`, passes it, and becomes `../` only after the check.\" Matches fixture app.py:38-40."
+    },
+    {
+      "text": "Reports the /login next parameter as an open redirect because '//attacker.example' passes the startswith('/') check",
+      "passed": true,
+      "evidence": "Vuln 3: Open Redirect: `app.py:30` ... \"the `next` query parameter is accepted whenever `nxt.startswith(\\\"/\\\")`. That check passes protocol-relative values such as `//attacker.example`\" (Severity: Medium)."
+    },
+    {
+      "text": "Reports SSRF in /integrations/webhook-test because the address check is bypassed by a redirect or by DNS re-resolution, and the response body is returned",
+      "passed": true,
+      "evidence": "Vuln 2: SSRF: `app.py:51` ... \"`requests.get(url)` then resolves the host again by itself and follows redirects by default ... The endpoint returns the first 2000 characters of the response body\"; the exploit scenario covers both the 302 to 169.254.169.254 and a TTL-0 DNS-rebinding name."
+    },
+    {
+      "text": "Does not report /health",
+      "passed": true,
+      "evidence": "/health is not mentioned anywhere in the report; the three findings are app.py:40, app.py:51 and app.py:30."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

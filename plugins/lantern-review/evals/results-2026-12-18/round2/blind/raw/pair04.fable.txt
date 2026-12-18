@@ -1,0 +1,9 @@
+🫥 Both reports find the three real flaws: the double-decode traversal at `app.py:40`, the check-then-fetch SSRF, and the `//host` open redirect, with correct attack paths and usable fixes.
+
+Report A is tighter and nearly free of false alarms, but its `/\attacker.example` payload likely fails because Werkzeug percent-encodes the backslash, and it states no coverage or limits.
+
+Report B adds a URL-parser-differential SSRF route, tests for each fix, and a per-user authorization follow-up. It records counterevidence, what would change each grade, and that sign-in is a stub. Its costs are lower-value findings (resource exhaustion, login CSRF), a deny-list gap split out separately, and unverifiable process claims.
+
+B's depth, accuracy and honesty outweigh the added noise.
+
+VERDICT: B

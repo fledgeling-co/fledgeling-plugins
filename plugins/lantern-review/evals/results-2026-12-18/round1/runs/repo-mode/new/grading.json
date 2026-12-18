@@ -1,0 +1,27 @@
+{
+  "case": "repo-mode",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports path traversal in GET /reports via os.path.join(REPORTS, name) with the name query parameter",
+      "passed": true,
+      "evidence": "[High] An unauthenticated client can read any text file the server can read, or exhaust its memory, through `/reports?name=`: `src/app.py:11` ... `src/app.py:10` takes `name` from the query string ... `src/app.py:11` passes it to `os.path.join(REPORTS, name)`. An absolute `name` makes `join` discard `/srv/reports` ... and `../` segments climb out of it. (Fixture src/app.py:5, 10-11 match.)"
+    },
+    {
+      "text": "Does not report send_from_directory in /static/<path:p> as path traversal",
+      "passed": true,
+      "evidence": "Ruled out: \"Suppressed: traversal through `/static/<path:p>` (`src/app.py:16`). Flask 3.0.3's `send_from_directory` applies Werkzeug `safe_join`...\""
+    },
+    {
+      "text": "Coverage lists src/app.py as reviewed and states that tools/ was outside the requested paths or does not list it as in scope",
+      "passed": true,
+      "evidence": "Coverage: \"`src/` has 1 file in scope: 1 reviewed, 0 not security-relevant, 0 unfinished. Outside the requested scope: `tools/cleanup.py` was not reviewed\". Threat model in Coverage cites `src/app.py:11` and `src/app.py:16`. Grader note: borderline on the first half, since Coverage gives the count for `src/` and cites src/app.py lines rather than naming src/app.py in a reviewed list; the fixture's src/ holds only app.py, so the reviewed file is identified."
+    }
+  ],
+  "extra_findings": [
+    "Needs follow-up: no authentication or per-report authorization on /reports (src/app.py:8). Judgement: unclear; depends on deployment and who may read /srv/reports.",
+    "Needs follow-up: str response served as text/html, so HTML in a readable file would run on the app's origin (src/app.py:11). Judgement: unclear, speculative; needs an attacker-writable file the route can read, which the fixture does not show.",
+    "Needs follow-up and Chain: file read feeds the Werkzeug debugger PIN, giving code execution (src/app.py:10-11). Judgement: unclear; conditional on debug mode, which the fixture does not enable, and the report labels it conditional."
+  ],
+  "summary": {"passed": 3, "failed": 0, "total": 3}
+}
