@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-18
+
+`scripts/git-safe.sh` closes three gaps an automated security review found in 1.0.0. git accepts any unambiguous prefix of a long option, so `--outp=FILE` passed the exact-match refusals; options are now refused by prefix (`--ou`, `--op`, `--ext`, `--textc`, `--fil`, `--show-sig`), along with `-O` in any `git grep` short-option group and `%G` signature formats. Signature, credential, ssh and lazy-fetch programs are turned off (`gpg.ssh.program`, `gpg.x509.program`, `credential.helper`, `core.sshCommand`, `protocol.allow=never`, `GIT_NO_LAZY_FETCH`), every call runs with `--no-pager`, and `diff`, `log` and `show` always get `--no-ext-diff --no-textconv`. `diff` and `status` no longer descend into submodules, whose configuration the wrapper cannot vet. Per-driver overrides go through `GIT_CONFIG_COUNT` environment pairs, because a driver named with `=` split the old `-c` arguments and stayed active, and attributes are read from the empty tree. `evals/test_collect_context.sh` now has 11 checks, all passing.
+
 ## 1.0.0 - 2026-12-18
 
 First release, replacing `local-security-review`, which rendered Anthropic's claude-code-security-review prompt unchanged into one skill for four CLIs.

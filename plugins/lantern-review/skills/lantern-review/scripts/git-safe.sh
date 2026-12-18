@@ -2,43 +2,79 @@
 # git-safe.sh ARGS...: run a read-only git command in a repository under review
 # without letting that repository's own configuration run programs.
 #
-# A repository you are reviewing is untrusted, and so is its .git/config and its
-# .gitattributes: together they can name an fsmonitor hook, an external diff, a
-# textconv or diff command, a clean/smudge filter, a signature verifier or a
-# pager, and git runs those during ordinary status, diff, log and blame calls.
-# This wrapper turns every one of them off, then runs git. It also refuses
-# subcommands that write, and options that write files or run programs.
+# A repository you are reviewing is untrusted, and so are its .git/config, its
+# .gitattributes and its submodules: together they can name an fsmonitor hook,
+# an external diff, a textconv or diff command, a clean/smudge filter, a pager,
+# a signature verifier, a credential helper, an ssh command or a lazy fetch, and
+# git runs those during ordinary status, diff, log, show and blame calls. This
+# wrapper turns every one of them off, skips submodules, and then runs git. It
+# refuses subcommands that write, and options (including git's abbreviations of
+# them) that write files, start a pager or run a program.
 #
 # Allowed subcommands: log, show, diff, blame, grep, status, ls-files,
 # rev-parse, merge-base, cat-file. Exit 2 on a refused command.
 set -uo pipefail
-export GIT_PAGER=cat PAGER=cat GIT_TERMINAL_PROMPT=0
+export GIT_PAGER=cat PAGER=cat GIT_TERMINAL_PROMPT=0 GIT_NO_LAZY_FETCH=1 GIT_ASKPASS=true SSH_ASKPASS=true
 
-[ $# -ge 1 ] || { echo "usage: git-safe.sh SUBCOMMAND [ARGS...]" >&2; exit 2; }
-case "$1" in
+refuse() { echo "git-safe: $1" >&2; exit 2; }
+
+[ $# -ge 1 ] || refuse "usage: git-safe.sh SUBCOMMAND [ARGS...]"
+sub=$1
+case "$sub" in
   log|show|diff|blame|grep|status|ls-files|rev-parse|merge-base|cat-file) ;;
-  *) echo "git-safe: '$1' is not an allowed read-only subcommand" >&2; exit 2 ;;
+  *) refuse "'$sub' is not an allowed read-only subcommand" ;;
 esac
-for arg in "$@"; do
+
+# git accepts any unambiguous prefix of a long option, so match prefixes, not
+# whole names: --ou(tput), --op(en-files-in-pager), --ext(-diff), --textc(onv),
+# --fil(ters), --show-sig(nature). After "--" everything is a path.
+seen_dashdash=0
+for arg in "${@:2}"; do
+  [ "$seen_dashdash" = 1 ] && continue
   case "$arg" in
-    --output|--output=*|--ext-diff|--textconv|--open-files-in-pager|--open-files-in-pager=*|-O|-O*|--exec-path*|--upload-pack*)
-      echo "git-safe: option '$arg' is refused because it writes files or runs programs" >&2; exit 2 ;;
+    --) seen_dashdash=1 ;;
+    --o|--ou*|--op*|--ext*|--textc*|--fil*|--show-sig*|--exec*|--upload*|--paginate)
+      refuse "option '$arg' is refused because it writes files, starts a pager or runs a program" ;;
+    --format=*%G*|--pretty=*%G*|format:*%G*|tformat:*%G*)
+      refuse "format '$arg' is refused because %G placeholders run a signature verifier" ;;
   esac
+  # git grep -O / -O<pager>, alone or bundled with other short options.
+  if [ "$sub" = grep ]; then
+    case "$arg" in --*) ;; -*O*) refuse "option '$arg' is refused because -O opens a pager" ;; esac
+  fi
 done
 
-# Neutralise every filter and diff driver the repository defines, by name.
-overrides=()
-while IFS= read -r key; do
-  [ -n "$key" ] || continue
-  name=${key#*.}; name=${name%.*}
+# Neutralise every filter and diff driver the repository defines, by name. The
+# overrides go through GIT_CONFIG_COUNT/KEY/VALUE rather than "-c key=value",
+# because a driver name may itself contain "=" and would split a -c argument.
+n=0
+add() { export "GIT_CONFIG_KEY_$n=$1" "GIT_CONFIG_VALUE_$n=$2"; n=$((n + 1)); }
+while IFS= read -r -d '' key; do
+  base=${key%.*}
   case "$key" in
-    filter.*) overrides+=(-c "filter.$name.clean=" -c "filter.$name.smudge=" -c "filter.$name.process=" -c "filter.$name.required=false") ;;
-    diff.*)   overrides+=(-c "diff.$name.command=" -c "diff.$name.textconv=") ;;
+    filter.*) add "$base.clean" ""; add "$base.smudge" ""; add "$base.process" ""; add "$base.required" false ;;
+    diff.*)   add "$base.command" ""; add "$base.textconv" "" ;;
   esac
-done < <(command git config --name-only --get-regexp '^(filter|diff)\..+\.(clean|smudge|process|required|command|textconv)$' 2>/dev/null | sort -u)
+done < <(command git config --null --name-only --get-regexp '^(filter|diff)\..+\.(clean|smudge|process|required|command|textconv)$' 2>/dev/null)
+export GIT_CONFIG_COUNT=$n
 
-exec git \
+# Submodules carry their own config and drivers; never descend into them,
+# and diff-producing commands never call out to a converter or external diff.
+case "$sub" in
+  diff)     set -- diff --ignore-submodules=all --no-ext-diff --no-textconv "${@:2}" ;;
+  log|show) set -- "$sub" --no-ext-diff --no-textconv "${@:2}" ;;
+  status)   set -- status --ignore-submodules=all "${@:2}" ;;
+esac
+
+# Attributes come from the empty tree, so the reviewed .gitattributes selects no
+# driver at all; the per-name overrides above cover .git/info/attributes.
+EMPTY_TREE=4b825dc642cb6eb9a060e54bf8d69288fbee4904
+exec git --no-pager --attr-source="$EMPTY_TREE" -c core.attributesFile=/dev/null \
   -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.pager=cat \
-  -c diff.external= -c log.showSignature=false -c gpg.program=false \
+  -c diff.external= -c diff.ignoreSubmodules=all -c status.submoduleSummary=false \
+  -c submodule.recurse=false -c log.showSignature=false \
+  -c gpg.format=openpgp -c gpg.program=false -c gpg.openpgp.program=false -c gpg.ssh.program=false -c gpg.x509.program=false \
+  -c protocol.allow=never -c core.sshCommand=false -c core.gitProxy= \
+  -c credential.helper= -c core.askPass=true -c core.alternateRefsCommand= \
   -c color.ui=never -c core.quotepath=off \
-  ${overrides[@]+"${overrides[@]}"} "$@"
+  "$@"

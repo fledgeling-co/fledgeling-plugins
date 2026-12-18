@@ -60,7 +60,7 @@ a paper marker also appears; **[inference]** derived, with nothing quoted behind
   `.gitattributes`; every git call, the model's included, now goes through
   `scripts/git-safe.sh`, which turns off filter and diff drivers, fsmonitor, external diff
   and signature programs by name and refuses writing subcommands. `evals/test_collect_context.sh`
-  checks these and the symlink cases, 8 of 8 passing; a collector copy with the hardening
+  checks these and the symlink cases, 11 of 11 passing; a collector copy with the hardening
   removed failed 3 of the 7 checks the test had then.
 - [measured] the installer's default upstream path, `~/Dev/claude-code-security-review`,
   held only a `graft/` folder on 18 December 2026, so re-rendering failed; the upstream

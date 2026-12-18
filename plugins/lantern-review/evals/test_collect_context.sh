@@ -10,7 +10,8 @@
 #      listed without being read or breaking the table
 #   3. programs named in the repository's own .git/config and .gitattributes
 #      (fsmonitor, external diff, textconv, clean filter) do not run, and
-#      git-safe.sh refuses writing subcommands and options
+#      git-safe.sh refuses writing subcommands and options, including git's
+#      abbreviations of them
 #   4. a deleted file is listed with status D and readable at the base
 #   5. --out inside the repository is refused
 # Exit 0 when all pass; the failing check is named otherwise.
@@ -52,6 +53,21 @@ check "no program from the repository's .git/config ran" '! ls "$T"/MARK-* >/dev
 "$C/git-safe.sh" diff --output="$T/written.txt" >/dev/null 2>&1; rc1=$?
 "$C/git-safe.sh" commit -m x >/dev/null 2>&1; rc2=$?
 check "git-safe.sh refuses --output and commit (exit $rc1, $rc2)" '[ "$rc1" -eq 2 ] && [ "$rc2" -eq 2 ] && [ ! -e "$T/written.txt" ]'
+"$C/git-safe.sh" diff --outp="$T/abbrev.txt" >/dev/null 2>&1; rc3=$?
+"$C/git-safe.sh" grep -nO x >/dev/null 2>&1; rc4=$?
+"$C/git-safe.sh" log --show-sig -1 >/dev/null 2>&1; rc5=$?
+"$C/git-safe.sh" log --format='%H %G?' -1 >/dev/null 2>&1; rc6=$?
+check "git-safe.sh refuses abbreviated --output, grep -O, --show-signature and %G formats (exit $rc3 $rc4 $rc5 $rc6)" '[ "$rc3$rc4$rc5$rc6" = 2222 ] && [ ! -e "$T/abbrev.txt" ]'
+# a driver whose name contains "=", selected from .git/info/attributes
+printf 'z\n' > b.txt && git add b.txt && git commit -qm b && printf 'w\n' >> b.txt
+printf 'b.txt filter=x=y diff=x=y\n' > .git/info/attributes
+git config 'filter.x=y.clean' "sh -c 'touch $T/MARK-eqclean; cat'"
+git config 'diff.x=y.textconv' "sh -c 'touch $T/MARK-eqtextconv; cat \"\$0\"'"
+git -c core.fsmonitor=false diff >/dev/null 2>&1
+control=$(ls "$T"/MARK-eq* 2>/dev/null | wc -l | tr -d ' '); rm -f "$T"/MARK-eq*
+"$C/git-safe.sh" diff >/dev/null 2>&1; "$C/git-safe.sh" log -p -1 >/dev/null 2>&1
+check "a driver named with \"=\" does not run through git-safe.sh (plain git ran $control marker(s))" '[ "$control" -ge 1 ] && ! ls "$T"/MARK-eq* >/dev/null 2>&1'
+check "git-safe.sh still runs ordinary reads" '[ "$("$C/git-safe.sh" log --oneline | wc -l | tr -d " ")" -ge 2 ] && "$C/git-safe.sh" diff --stat >/dev/null'
 
 # 4: deleted file
 git init -q "$T/c" && cd "$T/c" && printf 'guard\n' > auth.js && git add auth.js && git commit -qm base

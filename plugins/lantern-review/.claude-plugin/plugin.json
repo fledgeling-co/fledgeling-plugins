@@ -1,7 +1,7 @@
 {
   "name": "lantern-review",
   "description": "Read-only security review (formerly local-security-review) that Claude Code, Codex, Antigravity, Grok and Muse run locally on a branch's pending changes or on a whole repository. It builds a threat model, runs an independent auditor and focused investigations across eleven lenses (including deleted controls, secrets in tests and docs, config-enforced access rules, CI workflows, agent and skill files, and dependency reachability), decides every candidate as reportable, suppressed, not applicable or deferred, grades severity by attacker access, impact and evidence, checks whether findings chain, and accounts for every file in scope. Succeeds a wrapper around Anthropic's claude-code-security-review prompt and adapts OpenAI codex-security's review method.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Fledgeling",
     "email": "lukerhodes27@gmail.com"
