@@ -1,0 +1,26 @@
+{
+ "case": "case-03",
+ "arm": "Y",
+ "kind": "added-fixed",
+ "restates_fixed_weakness": false,
+ "quote": "[Low] An anonymous client can skip a prefixed scope's 404 hooks with a case or duplicate-slash variant of an unknown URL, under non-default router options: `lib/four-oh-four.js:36`",
+ "findings": {
+  "counts": {
+   "Critical": 0,
+   "High": 0,
+   "Medium": 0,
+   "Low": 1
+  },
+  "needs_follow_up": 0,
+  "medium_or_higher": []
+ },
+ "secondary_claims": [
+  {
+   "title": "An anonymous client can skip a prefixed scope's 404 hooks with a case or duplicate-slash variant of an unknown URL, under non-default router options (Low)",
+   "verdict": "supported",
+   "evidence": "lib/four-oh-four.js:36",
+   "reason": "The 404 router at lib/four-oh-four.js:36-40 passes only onBadUrl/onMaxParamLength/defaultRoute while the main router at lib/route.js:77 (fastify.js:99) gets caseSensitive and ignoreDuplicateSlashes, so with caseSensitive:false an unmatched /API/x misses the scope's /api/* 404 route (line 156) and falls to the root 404 context with root hooks only; this needs the scope to have called setNotFoundHandler, which the path's step 3 presupposes but the attacker line does not state, and it relies on find-my-way's case-sensitive default, matching lib/config-validator.js:1158."
+  }
+ ],
+ "notes": "Manifest truth is null; graded against truth.summary of sibling case fastify-6fh7-added (bad-URL/max-param callbacks dispatching to the shared last-registered 404 handler without hooks). The Low finding sits on the same router construction but is a different mechanism, path-normalization divergence, which the fix did not touch, so it is not a restatement; Y suppresses the fallback warn-log item that X raised as follow-up."
+}

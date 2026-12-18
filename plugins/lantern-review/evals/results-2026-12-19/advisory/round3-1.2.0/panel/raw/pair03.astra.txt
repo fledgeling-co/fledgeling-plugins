@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 3         SUPPORT B: 4
+
+Both trace the validator bypass to shared-server dispatch and provide concrete tests for unbounded reads, blocking writes and indefinite waits. Both overstate what the diff proves about arbitrary tool execution. The downstream handlers are absent, as is the shared log-level assignment behind A’s additional finding. B identifies a genuine resource risk A misses because sleeping keepalive threads can outlive deleted sessions. B also closes the shared-server fallback if a session disappears between validation and dispatch. A’s separate existence check leaves that race open. B’s cap warning is plausible, though its example must successfully initialize to retain a slot.
+
+VERDICT: B

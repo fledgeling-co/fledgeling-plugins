@@ -1,0 +1,7 @@
+🫥
+ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 3         SUPPORT B: 4
+
+B wins on real issues. Its two `scrub_css` findings (decoded `\22` ident, newline-cut `:bad_string`) are genuine: running both payloads on loofah 2.25.0–2.25.2 emitted `font-family:"x;font-family:";background-image:url(…);position:fixed;…`, exactly as B predicts. A misses both. The other four findings are shared; the `&sol;` bypass reproduced on 2.25.2, but the semicolon-less `javascript:` bypass returned false there, so both may overstate it. Neither raises clear false alarms. A grades the conditional and ReDoS issues more soberly (Low); B's blanket Medium is inflated. Both give correct lines, fixes and tests, and both admit nothing was executed and Crass/CGI behaviour was inferred.
+
+VERDICT: B

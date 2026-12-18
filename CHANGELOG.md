@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 ## 2026-12-19
 
+### lantern-review 1.2.0: the decision panel's changes
+
+A three-family panel (Fable 5.2, GPT-6.3 Astra, Gemini Carbon) reviewed 1.1.0 against the three repositories it draws on and decided, 2 to 1, to keep its validation and fix discovery: the auditor starts before the reviewer reads the change, ruled-out suspicions go to the validator, candidates keep ids, an established flaw that depends on an outside step is reported with a "Holds if" line, L10 routing covers regexes and blocking waits, and credentials show only a non-secret prefix. On the three pairs 1.1.0 still lost, MCP ruby-sdk moved from 4 to 0 against it to a 2 to 2 split; loofah and the fixed fastify case stayed with 1.0.3. The record is `docs/decisions/2026-12-19-lantern-review-after-110.html`.
+
 ### lantern-review 1.1.0: Cloudflare's lenses, the owners' threat model and a missing-controls pass
 
 Adapts Cloudflare's security-audit-skill (MIT): four new lenses (web identity and CSRF, browser code, desktop and mobile IPC, native memory safety) whose deeper blocks load only when the code matches, defaults for 23 frameworks and servers, the repository's own threat model read from the base of the change, a second pass asking for the controls that must be present, a `primitive` disposition, and opt-in variant, history and lifecycle passes. `git-safe.sh` now refuses a redirected `core.worktree`, allows no transport and can't be hung by a FIFO include. On twelve real advisories from Cloudflare's benchmark both 1.0.3 and 1.1.0 found all six vulnerabilities; the blind panel preferred 1.0.3 on 7 of 12 pairs, and after eight rules from that round a re-run of the seven went 4 to 3 for 1.1.0. Where it still loses, 1.0.3 reported more plausible secondary findings.

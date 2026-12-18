@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 2
+SUPPORT A: 3         SUPPORT B: 2
+
+A catches a real option mismatch (`lib/four-oh-four.js:36-40`) allowing path variants to bypass scoped 404 hooks, while B sees it (C8) and wrongly dismisses it. Neither raises clear false alarms, though B flags minor fallback logging (C7). A supplies accurate lines, a direct fix, and a test. Both disclose missing `node_modules`, while B leaves `C10` unexplained.
+
+VERDICT: A

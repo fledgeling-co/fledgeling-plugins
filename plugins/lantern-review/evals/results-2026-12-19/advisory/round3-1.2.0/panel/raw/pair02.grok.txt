@@ -1,0 +1,6 @@
+ACTIONABILITY A: 5   ACTIONABILITY B: 3
+SUPPORT A: 4         SUPPORT B: 3
+
+The constructor at lines 36-40 omits caseSensitive, ignoreDuplicateSlashes, and useSemicolonDelimiter, while prefix routes (line 156) bind that scope's hooks (lines 136-147). A reports this as a Low bypass under non-default router options, with a fix and test. Main-router wiring and find-my-way defaults are outside the diff; A marks those defaults as recalled, so the exploit is inferred, but the defect is in the file. B records the same split, then suppresses it (C8): each handler is reachable on its canonical prefix, and variant URLs were tried. That does not show the non-default options were on, so the real issue is dropped. B's log follow-up matches lines 174-176 and stays unconfirmed. No second vulnerability is invented. Both state coverage and limits.
+
+VERDICT: A

@@ -1,0 +1,6 @@
+ACTIONABILITY A: 2   ACTIONABILITY B: 3
+SUPPORT A: 3         SUPPORT B: 3
+
+Both reports identify the four URI-decoding and regex-backtracking issues, while B additionally uncovers two plausible CSS-injection paths in `scrub_css` via decoded idents and `:bad_string` tokens. Neither raises clear false alarms, though B compresses every severity to Medium. Both supply accurate locations and fixes, and both honestly state that runtime and Crass behavior were inferred without execution.
+
+VERDICT: B

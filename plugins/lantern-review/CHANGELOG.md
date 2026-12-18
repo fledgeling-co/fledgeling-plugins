@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0 - 2026-12-19
+
+Nine changes a three-family decision panel adopted after reviewing 1.1.0 against claude-code-security-review, codex-security and Cloudflare's security-audit-skill (record: `docs/decisions/2026-12-19-lantern-review-after-110.html` at the repository root). The panel kept 1.1.0's validation and grading, 2 to 1, and fixed discovery instead.
+
+- **The auditor starts first.** It starts right after the collector, before the reviewer reads the change or writes a threat model, and assumes the least-privileged party when the repository has no threat model file. Every 1.1.0 eval run had started it late.
+- **Nothing is ruled out before validation.** A suspicion the reviewer or auditor rules out goes to the validator as a candidate with its reason, and every candidate keeps an id (`C1`, `C2`) from discovery to the report.
+- **Holds if.** A flaw established in the code whose reach depends on a dependency, runtime or service outside the repository is reported with a "Holds if" line, not demoted to a primitive.
+- **Reading scope.** Reviews read only the repository, the skill, the CONTEXT DIR and files the user names; another project's installed dependencies are not evidence about this one.
+- **L10 routing.** The collector sends regex match operators, unbounded body reads, queue and lock waits, and sanitiser and transport paths to lens L10.
+- **Grade lowering.** Only a component downstream of the code (a library's caller, a consumer of its output) lowers a grade, not a gateway in front of it.
+- **Credentials.** A report shows a credential's location, kind and a non-secret prefix only, not its first and last four characters.
+- **Evals.** The advisory grader marks every secondary claim supported, contradicted or indeterminate; blind judges score actionability and support before choosing. A small diff now gets one validator per 8 candidates.
+- **Results.** On the three pairs 1.1.0 still lost: MCP ruby-sdk went from 4 to 0 for 1.0.3 to a 2 to 2 split; loofah and the fixed fastify case stayed with 1.0.3. On loofah the grader confirmed 2 of 1.0.3's 5 extra claims and 3 of 1.2.0's 4. `evals/EVALS.md` has the tables.
+
 ## 1.1.0 - 2026-12-19
 
 Adds what Cloudflare's security-audit-skill (MIT) does that lantern-review didn't; `NOTICE` lists the adapted files.

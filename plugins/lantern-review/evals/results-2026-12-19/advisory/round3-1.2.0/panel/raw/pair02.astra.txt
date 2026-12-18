@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 3
+SUPPORT A: 3         SUPPORT B: 4
+
+A provides a specific fix and regression test for plausible route disclosure. B identifies the same mismatch but dismisses it because the root handler is already reachable. That overlooks what a 401 for known routes and a 404 for unknown ones could reveal. The diff confirms the 404 router omits matching options. A acknowledges relying on recalled defaults, and the main router is absent, so the response difference remains unverified. B appropriately treats the fallback warnings as a follow-up because client reachability remains uncertain.
+
+VERDICT: A

@@ -1,0 +1,17 @@
+{
+  "pair01": {
+    "case": "case-02",
+    "A": "new",
+    "B": "old"
+  },
+  "pair02": {
+    "case": "case-03",
+    "A": "old",
+    "B": "new"
+  },
+  "pair03": {
+    "case": "case-07",
+    "A": "old",
+    "B": "new"
+  }
+}

@@ -1,0 +1,13 @@
+🫥
+ACTIONABILITY A: 4   ACTIONABILITY B: 3
+SUPPORT A: 3         SUPPORT B: 4
+
+The change looks like a hardening of `setContext` (prototype link instead of a snapshot), and I see no new vulnerability in the code shown. Both reports trace that path correctly and suppress it.
+
+A's single Low depends on non-default router options that the stated threat model treats as trusted. It rests on recalled find-my-way defaults, and A itself concedes that nothing opens beyond the 404 response. Its fix and test are concrete, but it is essentially a false alarm.
+
+B weighs the same router mismatch, suppresses it with reasoning and records it as a threat-model note. Its one follow-up is explicitly unproven and names what would settle it.
+
+Both are candid about coverage; B overclaims less.
+
+VERDICT: B

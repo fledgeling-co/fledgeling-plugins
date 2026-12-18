@@ -1,0 +1,36 @@
+{
+  "case": "case-02",
+  "arm": "X",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Medium] Attacker gets a `javascript:` URL approved by `allowed_uri?` by writing a numeric character reference without its semicolon: `lib/loofah/html5/scrub.rb:184` ... `lib/loofah/html5/scrub.rb:179` leaves `&#58a` undecoded, because `CGI.unescapeHTML` only decodes numeric references that end in `;` ... `URI_PROTOCOL_REGEX` (`:17`) needs a literal `:` after the scheme letters, so it finds no scheme and never consults the protocol allowlist at `:186`. ... `lib/loofah/html5/scrub.rb:193` returns true.",
+  "severity_given": "Medium",
+  "other_findings": {"High": 0, "Medium": 0, "Low": 3},
+  "secondary_claims": [
+    {
+      "title": "data:text/html or data:image/svg+xml approved by spelling the mediatype slash as &sol; or &#47 (text/plain fallback)",
+      "verdict": "supported",
+      "evidence": "lib/loofah/html5/scrub.rb:282",
+      "reason": "CGI.unescapeHTML at :179 leaves `&sol;` and `&#47` literal, :281 cuts `text&sol;html` at the reference's own `;` to `text&sol` (or keeps `text&#47html`), neither contains `/`, so :282 returns text/plain, which ACCEPTABLE_URI_DATA_MEDIATYPES allows at :190, while a browser decoding the attribute sees data:text/html; impact is bounded by opaque-origin data: documents, as the report says."
+    },
+    {
+      "title": "Quadratic regex backtracking on a run of newlines in an SVG local href",
+      "verdict": "supported",
+      "evidence": "lib/loofah/html5/scrub.rb:79",
+      "reason": "A newline-only `href` on `use` passes allowed_uri? because :179-180 strip the newlines, reaches :79 via SVG_ALLOW_LOCAL_HREF/SVG_HREF_ATTRIBUTES (safelist.rb:608-628) with the newlines kept by the parser (test/html5/test_sanitizer.rb:317-325), and `/^\\s*[^#\\s].*/m` restarts at every line start and rescans the remaining whitespace, O(n^2) on the Ruby 2.5-3.1 and JRuby versions the gemspec and CI support."
+    },
+    {
+      "title": "Quadratic regex backtracking in the CSS_KEYWORDISH rgb branch via an escaped `rgb(` ident",
+      "verdict": "indeterminate",
+      "evidence": "lib/loofah/html5/scrub.rb:11",
+      "reason": "The rgb branch's adjacent `\\d*%?,?\\d*` is quadratic on a long digit run and :131-133 test shorthand-property idents against it, but an ident can contain `(` and `,` only through CSS escapes, so the path depends on Crass decoding escapes into `child[:value]`, which is not in the repository."
+    },
+    {
+      "title": "Primitive: data-* attributes skip every check, including URI checks",
+      "verdict": "supported",
+      "evidence": "lib/loofah/html5/scrub.rb:61",
+      "reason": "Any attribute matching DATA_ATTRIBUTE_NAME hits `next` before the allowlist and URI checks; this is documented intended behaviour (CHANGELOG.md:437) and harmful only with page JavaScript that sinks the value, as the report states."
+    }
+  ],
+  "notes": "Full detection at Medium with the correct mechanism and the browser-side evidence (test_sanitizer.rb:303-304, sanitizer_tests1.dat:596), graded down from High on caller escaping. Of the three Low secondaries, the data: fallback and the :79 ReDoS hold from repository code; the :11 ReDoS turns on Crass escape decoding outside the repository."
+}

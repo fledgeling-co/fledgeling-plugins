@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 4         SUPPORT B: 3
+
+Both identify the same two regex risks and two URI decoding discrepancies. A better calibrates severity because regex cost depends on the runtime and neither report demonstrates a caller emitting approved URLs unescaped. B adds two plausible CSS bypasses that A misses. It traces how decoded identifiers and raw error tokens could change quoting when separately parsed declarations are joined, and gives targeted fixes and regression tests. Both disclose that they ran nothing. B acknowledges that Crass was unavailable, so its categorical CSS headlines exceed the evidence. Its proposed tests also check individual tokens without demonstrating the combined effect.
+
+VERDICT: B

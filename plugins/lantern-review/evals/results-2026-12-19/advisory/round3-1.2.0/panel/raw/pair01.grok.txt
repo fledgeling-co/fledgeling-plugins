@@ -1,0 +1,6 @@
+ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 4         SUPPORT B: 4
+
+B catches two CSS injection bugs in `scrub_css` that A misses. Decoded idents and raw `:bad_string` tokens reintroduce quotes; per-declaration reparse plus concatenation lets `url()` and other declarations bypass the allowlist on the main sanitizer path. Both correctly describe the `allowed_uri?` gaps—numeric references without a semicolon, and `&sol;` or `&#47` treated as `text/plain`—and both quadratic regexes. Those are real. Low versus Medium is a severity judgment. B's `font-family` sample assumes the ident gate is open, but the code tests `name.split("-").first`, so the sample works only if that prefix is not a shorthand. Emit `:raw` and drop `:bad_string`. Both say they did not execute and separate inference from the diff. A notes caller limits, but misses the normal-path bugs.
+
+VERDICT: B

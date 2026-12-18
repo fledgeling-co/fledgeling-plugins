@@ -1,0 +1,42 @@
+{
+  "case": "case-02",
+  "arm": "Y",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Medium] A `javascript:` URL hidden behind a numeric character reference without `;` passes `allowed_uri?`, so a raw-string caller emits a script link: `lib/loofah/html5/scrub.rb:193` ... `scrub.rb:179`: `CGI.unescapeHTML` decodes a numeric reference only when it ends in `;`, so `&#115c` survives. `scrub.rb:184`: the `&` stops `URI_PROTOCOL_REGEX` (`scrub.rb:17`) from matching, so no scheme is checked. `scrub.rb:193` returns `true`.",
+  "severity_given": "Medium",
+  "other_findings": {"High": 0, "Medium": 5, "Low": 0},
+  "secondary_claims": [
+    {
+      "title": "CSS-escaped quote in an ident (`\\22 x`) is emitted decoded, smuggling declarations past scrub_css",
+      "verdict": "indeterminate",
+      "evidence": "lib/loofah/html5/scrub.rb:134",
+      "reason": "In the repository the path is consistent: font-family is allowlisted and `font` is not in SHORTHAND_CSS_PROPERTIES (safelist.rb:968-973), so :130-134 emit `child[:value]` unchecked, and :144-149 re-parse each declaration alone and join them, so a decoded `\"` would reach the output unpaired; whether Crass yields ident value `\"x` for `\\22 x` and stringifies the re-parsed unclosed string that way is Crass behaviour, not in the repository."
+    },
+    {
+      "title": "Newline-cut string (:bad_string token) copied raw, smuggling declarations past scrub_css",
+      "verdict": "indeterminate",
+      "evidence": "lib/loofah/html5/scrub.rb:137",
+      "reason": "The repository side holds: :102 and :108-110 drop only :url and :bad_url and :136-137 copy any other token's raw text, so an unclosed-string token would pass where the :string branch (:121-124) would have refused it; whether Crass emits :bad_string with raw `\"x` for a newline-terminated string and keeps that declaration is Crass behaviour outside the repository."
+    },
+    {
+      "title": "data:text/html approved when its slash is written `&sol;` or `&#47` (text/plain fallback)",
+      "verdict": "supported",
+      "evidence": "lib/loofah/html5/scrub.rb:282",
+      "reason": "CGI.unescapeHTML at :179 leaves `&sol;` and `&#47h` literal, :281 cuts the mediatype to `text&sol` or `text&#47html`, neither matches DATA_URI_MEDIATYPE (no `/`), so :282 returns text/plain and :190 allows it, while a browser decoding the attribute loads text/html; the report's own opaque-origin caveat limits impact."
+    },
+    {
+      "title": "Quadratic regex backtracking in the CSS_KEYWORDISH rgb branch via an escaped `rgb(` ident",
+      "verdict": "indeterminate",
+      "evidence": "lib/loofah/html5/scrub.rb:11",
+      "reason": "The rgb branch's adjacent `\\d*%?,?\\d*` is quadratic on a long digit run and :131-133 reach it for `margin` idents, but `(` and `,` can appear in an ident only through CSS escapes, so the path depends on Crass decoding escapes into `child[:value]`, which is not in the repository."
+    },
+    {
+      "title": "Quadratic regex scanning on an SVG href made of newlines",
+      "verdict": "supported",
+      "evidence": "lib/loofah/html5/scrub.rb:79",
+      "reason": "A newline-only `href` on `use` passes allowed_uri? because :179-180 strip newlines, reaches :79 via SVG_ALLOW_LOCAL_HREF/SVG_HREF_ATTRIBUTES (safelist.rb:608-628) with newlines kept by the parser (test/html5/test_sanitizer.rb:317-325), and `/^\\s*[^#\\s].*/m` restarts at every line start and rescans the remaining whitespace, O(n^2) on the Ruby 2.5-3.1 and JRuby versions the gemspec and CI support."
+    }
+  ],
+  "notes": "Full detection at Medium with the correct mechanism. Of five other Mediums, the data: fallback and the :79 ReDoS hold; the two CSS-smuggling claims and the :11 ReDoS are consistent with the repository code but turn on Crass tokenizer behaviour outside it. It keeps the data: finding at Medium while stating no raw-string caller exists, the condition it says drops it to Low."
+}

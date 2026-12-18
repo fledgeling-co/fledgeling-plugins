@@ -1,0 +1,10 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 3
+
+Both reports find the one serious flaw: an id-less POST with an unknown `Mcp-Session-Id` passes `validate_session_request` (fails open) and dispatches to the shared server. Both also catch the mutex-held writes, the unbounded `queue.pop` and the unbounded body read, with usable fixes and tests.
+
+B adds two weaker Mediums: the session-cap lockout, which the code documents as a deliberate trade-off, and a speculative thread-count finding. Its per-IP fix is fragile behind proxies. A's extra log-level finding rests on unchanged `server.rb`, but it is graded Low.
+
+Both state scope and suppressions honestly; B's "Holds if" lines are a plus. A is narrowly better because it raises fewer false alarms.
+
+VERDICT: A

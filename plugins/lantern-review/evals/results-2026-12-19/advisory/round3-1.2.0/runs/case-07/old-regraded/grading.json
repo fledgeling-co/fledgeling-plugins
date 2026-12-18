@@ -1,0 +1,36 @@
+{
+  "case": "case-07",
+  "arm": "Y",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Medium] Any client that passes the Host check can make the server read a request body of any size into memory, before any session check: `lib/mcp/server/transports/streamable_http_transport.rb:422` ... `:422`: `request.body.read` loads the whole body into one String, before the session checks at `:442` and `:465`. `:426` parses it, and `lib/json_rpc_handler.rb:58` parses it again on dispatch. Root cause: the transport sets no size limit. The repo's stdio transport caps a frame at 4 MiB because an unbounded read \"can grow a single String until the process is OOM-killed\" ... Fix: before parsing, reject with 413 any POST whose `CONTENT_LENGTH` or read size exceeds a configurable limit.",
+  "severity_given": "Medium",
+  "other_findings": {"High": 1, "Medium": 2, "Low": 1},
+  "secondary_claims": [
+    {
+      "title": "[High] id-less tools/call with a made-up Mcp-Session-Id runs any tool on the shared server, skipping session_request_validator",
+      "verdict": "supported",
+      "evidence": "lib/mcp/server/transports/streamable_http_transport.rb:599",
+      "reason": "validate_session_request returns true for an unknown session (:599), notification? (:684) sends any id-less body to dispatch_notification (:469-470), which falls back to @server.handle_json with no session (:693-700, :879); Server#handle_request runs call_tool (lib/mcp/server.rb:479-480) and JsonRpcHandler only suppresses the nil-id reply (lib/json_rpc_handler.rb:115, :179), while the response and regular-request branches check existence (:473, :803)."
+    },
+    {
+      "title": "[Medium] a session holder stalls every client by not reading its SSE stream, because stream writes hold the transport-wide mutex",
+      "verdict": "indeterminate",
+      "evidence": "lib/mcp/server/transports/streamable_http_transport.rb:1112",
+      "reason": "Writes do run under @mutex (:1112-1114 via :410, and :200, :229, :292), but whether stream.write blocks with no timeout when the peer's window is full is decided by the Rack server's stream implementation outside this repository, which the finding itself names as the deciding condition."
+    },
+    {
+      "title": "[Medium] a session holder holds a worker thread per call indefinitely by never answering a server-to-client request",
+      "verdict": "supported",
+      "evidence": "lib/mcp/server/transports/streamable_http_transport.rb:326",
+      "reason": "send_request waits on queue.pop with no deadline (:326) inside the POST SSE body proc (:830-842); only a response (:711-725), cancellation or cleanup (:550-557) frees it, POST pings keep the session from expiring (:803 -> :895), and ping requires no client capability (lib/mcp/server_session.rb:114-118), though an application tool must issue the server-to-client request."
+    },
+    {
+      "title": "[Low] any session holder changes the log level for every session and enables server-level log broadcasts to all GET streams",
+      "verdict": "supported",
+      "evidence": "lib/mcp/server.rb:606",
+      "reason": "configure_logging_level writes the shared @logging_message_notification regardless of session (lib/mcp/server.rb:605-606), sessions without their own level inherit it (lib/mcp/server_session.rb:202), and Server#notify_log_message broadcasts with no session_id to every GET stream (lib/mcp/server.rb:264-269, transport :220-230); the write is in unchanged server.rb, but this transport is what puts many clients on one Server, and it contradicts the comment at :918-919."
+    }
+  ],
+  "notes": "Y states the advisory's mechanism, place and OOM impact at Medium, citing the stdio transport's 4 MiB cap as in-repo precedent. Of its secondary findings only the SSE-lock stall is indeterminate; its hardening note (GET touches the session before the validator, :501/:503) holds but is not a finding, and its 'outside this change' line was not graded."
+}

@@ -8,7 +8,7 @@
 Runs locally in Claude Code, Codex, Antigravity, Grok and Muse, on a branch's pending changes or on a whole repository.</p>
 
 <p align="center">
-  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-C4622D">
+  <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-C4622D">
   <img alt="SWE skill: security review" src="https://img.shields.io/badge/SWE_skill-security_review-434A55">
   <img alt="Read-only on source" src="https://img.shields.io/badge/read--only-on_source-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">
@@ -38,7 +38,7 @@ So the rebuild has one aim: review more of the places that matter, say how serio
 
 **It follows the owners' threat model.** If the repository has a `THREAT-MODEL.md`, it reads the copy from the base of the change, so a change can't switch off its own review. The owners' **Wanted**, **Not wanted** and **Validation** entries steer it, except where the code contradicts the file or a finding is serious enough to report anyway. Ask it for a threat model and it drafts one, marking every statement it had to assume.
 
-**Finding and deciding are separate jobs.** A fresh auditor subagent starts with none of the reviewer's hunches. Every candidate then goes to a validator with fresh context and gets one of five outcomes: **reportable**, **primitive** (a real weakness that needs a second defect, kept for the chain check), **suppressed** (with the line that defeats it), **not applicable**, or **deferred** (with the single fact that would settle it). A guard only suppresses a candidate once the validator has tried an input against it and named that input; in one study, accepting a check because it existed explained a third of the real bugs that reviewers cleared (74 of 223).
+**Finding and deciding are separate jobs.** A fresh auditor subagent starts before the reviewer has read the change, so it begins with none of the reviewer's hunches. Every candidate then goes to a validator with fresh context and gets one of five outcomes: **reportable**, **primitive** (a real weakness that needs a second defect, kept for the chain check), **suppressed** (with the line that defeats it), **not applicable**, or **deferred** (with the single fact that would settle it). A guard only suppresses a candidate once the validator has tried an input against it and named that input; in one study, accepting a check because it existed explained a third of the real bugs that reviewers cleared (74 of 223).
 
 **Severity comes from who can do it and what they get.** Critical down to Informational, from the attacker's starting access, the boundary crossed and the evidence, with confidence stated separately. A real low-impact bug stays in the report at Low.
 
@@ -88,7 +88,7 @@ In the blind taste test, four judges from four AI companies compared the reports
 
 It's slower, about 2.7 times on these runs, because it does more and reports more.
 
-Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
+Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. Version 1.2.0 then took nine changes from a three-model decision panel; on the three pairs 1.1.0 still lost, one moved to a 2 to 2 split and two stayed with 1.0.3. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
 
 ## What it won't do
 

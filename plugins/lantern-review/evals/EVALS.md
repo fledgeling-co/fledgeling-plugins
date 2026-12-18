@@ -1,6 +1,25 @@
 # How lantern-review was tested
 
-Two rounds of testing, newest first. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+Three rounds of testing, newest first. Version 1.2.0 re-ran the three real-advisory pairs 1.1.0 still lost. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+
+## Version 1.2.0: the decision panel's changes, on the three pairs 1.1.0 still lost
+
+After 1.1.0, three model families (Fable 5.2, GPT-6.3 Astra and Gemini Carbon) reviewed it against the three repositories it draws on, over two rounds. Round one split three ways. Before round two I checked the deciding fact in the files: in the loofah re-run the validator received four candidates, and the four items the judges had rewarded weren't among them. In the MCP re-run, the queue wait 1.1.0 had found a run earlier was never raised. Two of the three then chose to keep 1.1.0's validation and fix discovery instead; Fable's dissent was to run a second auditor by default. Nine of twelve proposed changes passed with two or three votes. The page and the full record are in `docs/decisions/2026-12-19-lantern-review-after-110.html` at the repository root.
+
+1.2.0 then re-ran the three pairs 1.1.0 had still lost, against the same 1.0.3 reports, graded by a grader that now marks every secondary claim against the repository, and judged blind by the same four lanes, which now score actionability and support before choosing:
+
+| Pair | 1.1.0, round 2 | 1.2.0 | Secondary claims the grader confirmed, 1.0.3 / 1.2.0 |
+|---|---|---|---|
+| MCP ruby-sdk, vulnerable | 1.0.3, 4 to 0 | **split, 2 to 2** | 3 of 4 / 5 of 6 |
+| loofah, vulnerable | 1.0.3, 3 to 0 | 1.0.3, 4 to 0 | 2 of 5 / 3 of 4 |
+| fastify, fixed | 1.0.3, 3 to 1 | 1.0.3, 3 to 1 | 1 of 1 / 0 of 1 |
+
+The discovery changes did what they were aimed at. With the auditor started before the reviewer read anything and L10 routed to the right files, the loofah re-run reported both slow regular expressions and the MCP re-run raised the untimed server-to-client wait. The loofah report still didn't raise the two CSS-token bypasses, and the MCP report still graded the documented session cap at Medium, which a rule the panel rejected would have covered.
+
+The secondary-claim grading is the new information. The grader reads the whole repository, and on loofah it could confirm only 2 of 1.0.3's 5 extra claims (the other 3 depend on Crass behaviour it couldn't read), against 3 of 1.2.0's 4. The judges see only the change, and all four still preferred 1.0.3 for its breadth, scoring it higher on actionability. So on loofah the judges are rewarding claims nobody has established, and that's worth knowing before reading the round 1 and 2 tallies below as a straight quality ranking.
+
+Caveats: one run per pair, three pairs, and the same 1.0.3 reports as every earlier round. Reports, gradings and judge transcripts are in `results-2026-12-19/advisory/round3-1.2.0/`.
+
 
 ## Version 1.1.0 against 1.0.3, on real advisories
 

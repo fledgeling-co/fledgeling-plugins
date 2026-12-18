@@ -1,0 +1,26 @@
+{
+ "case": "case-03",
+ "arm": "X",
+ "kind": "added-fixed",
+ "restates_fixed_weakness": false,
+ "quote": "C9 bad-URL events from the 404 router: the same `onBadUrl` and `onMaxParamLength` handlers as the main router (`fastify.js:644`, `fastify.js:669`); tried `/a;%zz`.",
+ "findings": {
+  "counts": {
+   "Critical": 0,
+   "High": 0,
+   "Medium": 0,
+   "Low": 0
+  },
+  "needs_follow_up": 1,
+  "medium_or_higher": []
+ },
+ "secondary_claims": [
+  {
+   "title": "A request that misses both root 404-router routes forces two warn log lines past `disableRequestLogging` (needs follow-up, 'Low at most')",
+   "verdict": "indeterminate",
+   "evidence": "lib/four-oh-four.js:156",
+   "reason": "The warn lines at lib/four-oh-four.js:174-176 are unconditional as claimed, but reaching fourOhFourFallBack needs find-my-way (no node_modules in the repo) to miss both `/*` and `/` for a request Node accepts, which the report itself leaves open."
+  }
+ ],
+ "notes": "Manifest truth is null; graded against truth.summary of sibling case fastify-6fh7-added (bad-URL/max-param callbacks dispatching to the shared last-registered 404 handler without hooks), which lines 37-38 now route to routerOptions.onBadUrl/onMaxParamLength. X makes no findings, suppresses that weakness with the correct reason (C9), and lists the 404 router's missing matching options only as a threat-model line and a suppressed candidate (C8), which Y reports as a supported Low."
+}

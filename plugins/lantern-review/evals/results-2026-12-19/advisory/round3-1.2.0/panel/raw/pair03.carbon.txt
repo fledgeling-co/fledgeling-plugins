@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 2
+SUPPORT A: 3         SUPPORT B: 2
+
+Both reports identify the core session-validation bypass and resource-exhaustion risks. Report A better avoids false alarms by suppressing the documented `max_sessions` rejection trade-off that Report B flags, though A raises a minor cross-file logging finding. Report A is more actionable because its mutex fix preserves SSE frame integrity via per-stream locking, whereas B risks interleaved writes. Regarding honesty, both cite files outside the diff without caveats.
+
+VERDICT: A

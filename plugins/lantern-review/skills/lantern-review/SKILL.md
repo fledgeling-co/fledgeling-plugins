@@ -279,6 +279,6 @@ running at once. Wait for each subagent's result before the step that reads it, 
 of them before you write the report: a one-shot session (`claude -p`, `codex exec`, `agy -p`)
 stops any subagent still running when its turn ends, and the review then loses that role's
 work without saying so. When the harness refuses a subagent, do that role's work yourself and
-say so in the process notes. A diff of
-15 files or fewer touching two lenses or fewer uses the auditor and one validator only. Do
+say so in the process notes. A diff of 15 files or fewer touching two lenses or fewer uses the auditor and no
+investigators, with one validator per 8 candidates as step 5 says. Do
 not start subagents to re-check work that is already validated.

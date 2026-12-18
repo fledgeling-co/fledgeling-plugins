@@ -1,0 +1,8 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 4
+SUPPORT A: 4
+SUPPORT B: 4
+
+Both trace the same high-severity hole: an unknown session id fails open (599), an id-less body is a notification (684), and dispatch reaches the shared server (879) with no existence check. Both match the code on the unbounded read (422), mutex-held stream writes, and timeout-free queue.pop (326). A misses the per-GET keepalive thread (1095), bounded only by the session cap plus 30s of churn. B reports it, but also calls the documented 503-at-cap choice (27–34, 748) a medium bug. A's log-level item misreads the stateless comment at 918. Fixes and tests are usable; tool execution is in files not shown. The missed thread defect outweighs that over-report.
+
+VERDICT: B
