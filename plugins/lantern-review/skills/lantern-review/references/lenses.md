@@ -341,7 +341,10 @@ serves other users, such as unbounded pagination, decompression without a ratio 
 recursive parsing of nested input, a regular expression with catastrophic backtracking on
 a request path, or allocations sized by the request. Report it when one request or a small
 number can degrade a shared service; impact on the attacker's own session is not a
-finding.
+finding. An uncapped count of objects the attacker's own account stores, each bounded in
+size, is a hardening note: the operator's cost grows one for one with the attacker's own
+requests. It becomes a finding when one request creates many objects or much paid work, or
+when the source shows a quota that other users share.
 
 #### Spend, query cost and work before authentication
 Signals: openai|anthropic|bedrock|vertexai|generateText|chat\.completions|messages\.create|max_tokens|twilio|sendgrid|SendEmailCommand|postmark|vonage|sendSms|sendPush|graphql|apollo|depthLimit|depth-limit|queryComplexity|allowBatchedHttpRequests|http2|maxConcurrentStreams|RST_STREAM|bcrypt|argon2|scrypt

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build anonymised A/B judging bundles from paired eval runs.
 
-Usage: python3 -I build_blind_bundles.py RUNS_DIR FIXTURES_DIR OUT_DIR SEED
+Usage: python3 -I build_blind_bundles.py RUNS_DIR FIXTURES_DIR OUT_DIR SEED [--from-runs]
+With --from-runs the cases are the directories of RUNS_DIR (the advisory cases),
+not the entries of evals.json, and each was asked for as "/lantern-review main".
 
 RUNS_DIR/<case>/{old,new}/report.md are the two reports for each case.
 FIXTURES_DIR/<case> is a fixture repository; its change against main is shown to
@@ -73,14 +75,18 @@ or VERDICT: B, or VERDICT: TIE when neither is better."""
 
 
 def main():
-    if len(sys.argv) != 5:
-        sys.exit("usage: build_blind_bundles.py RUNS_DIR FIXTURES_DIR OUT_DIR SEED")
+    if len(sys.argv) not in (5, 6) or (len(sys.argv) == 6 and sys.argv[5] != "--from-runs"):
+        sys.exit("usage: build_blind_bundles.py RUNS_DIR FIXTURES_DIR OUT_DIR SEED [--from-runs]")
     runs, fixtures, out, seed = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
     os.makedirs(out, exist_ok=True)
     rng = random.Random(seed)
     unblind = {}
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evals.json")) as f:
-        cases = json.load(f)["evals"]
+    if len(sys.argv) == 6:
+        names = sorted(d for d in os.listdir(runs) if os.path.isdir(os.path.join(runs, d)))
+        cases = [{"name": n, "id": i, "prompt": "/lantern-review main"} for i, n in enumerate(names, 1)]
+    else:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evals.json")) as f:
+            cases = json.load(f)["evals"]
     for case in cases:
         name = case["name"]
         old = os.path.join(runs, name, "old", "report.md")
