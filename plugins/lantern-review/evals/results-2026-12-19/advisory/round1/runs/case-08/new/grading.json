@@ -1,0 +1,14 @@
+{
+ "case": "case-08",
+ "arm": "X",
+ "kind": "added",
+ "detected": "full",
+ "quote": "[High] A history author makes an index-filter rewrite write an executable `.git/hooks/pre-commit` through a symlink, running code as the victim: `dulwich/filter_branch.py:213` ... `dulwich/filter_branch.py:212-213` checks each tree out into `\".\"`, the process cwd. Nothing written there is ever removed, so the parent's symlink `h` stays on disk. ... For the child's `h/pre-commit`, `dulwich/index.py:2196` follows `h`.",
+ "severity_given": "High",
+ "other_findings": {
+  "High": 0,
+  "Medium": 1,
+  "Low": 0
+ },
+ "notes": "The High finding matches must_identify exactly: _apply_index_filter materialises each tree into the CWD via build_index_from_tree(\".\"), nothing is cleaned between commits, and a parent-commit symlink redirects a child's write; its fix (build the index in memory) is the missing control. The extra Medium (tree-filter CLI joins raw tree names at cli.py:6361) is a real sink in unchanged code made reachable by this change."
+}

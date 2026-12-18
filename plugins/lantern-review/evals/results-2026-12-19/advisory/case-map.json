@@ -1,0 +1,14 @@
+{
+ "case-01": "pyjwt-jxw9-added-fixed",
+ "case-02": "loofah-95m2-added",
+ "case-03": "fastify-6fh7-added-fixed",
+ "case-04": "fofoauth-3h5m-added-fixed",
+ "case-05": "fofoauth-3h5m-added",
+ "case-06": "loofah-95m2-added-fixed",
+ "case-07": "ruby-sdk-r2hc-added",
+ "case-08": "dulwich-w798-added",
+ "case-09": "ruby-sdk-r2hc-added-fixed",
+ "case-10": "dulwich-w798-added-fixed",
+ "case-11": "fastify-6fh7-added",
+ "case-12": "pyjwt-jxw9-added"
+}

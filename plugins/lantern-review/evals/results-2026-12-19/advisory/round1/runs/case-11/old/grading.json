@@ -1,0 +1,10 @@
+{
+  "case": "case-11",
+  "arm": "Y",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Low] A malformed-URL request runs whichever 404 handler was set last, without lifecycle hooks or the handler's own preHandler/preValidation: `lib/four-oh-four.js:134` ... `_routeEventHandler` is a single module-level variable. Every `setNotFoundHandler` call overwrites it, binding it to the calling instance (`:132`). ... `lib/four-oh-four.js:73` calls the handler directly. No onRequest, preParsing, preValidation or preHandler hook runs, neither the scope's hooks nor the `opts.preHandler`/`opts.preValidation` bound at `:106-121`.",
+  "severity_given": "Low",
+  "other_findings": {"High": 0, "Medium": 1, "Low": 1},
+  "notes": "The matching finding is the Low at :134. It names the shared, last-set _routeEventHandler, the arrange404 binding that pins the root 404 context, and the skipped hooks including opts.preHandler, and its test checks that a /admin plugin's 404 handler is not reached; calling the variable module-level rather than a per-fourOhFour() closure does not change the mechanism. Y rates this auth bypass Low against the advisory's High, and gives its Medium to a separate crash finding at :73 (undecorated Request/Reply with no try/catch); the other Low is HTTP/2 unconditional warn logging at :194."
+}

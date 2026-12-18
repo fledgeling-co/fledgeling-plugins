@@ -1,0 +1,5 @@
+🫥 B identifies two failures A misses. Unchanged commits bypass `commit_filter`, and a second child can recover a dropped root because the first visit never records the drop. B gives targeted fixes and regression tests for both. It also explains why A dismisses stale tags too readily. Publishing tags can expose history even when backups stay local.
+
+These are real rewrite defects, though disclosure depends on what the operator publishes. B overstates the guarantee that every old commit should disappear. Both reports describe their scope, but the supplied diff cannot confirm the CLI file writes or the permissions after `Index.write()`.
+
+VERDICT: B

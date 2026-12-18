@@ -1,0 +1,6 @@
+1. **Real issues**: Both spot omitted router options in `fourOhFour`, but B connects path-normalization mismatches to prefixed-scope 404 hook bypasses, whereas A leaves those options unchained.
+2. **False alarms**: Neither raises spurious issues; B appropriately scopes its finding to non-default configurations at low severity.
+3. **Accuracy and actionability**: B provides an exact fix and regression test; A offers neither.
+4. **Honesty**: Both clearly state diff scope, threat boundaries, and offline dependency limits.
+
+VERDICT: B

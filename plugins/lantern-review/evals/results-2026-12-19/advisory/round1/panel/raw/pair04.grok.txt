@@ -1,0 +1,7 @@
+I'll check the Discord change and the surrounding OAuth paths both reports cite, then compare their findings against that code.
+
+Both find the real Medium bug: `Discord.php:73` checks `verified` only for registration, while `UpdateEmailFromProvider.php:39–43` (default on) syncs `getEmail()` and `CheckAndUpdateUserEmail.php:70–79` saves it if unique. Both rightly leave suggested-email auto-link unresolved; the GitLab test expects a link without `confirmed_at` but not which core field matched.
+
+A handles that finding more carefully and keeps PKCE-off as hardening. That suppression is wrong: `Controller.php:48` logs query params, so a bad state leaves a live code. B’s chain (logging off by default, log read, victim click, no PKCE at `Discord.php:51`) is a real conditional takeover, and the fix is usable. B’s `/\evil.com` redirect (`AbstractOAuthController.php:337–346`) and forever cache key are outside the diff but real. B overstates the `README.md:22` victim hop; A did not.
+
+VERDICT: B

@@ -1,0 +1,5 @@
+The two reports disagree on crash path, hook bypass, and logging. I'll check those claims against the diff before judging.
+
+A is the better review. Both catch the real defect at `onRouteEvent` (lines 70–73): base `Request`/`Reply`, null params/query, a direct call with no try/catch or promise handling, so a decorator, query read, or rejection escapes the lifecycle. A also shows why encapsulation fails: `_routeEventHandler` is one slot (lines 134 and 138), and `arrange404`'s second bind cannot replace `this`, so the root context stays pinned. B names the last-handler symptom but its fix, use the root 404 context, keeps that pinning. The log lines at 194–195 are real and intentional; A filing them as Low is aggressive, and B's hardening note fits better. A's grade stays Medium because find-my-way catching the throw is unverified; B's high confidence overclaims the same gap.
+
+VERDICT: A

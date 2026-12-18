@@ -1,0 +1,3 @@
+🫥 A is more useful. Both identify the validator bypass, unbounded body read and SSE writes under the shared mutex. Only A catches the missing deadline on `queue.pop`, explains when it can exhaust workers and provides a concrete fix and regression test. B identifies a real session-starvation risk, although rejection at capacity is deliberate. B also contradicts its own findings by claiming random session IDs always get 404 and incorrectly places both JSON parses before session validation. Both describe their coverage, but neither report’s claims about tool execution or shared logging can be independently confirmed from the supplied diff.
+
+VERDICT: A

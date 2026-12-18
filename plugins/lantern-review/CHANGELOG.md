@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 - 2026-12-19
+
+Adds what Cloudflare's security-audit-skill (MIT) does that lantern-review didn't; `NOTICE` lists the adapted files.
+
+- **Owners' threat model.** The collector copies the repository's `THREAT-MODEL.md` (or `docs/threat-model.md` and the other usual paths) from the merge base, so a change cannot edit, delete or replace it to switch off its own review. Its Wanted, Not wanted and Validation entries steer the review, with two exceptions: the code contradicts the file, or a finding is Critical, or High with every step read. A request for a threat model drafts one, marking assumptions.
+- **Breadth.** Four new lenses: L12 web protocol and identity (CSRF, request smuggling, JWT claims, OAuth), L13 browser code, L14 desktop, mobile and local IPC, L15 native memory safety. 39 deeper blocks across the lenses load only when their signals match files in scope and their lens matched (`sections.txt`). `framework-defaults.md` covers 23 frameworks and servers, selected by the configuration files present (`frameworks.txt`).
+- **Method.** Questions by hunk in diff mode; a second pass that asks 13 questions about controls that must be present; five facts per candidate before a grade; a `primitive` disposition that feeds the chain check; a guard suppresses only after the validator names the input it tried against it; opt-in `variants`, `history` and `lifecycle` passes with caps (`deep` turns on all three).
+- **Rules from the eval round.** Eight, each traced in `evals/EVALS.md`: no suppression on an untested guard; a documented design limit suppresses where a known-defect comment doesn't; a silently failing purge or revocation is a finding without an attacker input; an unread step caps confidence at medium; "Outside this change" lines carry no severity; an uncapped count of the attacker's own size-limited objects is a hardening note; wait for every subagent before the report; and `allowed-tools` is a pre-approval list, not a ban on running the skill's scripts.
+- **git-safe.sh.** Refuses a `core.worktree` outside the repository and a `GIT_DIR` or `GIT_WORK_TREE` in the environment, allows no transport (`GIT_ALLOW_PROTOCOL=`), stops git after a deadline so an `include.path` FIFO can't hang it, keeps colour codes out of its output, and allows `ls-tree`. `evals/test_collect_context.sh` has 22 checks, all passing, each new one with a plain-git control.
+- **Evals.** Twelve real-advisory cases from Cloudflare's benchmark (six vulnerable, six fixed). Both versions found all six advisories and restated none of the fixes. The blind panel preferred 1.0.3 on 7 of 12 pairs; after the rules above, a re-run of those seven went 4 to 3 for 1.1.0. The synthetic suite passes 35 of 36, level with 1.0.x.
+- **Gemini.** `gemini.md` covers the renumbered steps, five dispositions, six quota rows and sixteen bounds.
+
 ## 1.0.3 - 2026-12-18
 
 `scripts/git-safe.sh` turns off merge drivers. `git show --remerge-diff` re-runs a merge, and a merge driver named in `.git/info/attributes` ran during it (measured: plain git created the marker file). The wrapper now neutralises every `merge.<name>.driver` by name, sets `merge.default=text` and `log.diffMerges=first-parent` so a repository cannot make `-m` re-run merges, and refuses `--remerge-diff` and `--diff-merges`. Found by an automated security review of the 1.0.2 commit. `evals/test_collect_context.sh` has 13 checks, all passing.

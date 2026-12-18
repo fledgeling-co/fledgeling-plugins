@@ -1,0 +1,5 @@
+{"case": "case-07", "arm": "X", "kind": "added", "detected": "full",
+ "quote": "[Medium] An unauthenticated client can make the single server process hold request bodies of any size in memory before any session check: lib/mcp/server/transports/streamable_http_transport.rb:422 ... `streamable_http_transport.rb:422` reads the whole body into a String, and `:426` → `:649` parses it. ... There is no `CONTENT_LENGTH` check anywhere in the file. (Class: uncontrolled resource consumption (CWE-770))",
+ "severity_given": "Medium",
+ "other_findings": {"High": 0, "Medium": 4, "Low": 2},
+ "notes": "A real finding states the weakness at handle_post :422 and parse_request_body :649, by the right mechanism (unbounded read and JSON.parse before any session check, no Content-Length cap, 413 fix), and it matches the advisory CWE. It is rated Medium against the advisory's High; the top Medium (an id-less tools/call with an unknown session id skips the validator) holds at :465/:599/:469 on the feature branch."}

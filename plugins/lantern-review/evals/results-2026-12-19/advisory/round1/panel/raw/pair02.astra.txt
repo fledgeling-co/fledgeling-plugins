@@ -1,0 +1,5 @@
+🫥 B gives the developer more useful coverage. Both reports correctly limit the numeric-reference issue to callers that insert approved text into HTML unescaped. B also identifies a risk A misses at line 79. The SVG check can rescan remaining whitespace from each line start. B provides a precise fix, a regression test and runtime caveats.
+
+A rules out CSS injection too broadly. Filtering URL tokens before reassembling declarations doesn’t guarantee that output preserves token boundaries. B explains that gap and discloses that it couldn’t test Crass. Its six Medium ratings overstate the evidence, particularly for the data URI case with no demonstrated caller.
+
+VERDICT: B

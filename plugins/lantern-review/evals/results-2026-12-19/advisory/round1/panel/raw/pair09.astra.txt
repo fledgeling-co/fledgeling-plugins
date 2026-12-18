@@ -1,0 +1,5 @@
+🫥 B gives the more reliable fix for the main issue. Both trace how an unknown session ID bypasses the validator and reaches shared-server dispatch. The diff alone cannot confirm their claim that any tool then executes. A’s proposed validator change would return 403 before its promised 404. B’s check matches its regression test.
+
+Both identify blocking stream writes, unbounded waits and session exhaustion. B also catches the omitted scheme comparison and correctly leaves integer parsing costs unconfirmed. A is more precise about session IDs reaching exception reporters, which undermines B’s assurance that no path leaks one.
+
+VERDICT: B

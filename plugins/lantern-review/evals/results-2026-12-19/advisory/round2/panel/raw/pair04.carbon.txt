@@ -1,0 +1,3 @@
+Both reports identify the core real issue—login-time email sync bypassing registration verification checks—while avoiding false alarms by suppressing non-exploitable PKCE and avatar-url concerns. Both provide accurate control-flow summaries and actionable provider-level verification fixes, and both honestly distinguish confirmed repository behavior from unverified upstream framework assumptions.
+
+VERDICT: TIE

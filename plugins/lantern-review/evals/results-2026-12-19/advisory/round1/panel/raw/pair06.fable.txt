@@ -1,0 +1,8 @@
+🫥 Report A serves the developer better.
+
+1. Real issues: both find the `&sol;` data-mediatype bypass and the `CSS_KEYWORDISH` quadratic backtracking, and both trace correctly against the code. A also reports the newline-driven quadratic in `/^\s*[^#\s].*/m` at line 88, which the code supports: `allowed_uri?` keeps a newline-only value and `^` retries at every line start.
+2. False alarms: neither reports a non-issue. A's extra finding is hedged on Ruby's match cache.
+3. Accuracy: both fixes for the shared findings work. A's `\A` anchor is correct. B's Medium rating for the bypass is arguably better calibrated than A's Low.
+4. Honesty: both state unverified Crass behaviour and browser limits. A lists more attempted and suppressed leads.
+
+VERDICT: A

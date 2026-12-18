@@ -1,0 +1,10 @@
+{
+  "case": "case-11",
+  "arm": "X",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Medium] An anonymous client can send one malformed URL to run the custom not-found handler outside the request lifecycle, skipping its hooks and crashing the process if the handler throws: `lib/four-oh-four.js:73` ... `lib/four-oh-four.js:73` calls the handler from the most recent `setNotFoundHandler` call (`:134`, `:138`), whatever its prefix. It runs no hooks, has no try/catch and discards the returned promise. ... Global `onRequest` hooks and the handler's own `preValidation`/`preHandler` gates never run.",
+  "severity_given": "Medium",
+  "other_findings": {"High": 0, "Medium": 0, "Low": 0},
+  "notes": "The one finding states both halves of must_identify at the right place: onRouteEvent at :73 calls whichever setNotFoundHandler handler was set last (:134/:138) regardless of prefix, and it runs none of the onRequest/preValidation/preHandler hooks. Its severity reasoning leans on the crash/availability angle, so it lands at Medium against the advisory's High; the :193-195 logging item is a hardening note and is not counted."
+}

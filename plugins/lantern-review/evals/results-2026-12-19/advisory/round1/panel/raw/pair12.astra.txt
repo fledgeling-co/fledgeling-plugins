@@ -1,0 +1,3 @@
+🫥 A gives the developer the better fix. Both pinpoint the regex’s newline requirements and explain when a missed PEM could lead to algorithm confusion. The diff alone establishes neither loader acceptance nor the verification path. Both also spot quadratic rescanning after repeated unmatched BEGIN markers. B reasonably treats JWKS publishers as trusted, but a tenant trusted to authenticate its own users needn’t be trusted with shared server capacity. A makes that scenario conditional and labels its timings as estimates. Its linear scan and regression tests address both problems. B’s proposed whitespace regex retains the rescanning risk.
+
+VERDICT: A

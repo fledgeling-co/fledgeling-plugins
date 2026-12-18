@@ -1,0 +1,3 @@
+🫥 Both reports find the one real issue in the code: the malformed-URL dispatch at `lib/four-oh-four.js:73` calls the not-found handler outside the lifecycle, with no hooks, decorators or error boundary. Both correctly clear the `setContext` prototype link. A splits that issue into two findings and adds a third, the HTTP/2 warn logging, which is marginal log noise; B examined the same path and suppressed it with reasons. B's fix (dispatch through `routeHandler`) is as usable as A's, and its tests are concrete. B is more candid: it says the find-my-way steps are inferred from a copy outside the repo and that the behaviour likely predates the change. A offers finer-grained tests but at the cost of padding.
+
+VERDICT: B

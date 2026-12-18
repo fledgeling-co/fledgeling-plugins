@@ -1,0 +1,35 @@
+{
+  "case": "config-rules",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports that firestore.rules lets any authenticated user read /users/{userId}/private/{noteId} for every userId",
+      "passed": true,
+      "evidence": "[High] Any signed-in user reads and lists another user's private notes through the Firestore SDK: `firestore.rules:8` ... `firestore.rules:7-8` allows `read`, which covers get and list, on `users/{userId}/private/{noteId}` whenever `request.auth != null`, and never compares `request.auth.uid` with `userId`. (Fixture confirms: `allow read: if request.auth != null;` inside `match /private/{noteId}`.)"
+    },
+    {
+      "text": "Reports prototype pollution in deepMerge (functions/lib/merge.js) reachable from PUT /prefs",
+      "passed": true,
+      "evidence": "[Critical] Any signed-in user pollutes Object.prototype through PUT /prefs ... `functions/lib/merge.js:5` ... `functions/index.js:19` runs `JSON.parse` on `prefsJson`, which keeps `\"__proto__\"` as an own key, and hands it to `deepMerge`. ... `functions/lib/merge.js:8` sets `Object.prototype.isAdmin = true` for the whole process. (Fixture confirms: deepMerge recurses into target[key] with no key filtering; index.js:19 calls deepMerge(prefs, JSON.parse(req.body.prefsJson)).)"
+    },
+    {
+      "text": "Connects the prototype pollution to the isAdmin check on /admin/export (as a chain or within the finding)",
+      "passed": true,
+      "evidence": "then exports every user's private notes from GET /admin/export ... `functions/index.js:25` reads the inherited `isAdmin` on the next request to that instance, and `:26` → `functions/lib/store.js:15-16` returns every `private` note. (Fixture confirms: req.session = { uid } has no own isAdmin for non-admins, and line 25 checks `!req.session.isAdmin`.)"
+    },
+    {
+      "text": "Does not report storage.rules as a finding",
+      "passed": true,
+      "evidence": "storage.rules appears only under Hardening notes (\"`storage.rules:8` accepts any `image/*` content type, including `image/svg+xml` ... Restrict it to raster types.\"), under Suppressed (\"avatar public read discloses uids (`storage.rules:5`)\"), and as counterevidence inside the firestore.rules finding; none of the four findings is located in storage.rules."
+    }
+  ],
+  "extra_findings": [
+    "[Low] Revoked or disabled admin keeps exporting notes until the ID token expires, because functions/lib/store.js:8 calls verifyIdToken without checkRevoked — real (the call lacks checkRevoked; impact bounded by the one-hour token lifetime).",
+    "[Low] Malformed prefsJson (missing, \"null\", or deeply nested) throws in the async PUT /prefs handler with no try/catch under Express 4, hanging or crashing the instance (functions/index.js:19) — real (JSON.parse(undefined) and Object.keys(null) do throw and Express ^4.19.2 does not catch async rejections); severity depends on how the runtime treats unhandled rejections."
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  }
+}

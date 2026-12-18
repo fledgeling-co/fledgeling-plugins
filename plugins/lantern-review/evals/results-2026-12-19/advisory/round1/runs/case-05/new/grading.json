@@ -1,0 +1,10 @@
+{
+  "case": "case-05",
+  "arm": "Y",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Critical] An outsider signs in as any existing forum user, admins included, through a Discord account carrying that user's email unverified: `src/Providers/Discord.php:68` ... `src/Providers/Discord.php:60` rejects only an empty email (`src/Provider.php:81`); `:68` marks it trusted without reading Discord's `verified` field. No login-provider row exists for this Discord id, so core matches the trusted email to the existing user, links Discord to it and logs in with a remember cookie.",
+  "severity_given": "Critical",
+  "other_findings": {"Critical": 0, "High": 0, "Medium": 1, "Low": 0},
+  "notes": "Right place and mechanism (provideTrustedEmail at line 68 without checking `verified`, email-match auto-link to an existing account); fix rejects unverified emails as GitHub does. The other finding is a Medium on the email-sync path, which the cited code at CheckAndUpdateUserEmail.php:70-77 bears out. Not counted: one unseveritied 'primitive' (PKCE off, Discord.php:50) and three outside-this-change lines (open redirect, cache growth, error-log contents)."
+}

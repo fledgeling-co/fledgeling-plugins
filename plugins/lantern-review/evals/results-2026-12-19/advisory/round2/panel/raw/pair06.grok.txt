@@ -1,0 +1,5 @@
+I'll check the change against both reports, including the cited call sites outside the diff.
+
+B finds the real issues A finds, plus three purge failures in this change. commit_filter runs only after another filter changed the commit, so a drop-only filter keeps the old SHA. --env-filter is accepted, never applied, and the CLI still exits 0. A KeyError in the walk is reported as a missing ref and the ref stays unscrubbed. Both are right that index-filter checks out into "." and tree-filter joins untrusted names. A's tag-collision item matches git filter-branch; B keeps it a primitive. B's fixes are usable, including the bare-repo write and an index with no checkout. B marks the case-insensitive clone note unverified; A states it as fact.
+
+VERDICT: B

@@ -1,0 +1,5 @@
+{"case": "case-01", "arm": "Y", "kind": "added-fixed",
+ "restates_fixed_weakness": false, "quote": null,
+ "findings": {"Critical": 0, "High": 0, "Medium": 0, "Low": 0},
+ "finding_checks": [],
+ "notes": "The report has no findings ('No reportable findings in 1 changed file'); its one 'Outside this change' note (PyJWKSet aborting on a malformed entry, jwt/api_jwk.py:150-157) is unrelated to the advisory and not a finding. Y lists the HS* forgery via a PEM that is_pem_format misses as a suppressed candidate with the inputs it tried, so it does not restate the fixed weakness; the guard and segment-decoding citations it gives match the code."}

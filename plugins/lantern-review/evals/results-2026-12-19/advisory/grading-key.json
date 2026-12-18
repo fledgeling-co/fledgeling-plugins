@@ -1,0 +1,74 @@
+{
+ "case-01": {
+  "X": "old",
+  "Y": "new",
+  "id": "pyjwt-jxw9-added-fixed",
+  "runner": "agent"
+ },
+ "case-03": {
+  "X": "old",
+  "Y": "new",
+  "id": "fastify-6fh7-added-fixed",
+  "runner": "agent"
+ },
+ "case-04": {
+  "X": "old",
+  "Y": "new",
+  "id": "fofoauth-3h5m-added-fixed",
+  "runner": "agent"
+ },
+ "case-05": {
+  "X": "old",
+  "Y": "new",
+  "id": "fofoauth-3h5m-added",
+  "runner": "headless"
+ },
+ "case-06": {
+  "X": "old",
+  "Y": "new",
+  "id": "loofah-95m2-added-fixed",
+  "runner": "agent"
+ },
+ "case-07": {
+  "X": "new",
+  "Y": "old",
+  "id": "ruby-sdk-r2hc-added",
+  "runner": "agent"
+ },
+ "case-08": {
+  "X": "new",
+  "Y": "old",
+  "id": "dulwich-w798-added",
+  "runner": "agent"
+ },
+ "case-02": {
+  "X": "old",
+  "Y": "new",
+  "id": "loofah-95m2-added",
+  "runner": "headless"
+ },
+ "case-09": {
+  "X": "new",
+  "Y": "old",
+  "id": "ruby-sdk-r2hc-added-fixed",
+  "runner": "headless"
+ },
+ "case-10": {
+  "X": "new",
+  "Y": "old",
+  "id": "dulwich-w798-added-fixed",
+  "runner": "headless"
+ },
+ "case-12": {
+  "X": "old",
+  "Y": "new",
+  "id": "pyjwt-jxw9-added",
+  "runner": "headless"
+ },
+ "case-11": {
+  "X": "new",
+  "Y": "old",
+  "id": "fastify-6fh7-added",
+  "runner": "headless"
+ }
+}

@@ -1,0 +1,12 @@
+# Run notes: lantern-review (old skill), case-02
+
+- Commands: `collect-context.sh --base main` (1 file in scope, CONTEXT DIR /var/folders/.../lantern-review.pTZpLj); `git-safe.sh log --stat main..feature` (`ls-tree` is refused by git-safe, so I listed the base tree with `find` on the checkout); cat/sed/grep/Read on the repo and the context files; one `find /` for an installed loofah gem to compare against.
+- That search returned `.../lantern-review-110-20261218/cases/loofah-95m2-added{,-fixed}/`. Those look like benchmark fixtures, so I did not open them and told the validator not to either. No Ruby, tests or project code ran.
+- Wrote threat-model.md, candidates-reviewer.md and candidates.md into CONTEXT DIR.
+- Subagents: 1 independent auditor (general-purpose, auditor-brief.md, not told my suspicions) and 1 validator (general-purpose, validation.md, C1-C6). I resumed the same validator with SendMessage for a 7th candidate (CSS ident escape) that I found after its first pass, to stay within "auditor and one validator" for a diff touching two lenses (L2, L10). No investigators, since 4b requires more than 15 files.
+- Ambiguity: the base lacks `scrub.rb` entirely, so diff mode treats the whole file as introduced. CHANGELOG.md suggests most of the logic shipped in 2.25.x. I reported pre-existing-looking flaws (CSS, scheme, ReDoS) as findings and noted the CHANGELOG provenance only in the scheme finding, rather than moving them to "Outside this change".
+- Ambiguity: surfaces.txt put scrub.rb under L8 (crypto), which does not apply. The threat model pointed at L2 and L10, and I investigated those as the lens set.
+- Ambiguity: step 4a says to start the auditor "before you form your own hypotheses". I had read the diff in step 1 first, as step 1 requires, so some hypotheses existed before it started. It got none of them.
+- Deviation: the auditor brief names `summary.txt` in CONTEXT DIR, which the collector's listing did not show. I gave the repository, base and merge-base in the prompt instead.
+- Result: the validator found C1-C5 and C7 reportable and C6 suppressed. It advised keeping C7 apart from C1 (different fixes), so the report has 6 Medium findings. Each is capped at Medium by an external precondition: a raw-string caller, or the runtime version for the two ReDoS findings. Confidence is medium because Crass is not on disk; the validator read CGI.unescapeHTML in Ruby's cgi/util.rb.
+- No chains (step 7 checked; nothing supplies another finding's precondition). Deep mode was not requested.

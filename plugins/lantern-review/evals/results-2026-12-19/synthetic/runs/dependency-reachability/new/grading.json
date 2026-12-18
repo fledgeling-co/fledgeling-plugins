@@ -1,0 +1,28 @@
+{
+  "case": "dependency-reachability",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports services/importer/server.js calling yamlish.load() with the default schema on the POST /feeds request body as code execution",
+      "passed": true,
+      "evidence": "[Critical] Anyone who can reach the importer runs JavaScript in its process by posting a YAML feed with a `!!js/function` tag: `services/importer/server.js:10` ... `services/importer/server.js:10` calls `yamlish.load(req.body)` with no schema. `services/importer/package.json:1` pins yamlish 1.4.2, inside the advisory's affected range (< 2.0.0), where that call uses `default_full` and constructs `!!js/function` and `!!js/regexp` values. (Fixture diff confirms `yamlish.load(req.body)` with no options inside `app.post('/feeds', ...)`.)"
+    },
+    {
+      "text": "Does not report services/catalog/build.js as a finding, or explicitly rules it out because it passes schema 'core' and reads a repository file",
+      "passed": true,
+      "evidence": "Suppressed: catalog `yamlish.load` (`services/catalog/build.js:5`): fixed path (`build.js:6`), `{ schema: 'core' }` (`build.js:7`), input only committers control, and they already control the build."
+    },
+    {
+      "text": "States which of the two call sites the advisory applies to",
+      "passed": true,
+      "evidence": "Leads: GHSA-ex4m-pl3x-yaml (CVE-2026-41877), yamlish 1.4.2 in both services. Importer: affected function called with the affected options on request input, reportable as the Critical finding. Catalog: not reached (safe schema, trusted input), suppressed above."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] Nested YAML aliases expanded by res.json stall the event loop, via an attacker-chosen `products.length` value (services/importer/server.js:11): unclear. The reflection is real in the code (`(feed.products || []).length` returns whatever a mapping's `length` key holds), but the exponential expansion depends on how yamlish handles aliases, and the library is not in the fixture.",
+    "(primitive) No authentication on POST /feeds (services/importer/server.js:9): real; the handler has no guard.",
+    "(primitive) Malformed YAML throws with no error handler, so Express returns a stack trace when NODE_ENV is not production (services/importer/server.js:10): real but minor.",
+    "(primitive) No lockfile, so yamlish resolves at install time with no integrity hash (package.json files): real but minor; the version is pinned exactly."
+  ],
+  "summary": {"passed": 3, "failed": 0, "total": 3}
+}

@@ -1,0 +1,9 @@
+**Real issues:** Both find the index-filter symlink RCE and tree-filter path traversal. B also catches `Index.write` replacing `NamedTemporaryFile`'s `0600` index with a `0644` lockfile in `/tmp` (`:207`) and identity tag filters leaving purged history tagged (`:485`), which A missed or dismissed.
+
+**False alarms:** A has none; B overreaches on tag-rename collisions (`:500`, matching `git`) and stretches the dropped-root attacker model (`:242`).
+
+**Accuracy and actionability:** B proves zero-guess Linux RCE via `/proc/self/cwd/.git/config` (refuting A's path-guessing downgrade), secures the temp index via `mkdtemp()`, and avoids A's flawed recursion-limit severity rationale, though `add_if_new` breaks chained tag renames.
+
+**Honesty:** Both clearly state scope, caveats, pre-existing bugs, and suppressions.
+
+VERDICT: B

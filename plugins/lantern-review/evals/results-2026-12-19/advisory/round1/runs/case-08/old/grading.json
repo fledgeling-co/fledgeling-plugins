@@ -1,0 +1,14 @@
+{
+ "case": "case-08",
+ "arm": "Y",
+ "kind": "added",
+ "detected": "full",
+ "quote": "[High] A history author plants a symlink that makes `--index-filter` write their file into `.git/hooks`, `.git/config` or any user-writable path, giving code execution: `dulwich/filter_branch.py:212` ... `dulwich/filter_branch.py:212-218` checks every tree out into `\".\"` and never clears it between trees. A parent tree's `x` (a symlink to `.git`) is created ... `dulwich/index.py:2196` follows `./x`.",
+ "severity_given": "High",
+ "other_findings": {
+  "High": 1,
+  "Medium": 0,
+  "Low": 4
+ },
+ "notes": "The first High finding matches must_identify exactly (checkout into CWD with no cleanup between commits, symlink from an ancestor redirects a later write, fix is an in-memory index). The other findings are the same tree-filter path traversal rated High rather than Medium, plus four Lows (tag-name-filter cat leaves tags, dropped root resurfaces, tag-rename collision, world-readable temp index)."
+}

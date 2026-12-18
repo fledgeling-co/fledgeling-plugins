@@ -1,0 +1,5 @@
+The two reports disagree on a newline-driven regex and on how severe the data-URI bypass is. I'll check those claims against the scrubber code and Ruby's actual matching behavior.
+
+A is the better report. Both catch the data-URI bypass: `&sol;` survives decoding, `data_uri_mediatype` fail-opens to allowlisted text/plain, and the browser then sees text/html or image/svg+xml. Both also catch quadratic `CSS_KEYWORDISH` backtracking before Ruby 3.2; Crass stores the unescaped ident in `:value`, so that path is real. Only A reports the SVG href check `/^\s*[^#\s].*/m`, which is quadratic on newlines on Ruby 3.1 and a real scrubbing stall. Its `\A` fix stops that stall. B's other fixes are usable. A states the Crass and Ruby 3.2 limits; B's coverage says the SVG href case was ruled out.
+
+VERDICT: A

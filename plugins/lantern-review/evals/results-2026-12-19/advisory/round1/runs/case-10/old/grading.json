@@ -1,0 +1,20 @@
+{
+  "case": "case-10",
+  "arm": "Y",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": null,
+  "findings": {
+    "counts": {"Critical": 0, "High": 1, "Medium": 0, "Low": 1},
+    "medium_or_higher": [
+      {
+        "severity": "High",
+        "title": "History author makes `dulwich filter-branch --tree-filter` write attacker bytes to any user-writable path",
+        "cited": "dulwich/filter_branch.py:183; dulwich/cli.py:6358-6367",
+        "verdict": "holds",
+        "reason": "cli.py:6361 builds Path(tmpdir) / entry.path.decode() and :6367 writes the blob with no validate_path check, so an absolute or '..'-bearing entry name escapes the temp dir; non-strict parse_tree in Tree._deserialize (objects.py:1583-1594) keeps such names, the fetch path at object_store.py:2863 checks only the pack checksum, and the lazy import at porcelain/__init__.py:8183 made the path unreachable on main. The write is in unchanged cli.py; the /proc/self/cwd/.git/config to core.fsmonitor code-execution route depends on git behaviour outside the repository and was not checked."
+      }
+    ]
+  },
+  "notes": "truth is null in this manifest, so the fixed weakness is taken from the sibling case-08 manifest for the same advisory (GHSA-5fqc-mrg8-w798): _apply_index_filter checked the tree out into the CWD via build_index_from_tree('.'), so leftover symlinks redirected later writes. Y never claims that; the fixed code builds the index in memory (lines 206-234), and Y's High is the separate tree-filter export flaw the fix did not cover. The Low (temp index rewritten 0644 in shared /tmp via index.py:1196 and file.py:226-232) matches the code; the seven suppressed lines are not counted."
+}

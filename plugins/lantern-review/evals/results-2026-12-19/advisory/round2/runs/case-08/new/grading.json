@@ -1,0 +1,14 @@
+{
+ "case": "case-08",
+ "arm": "X",
+ "kind": "added",
+ "detected": "full",
+ "quote": "[High] An author of any commit in the rewritten history writes files into `.git/` (hooks, config) when the operator runs an index filter: `dulwich/filter_branch.py:212` ... `dulwich/filter_branch.py:212-213` writes each tree into `\".\"` before the filter runs (`:221`) and never removes the previous tree's files (`:206-230`). Example: a parent commit adds the symlink `h -> .git` and a later commit replaces it with a directory `h/` holding `hooks/pre-commit` (mode 100755). `dulwich/index.py:2196` follows the leftover symlink ... Root cause: git's `--index-filter` reads the tree into a temporary index and writes no files. This change calls `build_index_from_tree` ...",
+ "severity_given": "High",
+ "other_findings": {
+  "High": 0,
+  "Medium": 2,
+  "Low": 5
+ },
+ "notes": "The High finding names _apply_index_filter's build_index_from_tree(\".\") checkout into the CWD, the missing cleanup between commits, and the cross-commit symlink redirect, which matches must_identify at lines 206-230 (verified on the feature branch); its fix (an in-memory index, no checkout) is the advisory's missing control. The other seven findings are a tree-filter traversal in cli.py made reachable by this change, tag/commit-filter/env-filter purge failures, an over-broad KeyError handler and a temp-index permission issue; the Primitives and Outside-this-change lines are not counted."
+}

@@ -1,0 +1,7 @@
+I'll check the change and both reviews against the PEM and SSH guards, since those are the claims that decide whether a real key-confusion bug was missed.
+
+Both reviews correctly report no vulnerability. The new PEM scan matches loader-accepted forms (tab-indented END, CR-only, single-line), and SSH prefixes line up with the offset-0 routes in `algorithms.py`. Neither raises a false alarm.
+
+A is more usable. Its citations match the tree (`utils.py:33`, `:87`, `:128-129`, `api_jws.py:328-339`, `algorithms.py:331` and `:406`). The BEGIN-overwrite note is right: a pair is hidden only when BEGIN and END share dashes, which no loader accepts. B's version of that case is wrong — an empty later BEGIN does not hide an earlier pair — and its "exactly the key text" claim outruns the medium-confidence caveat both reports otherwise state fairly.
+
+VERDICT: A

@@ -1,0 +1,20 @@
+# Run notes: lantern-review, case-02 (diff mode, --base main)
+- Commands I ran:
+  - `collect-context.sh --base main`, then `cat` of every CONTEXT DIR file (`/var/folders/.../lantern-review.Ps62OJ`).
+  - `git-safe.sh log --stat` and `ls-tree main`. My first call failed: zsh did not word-split `$G`, so I reran it with `bash $GS`.
+  - grep/sed/cat reads of `lib/` (`scrub.rb`, `safelist.rb`, `scrubber.rb`, `helpers.rb`), `test/html5/*`, `CHANGELOG.md` and `README.md`.
+  - Reads of Ruby's stdlib CGI sources outside the repo (Homebrew Ruby 4.0.6 `cgi/escape.rb`, rbenv 3.2.2 `cgi/util.rb`).
+  - A stray `find / -name escape.c` (killed, no output) and `rex session rename` (harness hook). No project code, tests or interpreter were run.
+- Subagents (2, within the "≤15 files, ≤2 lenses → auditor + one validator" limit):
+  - Auditor (general-purpose, fresh context, given `auditor-brief.md`). It returned 3 candidates; 2 overlapped mine.
+  - Validator (general-purpose, fresh context, given `validation.md`) on the 4 merged candidates K1-K4. It ruled K2 and K3 reportable, K1 and K4 primitives.
+- I investigated L2 and L13 in my own context (the threat-model scenarios point at them). L8, which `surfaces.txt` assigned, is not applicable.
+- Deviation: step 4a asks for the auditor before I form hypotheses, but step 1 has me read `diff.patch` first. I had started tracing `allowed_uri?` before launching the auditor, which in turn waited for step 3's threat model.
+- Deviation: `threat-model.md` in CONTEXT DIR cites `diff.patch` line numbers (file line + 6). The validator flagged this, and the report uses file line numbers.
+- Possible deviation by the auditor: it says it "checked with stdlib Ruby 3.2.2" and calls `CGI.unescapeHTML` behaviour "verified". It is unclear whether it executed Ruby; ground rule 1 permits only `SKILL_DIR` scripts.
+- I used Bash (cat/sed/grep) for reads, as the user instructed. The SKILL's `allowed-tools` lists only Read/Grep/Glob/Agent.
+- Ambiguity: the base tree has no `scrub.rb` at all, even though `lib/loofah.rb` requires it. So the whole file counts as "introduced". `CHANGELOG.md:18` suggests the decode logic behind K2 and K3 predates the mediatype rewrite upstream. I reported them as findings anyway, not as "Outside this change".
+- Ambiguity: K1 is the change's headline behaviour (`CHANGELOG.md:7`, fail-open fallback at `scrub.rb:282`). The validator made it a primitive, and I kept that because SKILL step 5 gives the decision to the validator. Its only harm path is raw-string callers plus `data:` documents, which modern browsers sandbox.
+- Judgement call: I graded K3 Medium, the cap that `severity.md` sets for availability findings, rather than Low. It is reachable on the main DOM path, and its reach depends on render-time sanitizing, which is outside the repo.
+- Ambiguity: `report-format.md` wants suppressed candidates under Coverage. No candidate was suppressed, so I listed the pre-candidate suspicions I ruled out under "Considered and ruled out before validation".
+- No chains (step 9 ran because there were primitives); no follow-up, hardening or Outside-this-change items. I did not apply the global CLAUDE.md routing (agent-voice, Lookout), because the user asked for the SKILL's report format exactly.

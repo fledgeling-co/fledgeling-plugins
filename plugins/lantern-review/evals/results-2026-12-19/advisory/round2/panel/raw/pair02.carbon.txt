@@ -1,0 +1,3 @@
+Both reports identify valid vulnerabilities in the diff while missing key DOM-reachable flaws found by the other: A catches the UTF-8 surrogate exception in `allowed_uri?`, whereas B catches quote-smuggling CSS injections and quadratic regexes in `scrub_css` and `scrub_attributes`. Both avoid false alarms—though A better calibrates `data:` fallback severity—provide accurate locations and actionable fixes, and honestly state unexecuted runtime assumptions.
+
+VERDICT: TIE

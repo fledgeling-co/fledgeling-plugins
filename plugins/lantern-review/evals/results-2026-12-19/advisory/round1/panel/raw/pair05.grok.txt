@@ -1,0 +1,7 @@
+I'll compare both reviews against the Discord change and check the claims that depend on surrounding code.
+
+Both reports catch the two real defects: `provideTrustedEmail` with no Discord `verified` check (takeover and pre-hijack), and the default email-sync path that a `suggestions()` fix leaves open. Avatar URL, payload storage, and PKCE-off stay off the finding list.
+
+A is better. Its critical path stays on unverified mail and accounts not already linked. B’s title says “verified or not,” which is the intended auto-link that B’s own fix and test still allow. A’s grade-changers (library may withhold unverified mail, `changeEmail` may clear confirmation, 2FA) match what this diff cannot prove; B states password-reset takeover as fact. A’s throw matches the cited GitHub check; B’s `suggestEmail` fallback is the better call, but the mis-scoped headline outweighs it. Both disclose one-file scope and missing `vendor/`. A also overclaims that this file makes every provider route load.
+
+VERDICT: A

@@ -1,0 +1,5 @@
+I'll check the cited line numbers and attack paths against the transport code before comparing the two reviews.
+
+Both reports trace the real bypass: an id-less method with an unknown session id makes `validate_session_request` return true, the notification branch skips the live-session check, and dispatch reaches the shared server. A reports the unbounded `queue.pop`, which pins a worker while the caller refreshes idle time; that wait has no deadline. B misses it and rates filling the 10_000-session cap as Medium, though the file documents 503-at-cap as the chosen trade-off. Shared findings (unbounded body, writes under the mutex, shared log level) match the code, with usable fixes. A’s High fits the validator as the ownership seam; B calls that bug Medium. B is clearer that Puma defaults were unread. A still states grade conditions and what it suppressed.
+
+VERDICT: A

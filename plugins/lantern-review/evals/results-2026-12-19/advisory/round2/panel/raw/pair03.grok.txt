@@ -1,0 +1,5 @@
+B reports a real encapsulation bypass. The 404 router is built with find-my-way defaults, so a prefixed catch-all (`/api/*`, line 156) stays case-sensitive. `/API/unknown` misses it, hits root `/*`, and skips that scope’s 404 hooks, while the main router still matches real routes. That is a 401-vs-404 oracle when `caseSensitive` is false. Lines, path, and the fix (pass the matching options) match the diff. Low is fair: non-default options, and the protected resource is not returned. B says defaults were recalled, not run.
+
+A notes the same missing options but files nothing, so there is no attack path or fix. Its querystringParser note is rightly not a finding. Both are honest about scope, suppressions, and the prototype GHSA fix.
+
+VERDICT: B

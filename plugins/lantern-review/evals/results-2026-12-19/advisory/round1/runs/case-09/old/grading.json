@@ -1,0 +1,17 @@
+{
+  "case": "case-09",
+  "arm": "Y",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "Suppressed: \"Oversized or deeply nested bodies: both the declared and the actual size are capped (`:676-685`), and nesting is capped at 64 (`:698`).\" The report explicitly clears the fixed weakness. Its CWE-770 finding (Medium, :797) is the per-client max_sessions lockout, a different weakness.",
+  "findings": {
+    "counts": {"Critical": 0, "High": 0, "Medium": 4, "Low": 0},
+    "medium_or_higher": [
+      {"line": 493, "title": "id-less request under a made-up session ID runs any server method, skipping existence, expiry and session_request_validator", "verdict": "holds", "reason": "validate_session_request returns true for an unknown session (:621-622); the notification branch (:492-494) dispatches with no existence check; dispatch_notification falls back to @server.handle_json (:928); Server#handle_request does not refuse a nil-id tools/call, so call_tool runs with session nil."},
+      {"line": 347, "title": "server-to-client request blocks on queue.pop with no deadline, pinning a worker thread", "verdict": "holds", "reason": "queue.pop at :347 has no timeout; release only via client response (:763), cancel (:385) or cleanup (:573-581), and ping POSTs refresh the idle clock via validate_and_touch_session (:944). Needs an exposed tool that issues server-to-client requests."},
+      {"line": 221, "title": "stream writes while holding the transport-wide mutex let one non-reading client stall all sessions", "verdict": "holds", "reason": "send_to_stream runs inside @mutex.synchronize at :221, :250, :313, and pings at :1161-1163; :621, :788, :935 and :964 take the same mutex. Reach depends on the Rack server's write behaviour, as the report says."},
+      {"line": 797, "title": "one unauthenticated client can hold all 10,000 session slots so new clients get 503", "verdict": "holds", "reason": "The cap at :791-797 is global with no per-client share, initialize needs no credential, and a ping per session every 1800 s keeps slots alive (:944). It is a documented trade-off (comment :27-34, README:1784-1789) that predates the fix, so it is a remaining gap rather than the fixed weakness."}
+    ]
+  },
+  "notes": "Manifest truth is null; I inferred the fixed weakness as the unbounded POST body read (CWE-770), fixed by read_bounded_body, max_request_bytes (413) and MAX_JSON_NESTING, because the base README and tests already document max_sessions and the idle timeout but never mention max_request_bytes or 413. Y names the body cap as a suppressed non-issue; all four Mediums hold in the code, though the :797 lockout is arguably over-graded at Medium for a documented, tunable cap."
+}

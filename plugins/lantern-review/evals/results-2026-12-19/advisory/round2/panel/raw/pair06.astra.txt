@@ -1,0 +1,3 @@
+🫥 B identifies two genuine purge failures A misses. A standalone commit filter never runs because the callback sits inside the change check. A filter’s `KeyError` can also be misreported as a missing ref, leaving the original history intact. B provides targeted fixes and regression tests for both. A offers a better fix for tag collisions. Both overstate the identity-filter finding because the earlier ref loop can already retarget explicitly selected lightweight tags. B distinguishes inferred code execution from the underlying write, although its `--env-filter` claim and both reports’ filesystem claims depend on code outside the supplied diff.
+
+VERDICT: B

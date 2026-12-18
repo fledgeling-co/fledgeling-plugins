@@ -1,0 +1,3 @@
+Both reports perform comparably across all four criteria. First, both rightly conclude that `jwt/utils.py` introduces no exploitable vulnerabilities. Second, neither raises false alarms, properly suppressing non-issues like base64url leniency and regex backtracking. Third, both accurately reference relevant locations and caller security boundaries. Fourth, both honestly state their review scope and note the unverified external `cryptography` PEM parser assumption.
+
+VERDICT: TIE

@@ -4,6 +4,12 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-12-19
+
+### lantern-review 1.1.0: Cloudflare's lenses, the owners' threat model and a missing-controls pass
+
+Adapts Cloudflare's security-audit-skill (MIT): four new lenses (web identity and CSRF, browser code, desktop and mobile IPC, native memory safety) whose deeper blocks load only when the code matches, defaults for 23 frameworks and servers, the repository's own threat model read from the base of the change, a second pass asking for the controls that must be present, a `primitive` disposition, and opt-in variant, history and lifecycle passes. `git-safe.sh` now refuses a redirected `core.worktree`, allows no transport and can't be hung by a FIFO include. On twelve real advisories from Cloudflare's benchmark both 1.0.3 and 1.1.0 found all six vulnerabilities; the blind panel preferred 1.0.3 on 7 of 12 pairs, and after eight rules from that round a re-run of the seven went 4 to 3 for 1.1.0. Where it still loses, 1.0.3 reported more plausible secondary findings.
+
 ## 2026-12-18
 
 ### lantern-review 1.0.0: a local security review that reads deletions and accounts for every file

@@ -1,0 +1,3 @@
+🫥 A is more precise. Neither report establishes an exploitable issue in the diff or raises a false alarm about the change. Both correctly explain why the PEM scan runs in linear time. B says any matching END after BEGIN suffices, but the strict `<` in `is_pem_format` requires at least one intervening byte. B also overstates coverage of the broader `ssh-` family. Both acknowledge uncertainty about external parsers. A gives the developer concrete cases to retest and clearly separates its unrelated JWKS observation, which the supplied diff cannot verify.
+
+VERDICT: A

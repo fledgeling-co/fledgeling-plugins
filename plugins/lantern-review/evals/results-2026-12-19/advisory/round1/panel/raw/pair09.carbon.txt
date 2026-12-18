@@ -1,0 +1,3 @@
+Both reports find the same four real issues: id-less POSTs bypassing session checks and `session_request_validator` (`:492`, `:622`), SSE writes under `@mutex` (`:221`, `:1163`), unbounded `queue.pop` waits (`:347`), and global session-cap exhaustion (`:797`). Neither raises false alarms, though B better grades the documented 503 cap trade-off (`:27-34`) as Low and separates non-exploitable primitives. B is far more accurate on remediation: A's fix makes `validate_session_request` return `false` for unknown IDs, hitting `:488` first to return 403 instead of 404 on unknown POSTs and failing A's own test, whereas B's `validate_and_touch_session` fix preserves 404s. Both honestly state Rack unknowns; B also isolates unmeasured bignum parse cost.
+
+VERDICT: B

@@ -1,0 +1,9 @@
+🫥 Both reports land the same core Medium: the `verified` gate at `Discord.php:73` covers registration only, while the per-login email sync takes `getEmail()` unchecked. Both propose the same workable fix and test, and both flag the suggested-email auto-link as follow-up.
+
+Report A treats the victim-side auto-link as an unproven grade-changer. Report B asserts it as path step 5 while listing it as unsettled elsewhere.
+
+Report B adds a log-reader/PKCE chain behind a default-off setting, plus Medium-graded open-redirect and cache-growth claims outside the change. These are speculative and dilute the report. Report A places PKCE and logging as hardening and outside-scope notes, which is better calibrated.
+
+I judged from the diff alone, so neither report's out-of-diff citations were checked.
+
+VERDICT: A

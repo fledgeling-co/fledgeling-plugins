@@ -1,0 +1,5 @@
+🫥 Both reports find the two real issues, with matching attack paths and fixes: the index filter checking trees out into the cwd through a planted symlink, and the tree-filter path escape in the CLI callback. I judged from the diff alone; the cited `cli.py` and `index.py` lines were not available to check.
+
+A is better calibrated. It grades the tree-filter escape Medium because delivery needs a channel without fsck, and it lists the operator-only correctness gaps as suppressed, with reasons. B promotes four of those to Low findings; only the world-readable temp index is plausibly a security issue, and the tag-collision finding concedes git behaves the same way. A's coverage section is also more specific about inputs tried.
+
+VERDICT: A

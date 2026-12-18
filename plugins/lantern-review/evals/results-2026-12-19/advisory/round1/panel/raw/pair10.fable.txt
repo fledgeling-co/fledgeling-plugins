@@ -1,0 +1,7 @@
+🫥 Both reports find the one High issue, the tree-filter path traversal through `cli.py:6361`, with matching attack paths and workable fixes, and both report the 0644 temp index as Low.
+
+B adds three Lows that check out against the code: tags are retargeted only when renamed (`:489`, `:516`), a dropped root is never recorded (`:365`), and the commit filter runs only inside the change test (`:326`). These are purge failures with no attacker, so they sit on the line between bug and vulnerability, but B grades them Low and states the conditions. A noticed the tag gap and suppressed it.
+
+A is tighter and has no arguable alarms. Both are honest about coverage and limits. B gives the developer more real defects to fix.
+
+VERDICT: B

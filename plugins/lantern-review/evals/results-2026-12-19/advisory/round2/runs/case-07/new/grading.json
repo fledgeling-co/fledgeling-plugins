@@ -1,0 +1,5 @@
+{"case": "case-07", "arm": "X", "kind": "added", "detected": "full",
+ "quote": "[Medium] An anonymous client can exhaust the server process's memory with an oversized POST body, which is read and parsed twice before any session check: `lib/mcp/server/transports/streamable_http_transport.rb:422` ... `streamable_http_transport.rb:422`: `request.body.read` loads the whole body into one String, with no limit, before the session check at `:442`. ... `streamable_http_transport.rb:426` → `:649` parses it.",
+ "severity_given": "Medium",
+ "other_findings": {"High": 0, "Medium": 3, "Low": 1},
+ "notes": "The third finding names handle_post's unbounded request.body.read at :422 and the JSON.parse in parse_request_body at :649, ahead of the session check, as CWE-770 memory exhaustion, which matches must_identify in place and mechanism (the code at 414-426 and 648-650 confirms it). It is rated Medium against the advisory's high. The other findings are an id-less tools/call session bypass, session-cap exhaustion and an SSE write under the mutex (all Medium), plus a shared log level (Low). The two primitives are not counted."}

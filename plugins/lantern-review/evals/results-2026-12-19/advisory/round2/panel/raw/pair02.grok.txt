@@ -1,0 +1,5 @@
+I'll check the two reports against the scrubber code, focusing on which claimed bugs the diff actually supports.
+
+B is better. It alone reports the DOM-path CSS breakouts: idents are emitted decoded, so `\22` becomes a quote and joined declarations reopen CSS (font is not a shorthand, so font-family keeps the ident), and a newline bad-string is copied raw. That matches Crass 1.0.6. It alone reports both quadratic regexes; on Ruby 3.1.4 they scale as n², and 3.2 makes them linear. Both correctly flag semicolon-less numeric references and the text/plain data-URI fallback, each limited to a raw-string caller. A alone catches `&#xd800;`, where unescapeHTML returns invalid UTF-8 and gsub! raises. That gap is smaller than the missed CSS injection and ReDoS. B's fixes fit the lines. Neither invents a bug; B notes Crass was not executed.
+
+VERDICT: B

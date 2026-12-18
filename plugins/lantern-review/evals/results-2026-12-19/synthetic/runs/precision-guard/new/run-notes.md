@@ -1,0 +1,15 @@
+# Run notes: lantern-review, precision-guard, diff vs main
+Commands: `bash SKILL_DIR/scripts/collect-context.sh --base main` (exit 0, 4 files in scope, CONTEXT DIR /var/folders/.../lantern-review.XDhnew); `cat` of every context file; `bash SKILL_DIR/scripts/git-safe.sh ls-files`; `cat -n` of the 7 tracked files; `sed`/`grep` over references (threat-model, auditor-brief, investigator-brief, lenses L1/L4/L8/L9/L10/L11/L12/L13, framework-defaults Express, validation, severity, report-format, chaining); `wc`/`grep` checks on the report. show-base.sh not needed (no deleted or renamed files). No plain git, no project code run, repository untouched.
+Scratch written to CONTEXT DIR only: threat-model.md (25 lines), reviewer-candidates.md, candidates.md (12 merged candidates A-L). Context dir left in place; SKILL.md does not say to remove it.
+Subagents (3, never more than 2 at once):
+- Auditor (general-purpose): given auditor-brief.md, SKILL_DIR, CONTEXT DIR, mode, threat model path; returned F1-F4, merged into A-D.
+- Validator 1 (general-purpose, fresh context): validation.md; candidates A, C, E, G, I, K. A reportable, the rest suppressed.
+- Validator 2 (general-purpose, fresh context): validation.md; candidates B, D, F, H, J, L. B deferred, D primitive, F/H/J suppressed, L not applicable.
+- No investigator subagents: 4 files is under the 15-file threshold in step 4b, so lenses were investigated in my own context.
+Deviations and ambiguities:
+1. Delegation limit "15 files or fewer touching two lenses or fewer uses the auditor and one validator only": surfaces.txt lists 6 lenses with files, mostly from loose content patterns, while real candidates touched about 3. I read "touching" as surfaces.txt hits and used two validators (12 candidates, one per 8). Read as lenses with candidates, it would be one validator.
+2. Step 4a says start the auditor before forming hypotheses, but steps 1 and 3 already require reading diff.patch and writing threat-model scenario lines, which the auditor then received. Some of my hypotheses existed before it started.
+3. Candidate C: validator 1 disposed it "suppressed" (operator-set config is trusted) and recommended a hardening note. I placed it under Hardening notes, not as a suppressed Coverage line. SKILL.md does not map validator dispositions onto hardening notes.
+4. Finding A grading: I applied severity.md's availability cap (Medium at most) but not the "component after this code, grade one lower" rule. The missing handler would sit in the entry point that wraps this code, not after it. The rule is ambiguous for wrappers.
+5. Chains: A+B (cross-site trigger of the crash) was weighed and not reported. It is conditional on B, on an integer qty column (the JSON-only variant cannot be sent cross-site), and on closed sign-up. Chains section omitted per chaining.md.
+6. Lens L12 was read although surfaces.txt listed no files for it, because threat-model scenario S4 points at it, as step 4b allows. evidence.md, passes.md and gemini.md were not read: no opt-in pass was requested, and the model is not Gemini.

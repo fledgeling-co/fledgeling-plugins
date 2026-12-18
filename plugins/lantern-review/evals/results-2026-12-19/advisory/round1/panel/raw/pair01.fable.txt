@@ -1,0 +1,6 @@
+🫥 1. Real issues: I found no exploitable flaw in the change. The new marker scan is at least as broad as a newline-anchored check, and prefix-only `is_ssh_key` matches the prefix tests both reports cite in the loaders. Both correctly report no findings.
+2. False alarms: A adds a speculative out-of-scope `PyJWKSet` robustness note that it concedes the repository does not support; B adds nothing.
+3. Accuracy: B alone analyses the new logic's one quirk (only the latest BEGIN per label is kept) and correctly dismisses it. A lists more inputs tried. Neither report's caller line numbers can be checked from the diff.
+4. Honesty: both disclose that cryptography's PEM parser is outside the repository; B also ties its confidence to the allowed version range.
+
+VERDICT: B

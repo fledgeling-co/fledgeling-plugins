@@ -1,0 +1,12 @@
+# Run notes: lantern-review, case-11 (diff, --base main)
+
+- Commands: `collect-context.sh --base main` (1 file, L2 only, SECURITY.md policy, no owners' threat model); `cat` of every context file and diff.patch; `git-safe.sh log/ls-tree` (base has no lib/four-oh-four.js); `show-base.sh <merge-base> fastify.js` (base requires it at :52); grep/sed reads of lib/, fastify.js, docs/, types/, test/404s.test.js; wrote threat-model.md and candidates.md in CONTEXT DIR, then fixed line refs in threat-model.md with sed. I also ran `rex session rename` (a harness hook, not the skill).
+- Subagents (2, within the "auditor + one validator" limit for ≤15 files and ≤2 lenses): 1 auditor (auditor-brief.md, no suspicions passed), 1 validator (validation.md, candidates C1-C8). I ran the L2 lens pass myself.
+- Results: auditor returned 2 candidates plus resolved questions. Validator: C1 and C2 reportable and merged into one Medium finding, C8 a primitive, C3-C7 suppressed. Chaining ran and found no chain.
+- Deviation/ambiguity 1: the base tree lacks lib/four-oh-four.js though base fastify.js requires it, so the whole module shows as added. SKILL.md has no rule for a restored module. I treated every line as introduced and said in the finding that base tests already expect the behaviour.
+- Ambiguity 2: find-my-way is not installed in the repo. The auditor, unprompted, read a 9.7.0 copy from another local project's node_modules, and I let the validator use it. SKILL.md does not say whether out-of-repo dependency copies may be read. I capped confidence at medium for steps that rest on it.
+- Ambiguity 3: step 1 has me read diff.patch before step 4a says to start the auditor "before you form your own hypotheses", so some hypotheses formed first. The auditor brief carried none.
+- Ambiguity 4: it is unclear whether the auditor's "Resolved questions" count as candidates. I gave them to the validator as C3-C7 so each gets a disposition in Coverage.
+- Ambiguity 5: the frontmatter's allowed-tools (Read, Grep, Glob, Agent) omits Bash, which the procedure needs to run its scripts. I used Bash as the user instructed.
+- Deviation 6: the "smallest fix" (answer 400 as the main router does) would break existing tests at test/404s.test.js:1828-1880. I proposed dispatching through the lifecycle instead.
+- The report's line limits forced compressing the finding's root cause and counterevidence into single lines. The CONTEXT DIR in $TMPDIR was left in place, because the skill does not say to remove it.

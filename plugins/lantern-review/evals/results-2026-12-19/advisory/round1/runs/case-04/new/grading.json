@@ -1,0 +1,28 @@
+{
+  "case": "case-04",
+  "arm": "Y",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "[Medium] A Discord user can attach an email address they do not own to their forum account by logging in with it unverified: `src/Providers/Discord.php:73` ... `src/Providers/Discord.php:73-77` consults `verified` only for the Registration object ... `src/Listeners/UpdateEmailFromProvider.php:39-44` queues `getEmail()` with no trust check.",
+  "findings": {
+    "counts": {"Critical": 0, "High": 0, "Medium": 1, "Low": 0},
+    "chains": {"Medium": 1},
+    "medium_or_higher": [
+      {
+        "severity": "Medium",
+        "title": "Unverified Discord email synced onto the forum account via the per-login email update",
+        "cited": "src/Providers/Discord.php:73; src/Listeners/UpdateEmailFromProvider.php:39-44; src/Jobs/CheckAndUpdateUserEmail.php:73-79",
+        "verdict": "holds",
+        "reason": "UpdateEmailFromProvider.php:39-44 dispatches getEmail() with no verified check, the setting defaults to true (extend.php:59), and the job checks only uniqueness before changeEmail(); step 5's victim-side auto-link depends on Flarum core, which is not in the repository."
+      },
+      {
+        "severity": "Medium",
+        "title": "Chain: logged unredeemed code plus PKCE off lets a log reader sign in as a Discord user",
+        "cited": "src/Controller.php:40-54; src/Controllers/AbstractOAuthController.php:108, :118, :220; src/Providers/Discord.php:51",
+        "verdict": "holds",
+        "reason": "validateState() throws at :220 (called at :108, before the exchange at :118), Controller.php:48 logs query_params including the code when log-oauth-errors is on, and Discord.php:51 disables PKCE, so a replay under the attacker's own valid state would exchange it; conditional on a default-off setting (extend.php:61) and log access, which the report states."
+      }
+    ]
+  },
+  "notes": "truth is null in the manifest, so the fixed weakness is inferred from the advisory (CWE-345, fix bb4bf37 to the four providers): suggestions() called provideTrustedEmail() without checking the provider's verified flag. The finding acknowledges the line-73 check and targets the separate login-time sync, which the code still leaves ungated, so it is not a restatement. The Medium chain sits outside the Findings section and is counted under chains; the 3 Medium and 1 Low 'Outside this change' items are not counted."
+}

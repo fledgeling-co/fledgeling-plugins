@@ -32,6 +32,10 @@ what it adds; it covers config-enforced access rules, CI, and agent and LLM surf
 it accounts for every file it was asked to cover, so a clean report means the files were
 read.
 
+The frontmatter's `allowed-tools` lists the tools that run without a permission prompt. It
+does not forbid others: run the scripts in `SKILL_DIR/scripts` with Bash as the procedure
+says, and let the harness ask when it needs to.
+
 `SKILL_DIR` below is the directory that contains this file. Claude Code prints it as the
 skill's base directory; in Codex, agy, Grok and Muse it is the directory you read this file
 from.

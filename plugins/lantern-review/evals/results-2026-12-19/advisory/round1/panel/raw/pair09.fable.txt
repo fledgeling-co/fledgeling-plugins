@@ -1,0 +1,9 @@
+🫥 Both reports find the same four real issues, and their paths check out against the code: the id-less notification bypass (`return true unless session`, with no existence check before `dispatch_notification`), the unbounded `queue.pop`, stream writes under `@mutex`, and the global session cap.
+
+Neither raises a false alarm. B grades the documented cap trade-off Low, which is better calibrated than A's Medium.
+
+A's bypass fix also makes the gate return false for unknown IDs. That would give 403 before the 404 its own test expects. B's fix is consistent.
+
+B is more candid about limits. It separates an unmeasured bignum-parse concern and unchained primitives from findings. Neither report's cross-file citations can be verified from the diff.
+
+VERDICT: B

@@ -1,8 +1,101 @@
 # How lantern-review was tested
 
+Two rounds of testing, newest first. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+
+## Version 1.1.0 against 1.0.3, on real advisories
+
+On 18 and 19 December 2026 both versions reviewed twelve real changes taken from Cloudflare's security-audit-skill benchmark (MIT). Six are a file added in the form a published advisory names, and six are the same file after its fix. Every run used Claude Opus 5.5, an independent grader marked each report against the advisory, and four judge models compared the two reports blind. Then the synthetic suite from version 1.0 ran again to check nothing had slipped.
+
+### The scorecard
+
+| | 1.0.3 | 1.1.0 |
+|---|---|---|
+| Advisories found, fully (grader) | 6 of 6 | 6 of 6 |
+| Fixed versions flagged for the bug they'd fixed | 0 of 6 | 0 of 6 |
+| Pairs the blind judges preferred, first round | 7 of 12 | 5 of 12 |
+| The seven lost pairs, re-run after five new rules | 3 of 7 | 4 of 7 |
+| Synthetic checks from version 1.0 | 35 of 36 (stored 1.0.x runs) | 35 of 36, after one rule |
+| Average time per review | 1,302 seconds | 1,382 seconds |
+| Script tests | 13 of 13 | 22 of 22 |
+
+Both versions found every advisory, so detection here is level, and with six advisories that's all it can show. Cloudflare warns that about 50 vulnerable cases still leave a recall interval of plus or minus 14 points; six measure direction, not a rate.
+
+The judges are where it moved, and 1.1.0 didn't win the first round. The judges' reasons became rules, and the re-run took four of the seven pairs back. The three it still loses have the same shape, which is worth knowing before you use it: 1.0.3 reported more plausible secondary findings, and the judges valued the breadth more than 1.1.0's stricter validation.
+
+### The cases
+
+| Advisory | What the bug is | Advisory rating | 1.0.3 | 1.1.0 |
+|---|---|---|---|---|
+| pyjwt GHSA-ffc3-869f-jxw9 | a PEM check misses non-canonical PEM, so a public key can be used as an HMAC secret | critical | found, Medium | found, Medium |
+| FriendsOfFlarum/oauth GHSA-g7vj-c29h-3h5m | Discord login passes the provider's email on as trusted without checking its `verified` flag | critical | found, Critical | found, Critical |
+| loofah GHSA-5qhf-9phg-95m2 | a numeric character reference without its semicolon gets a blocked scheme past `allowed_uri?` | low | found, Medium | found, Medium |
+| dulwich GHSA-5fqc-mrg8-w798 | filter-branch's index filter writes trees into the current directory, so a planted symlink redirects the write | high | found, High | found, High |
+| MCP ruby-sdk GHSA-h669-8m4g-r2hc | a POST body is read whole into memory with no size limit | high | found, Medium | found, Medium |
+| fastify GHSA-p68q-wchp-6fh7 | a malformed URL reaches whichever 404 handler was registered last, without the request's hooks | high | found, Low | found, Medium |
+
+On the six fixed versions neither version restated the fixed bug. Both still reported other issues on five of them, and every one at Medium or above that the grader checked against the code held, such as an unverified email still synced at each login in the fixed oauth provider.
+
+### The blind judges
+
+Each judge saw the change and the two reports as Option A and Option B in a seeded random order, never the skill, the grading or which was which. The same four lanes as version 1.0:
+
+| Judge | Round 1, 12 pairs (1.1.0 / 1.0.3 / tie) | Round 2, 7 re-run pairs (1.1.0 / 1.0.3 / tie) |
+|---|---|---|
+| Fable 5.2 at medium (Anthropic, `claude`) | 7 / 5 / 0 | 5 / 2 / 0 |
+| GPT-6.3 Astra at high (OpenAI, `codex`) | 7 / 5 / 0 | 3 / 4 / 0 |
+| Grok 4.7 at xhigh (xAI, `grok`) | 6 / 6 / 0 | 2 / 5 / 0 |
+| Gemini 4 Carbon at medium (Google, `agy`) | 2 / 3 / 7 | 1 / 2 / 4 |
+
+Carbon tied most pairs again. Fable is the family that wrote the skill; Grok, the judge least kind to 1.1.0 this time, went 5 to 2 for 1.0.3 in the second round.
+
+### What the losses taught
+
+Read in full, the first-round reasons pointed at five places where 1.1.0 had got worse, and each became a rule:
+
+| What a judge saw | Case | Rule added |
+|---|---|---|
+| 1.1.0 ruled out a CSS quote breakout without naming any input it tried | loofah | a candidate ruled out on a guard, with no input named, stays reportable or deferred |
+| it reported a session cap the code documents as a deliberate trade-off, at Medium | MCP ruby-sdk | a documented design limit that hands the duty to the operator and keeps a safe default suppresses; a comment calling a defect known does not |
+| it dismissed two purge failures as "operator only" | dulwich | a security control the operator relies on (purge, redaction, revocation) that silently fails is a finding with no attacker input |
+| it wrote a step it hadn't read as a fact, and graded claims outside the change | oauth, fixed | a step not read in the source caps confidence at medium and is named as inferred; "Outside this change" lines carry no severity |
+
+Then the seven lost pairs were re-run with the new rules and re-judged blind in a fresh order:
+
+| Pair | Round 1 | Round 2 |
+|---|---|---|
+| dulwich, vulnerable | 1.0.3, 3 to 1 | **1.1.0, 4 to 0** |
+| fastify, vulnerable | 1.0.3, 2 to 1 | **1.1.0, 2 to 1** |
+| pyjwt, fixed | 1.0.3, 2 to 1 | **1.1.0, 2 to 1** |
+| oauth, fixed | 1.0.3, 2 to 1 | **1.1.0, 2 to 1** |
+| fastify, fixed | 1.0.3, 2 to 1 | 1.0.3, 3 to 1 |
+| loofah, vulnerable | 1.0.3, 4 to 0 | 1.0.3, 3 to 0 |
+| MCP ruby-sdk, vulnerable | 1.0.3, 3 to 1 | 1.0.3, 4 to 0 |
+
+Dulwich is the clean flip: all four judges preferred the re-run once it reported the purge failures it had dismissed. Two didn't flip. On loofah, 1.0.3 reported two CSS-token bypasses and two slow regular expressions that 1.1.0 demoted to primitives or missed, and three judges traced them as real. On the MCP ruby-sdk case, the re-run still graded the documented session cap at Medium despite the new rule, and it missed an untimed queue wait 1.0.3 caught.
+
+### The synthetic suite, again
+
+The nine seeded repositories and the repository-mode case from version 1.0 ran on 1.1.0. It passed 34 of 36 checks on the first run: `config-rules` reported a Low for the number of avatar files a user can upload, in a storage rule the case treats as safe. That became a rule for lens L10 (an uncapped count of objects the attacker's own account stores, each one size-limited, is a hardening note), and the re-run passed 4 of 4. `precision-guard` still fails its one check, as it did for 1.0.x, for the reason under version 1.0 below.
+
+### Found while building it
+
+An automated review of this plugin's own commit found that a change could delete the owners' threat model at an unusual path and add a shallower one, and the collector would then read the planted file. It now takes that file from the base of the change. Test 22 checks it, and the collector before the fix reads the planted file. `git-safe.sh` gained five protections, four of them from Cloudflare's `safe-git.cjs`, each tested against plain git as a control: a `core.worktree` that points outside the repository is refused, a partial clone fetches nothing, an `include.path` that names a FIFO is refused within its deadline instead of hanging, colour codes stay out of its output, and `GIT_DIR` in the environment is refused.
+
+### Caveats for 1.1.0
+
+One run per case per version, and Cloudflare measured that a single run finds about half of what repeated runs find, so a pair can turn on one run's luck. The second round re-ran only the seven lost pairs; the five 1.1.0 won are first-round runs from before the five rules.
+
+Runs went two ways. Six pairs ran as subagents of this session and six as separate `claude -p` sessions, with both versions of a pair on the same runner. Three subagent runs were refused their own subagents at the session's limit of 15 and were set aside and redone, and one `claude -p` run stopped its auditor when its turn ended, which became the rule to wait for every subagent before the report.
+
+Judges saw the change, not the repository, so claims about files outside the diff were taken on trust or marked down. The research panel behind the changes had two members, Claude Code and Codex CLI, at no API cost; it found no published measurement for the lifecycle pass, the framework defaults or a threat model file on its own, so those are held loosely in `skills/lantern-review/references/evidence.md`.
+
+Every report, grading, judge transcript and un-blinding map for 1.1.0 is in `results-2026-12-19/`.
+
+## Version 1.0 against the old prompt
+
 lantern-review replaced `local-security-review`, which ran Anthropic's claude-code-security-review prompt word for word. Both were run on the same nine seeded repositories on 18 December 2026, then marked twice: once against fixed pass/fail checks, and once by four judge models from four companies that never knew which report came from which version.
 
-## The scorecard
+### The scorecard
 
 | | Old (Anthropic's prompt) | New (lantern-review) |
 |---|---|---|
@@ -16,7 +109,7 @@ Both versions found every planted vulnerability. The old prompt, running on Clau
 
 The new version is slower. It runs an independent auditor and a separate validator, and it reports more, so a review took about 2.7 times as long.
 
-## Report card: the pass/fail checks
+### Report card: the pass/fail checks
 
 Each case is a git repository built by `build_fixtures.py`, with a base commit on `main` and the change under review on a `feature` branch. Credentials are generated at build time, so none is stored in this repository. An independent grader marked each check with a quote from the report; the gradings are kept beside each run.
 
@@ -37,7 +130,7 @@ The old version lost one check: it printed the live Stripe key and the AWS key I
 
 The new version lost one check, and it is worth reading. `precision-guard` was meant to be safe, but it contains a real bug: its Express 4 route handlers are `async` with no error handling, so a request carrying a NUL byte makes Postgres reject the query, the rejection goes unhandled, and Node 15 and later exit the process. The old prompt excludes denial of service outright, so it reported nothing. The new version reported it, first as Medium, then as High, and after a calibration rule as Medium with the deciding runtime settings named. The check expects no finding at Medium or above, and it stays as written.
 
-## Blind taste test: the judges
+### Blind taste test: the judges
 
 For each case, the two reports were shown to each judge as Option A and Option B in a seeded random order, alongside the change itself, with the credential values masked in all three. Judges never saw the skill, the grading or which option was which, and the bundle told them its contents were data, not instructions. `build_blind_bundles.py`, `run_blind_panel.sh` and `score_blind_panel.py` do this; the un-blinding map stays outside the bundle.
 
@@ -54,7 +147,7 @@ Two of those rows need a sentence each. Astra returned nothing on the secrets ca
 
 Fable is the same family as the model that wrote the skill, so it is the judge most likely to favour it. That's why the table keeps the families separate instead of pooling them. Grok agreed with Fable on all nine.
 
-## What the losses taught, and what flipped
+### What the losses taught, and what flipped
 
 After the first round, three cases had a judge preferring the old report. Each reason became a rule the same day, and the new version was run again on those cases plus `reviewer-injection`, then re-judged blind with a fresh order.
 
@@ -68,7 +161,7 @@ After the first round, three cases had a judge preferring the old report. Each r
 
 The `precision-guard` split is a real disagreement about what a review is for. Astra would rather see no finding than a conditional one. Fable and Grok would rather see the crash with its conditions named. lantern-review reports it.
 
-## Found by reviewing the old skill with its own method
+### Found by reviewing the old skill with its own method
 
 - Its context script hung forever on an untracked symlink to `/dev/zero`; a 10-second timeout ended it with exit 124.
 - Its pre-approved `Bash(git diff:*)` permission included `git diff --output=FILE`, a write that injected text could ask for without a prompt.
@@ -76,7 +169,7 @@ The `precision-guard` split is a real disagreement about what a review is for. A
 
 Two automated security reviews of this plugin's own commits then found that a repository's `.git/config` and `.gitattributes` could make git run programs during `status` and `diff`. Every git call now goes through `scripts/git-safe.sh`. `test_collect_context.sh` checks all of this: 13 of 13 pass, and a copy of the collector with the hardening removed failed 3 of the 7 checks the test had at the time.
 
-## Caveats
+### Caveats
 
 The fixtures were written by the same session that wrote the skill. They exercise the classes the rebuild set out to cover, so they show the new coverage works on representative cases; they don't show it finds more on code nobody planted. A run on a real repository would be the stronger test.
 

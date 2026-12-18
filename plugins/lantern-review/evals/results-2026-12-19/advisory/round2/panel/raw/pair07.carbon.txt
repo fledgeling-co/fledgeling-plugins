@@ -1,0 +1,3 @@
+Both reports identify the core `onRouteEvent` defect (skipped hooks, missing decorators, and unhandled errors). B avoids A's minor logging noise and avoids splitting one root cause into two findings, while A proposes a more complete prefix-aware fix. Both trace accurate paths and honestly state scope, suppressions, and external `find-my-way` verification limits, leaving neither clearly better.
+
+VERDICT: TIE

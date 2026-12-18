@@ -1,0 +1,3 @@
+Both identify the real `onRouteEvent` defect bypassing lifecycle hooks, error handling, and decorators. On false alarms, A inflates fallback logging into a vulnerability while B treats it as hardening. For accuracy, A catches the repeated-bind encapsulation bug that B's root-context fix misses, whereas B assumes unverified parametric prefixes. Both honestly note scope and unverified router behavior.
+
+VERDICT: TIE

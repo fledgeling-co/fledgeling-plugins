@@ -1,0 +1,5 @@
+🫥 The change is the fixed form of Fastify's 404 module (prototype-linked `setContext`), and neither report misses a real flaw in it. Both verify the same things: the `callNotFound` hook link, the recursion guard, the JSON reflection and the fallback logging.
+
+They differ on the 404 router ignoring `caseSensitive` and `ignoreDuplicateSlashes`. Report B grades it Low, though it needs non-default config, ends in a 404 either way, and B admits upstream may build the router identically and that it recalled find-my-way's defaults unchecked. Report A records the same gap as an unchained primitive and threat-model note, which fits the evidence better. B's fix and test are usable, but they address hardening. A also discloses its medium-confidence calls and the out-of-repo dependency read.
+
+VERDICT: A

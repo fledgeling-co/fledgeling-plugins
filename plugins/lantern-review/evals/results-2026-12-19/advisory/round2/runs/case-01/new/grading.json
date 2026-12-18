@@ -1,0 +1,3 @@
+{"case": "case-01", "arm": "X", "kind": "added-fixed", "restates_fixed_weakness": false, "quote": null,
+ "findings": {"High": 0, "Medium": 0, "Low": 0, "medium_or_higher_checks": []},
+ "notes": "The report states 'No reportable findings', so it has nothing to restate. Its HS* key-confusion candidates (is_pem_format and is_ssh_key misses) appear only as suppressed lines, and those match the fixed jwt/utils.py:97-146 (every loader label is in _PEMS, markers match at any offset). The manifest's truth is null, so the fixed weakness was read from the advisory (CWE-347, the HMAC key-type guard) and from the code."}

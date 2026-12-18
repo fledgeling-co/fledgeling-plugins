@@ -1,0 +1,3 @@
+Both reports identify valid low-severity issues in the diff while suppressing the other's: A catches unconditional fallback warning logs (`lib/four-oh-four.js:174-176`), whereas B catches omitted router normalization options (`lib/four-oh-four.js:36-40`) that can skip scoped 404 hooks. Neither raises false alarms. Both provide accurate locations, realistic preconditions, and actionable fixes, and both honestly note unverified external router internals.
+
+VERDICT: TIE

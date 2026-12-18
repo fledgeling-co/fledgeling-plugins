@@ -1,0 +1,3 @@
+🫥 B gives the developer a reproducible case that contradicts A’s claim that markers must share dashes. At `jwt/utils.py:128–129`, the strict less-than comparison also fails when the second BEGIN ends exactly where END starts. B tests that case and labels its conclusion about loader rejection as an inference. Neither report establishes an exploitable bypass or raises a false alarm. Both correctly identify the bounded regex scan. B also gives useful guidance for keeping SSH routing and the guard in sync, although its claim of exact loader equivalence exceeds the evidence. The guard checks prefixes and markers without validating key contents.
+
+VERDICT: B

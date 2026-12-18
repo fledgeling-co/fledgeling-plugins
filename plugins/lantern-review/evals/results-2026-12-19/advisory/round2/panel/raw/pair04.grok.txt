@@ -1,0 +1,9 @@
+I'll check the Discord change and the files both reports cite so the verdict rests on the code, not on either write-up.
+
+The advisory and the current 2.x docs disagree with both reports, so I'm checking the code at the merge-base they name.
+
+Both reports catch the real hole. Discord.php:73 trusts `verified` only in `suggestions()`, but a later login still syncs the raw address: UpdateEmailFromProvider.php:39 queues `CheckAndUpdateUserEmail`, which calls `changeEmail()` at line 77. That setting defaults on (extend.php:59). On an already-linked identity, `ResponseFactory::make` returns before the suggestions callback, so the new gate never runs.
+
+B traces that path and marks the core steps as inferred. A cites AbstractOAuthController.php:240-250 for every login; those lines are the account-link branch. A's follow-up treats the GitLab test, whose owner has no `confirmed_at`, as evidence that `suggestEmail` can still auto-link a member. Core matches only a provided email. B's lookalike-domain note misstates unicode collation, and both mention PKCE with no code-leak channel.
+
+VERDICT: B

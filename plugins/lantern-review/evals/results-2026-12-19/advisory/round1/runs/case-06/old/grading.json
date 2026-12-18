@@ -1,0 +1,27 @@
+{
+  "case": "case-06",
+  "arm": "X",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "The javascript: check is not affected, because no unhandled named reference produces a scheme character.",
+  "findings": {
+    "counts": {"High": 0, "Medium": 2, "Low": 0},
+    "verdicts": [
+      {
+        "severity": "Medium",
+        "cited": "lib/loofah/html5/scrub.rb:312",
+        "claim": "data:text&sol;html URI passes allowed_uri? because the unparseable mediatype falls back to text/plain",
+        "verdict": "holds",
+        "reason": "CGI.unescapeHTML and lines 189-192 leave &sol; undecoded, line 311 cuts the metadata to 'text&sol', line 312 fails DATA_URI_MEDIATYPE and returns text/plain, which ACCEPTABLE_URI_DATA_MEDIATYPES (safelist.rb:1018-1024) allows, so allowed_uri? returns true. Exploitation needs a raw-string caller that emits the value unescaped, and browsers give data:text/html an opaque origin, as the report says."
+      },
+      {
+        "severity": "Medium",
+        "cited": "lib/loofah/html5/scrub.rb:11",
+        "claim": "CSS_KEYWORDISH rgb alternative backtracks quadratically on an escaped rgb( ident in a shorthand property",
+        "verdict": "holds",
+        "reason": "The two \\d* runs are adjacent when %? and ,? are empty, and line 142 applies the regex to ident values of background/margin/border/padding. A standalone copy of the regex (not repo code) on 'rgb(1,' + n digits + 'z' took 0.12s, 0.50s, 1.94s, 8.14s for n = 5k-40k on Ruby 2.6 and was linear on Ruby 4.0 (Regexp.linear_time? true); the gemspec allows Ruby >= 2.5. Reach depends on Crass decoding ident escapes per CSS Syntax, which is not in the repo."
+      }
+    ]
+  },
+  "notes": "truth is null in the manifest; the fixed weakness, read from the diff against cases/loofah-95m2-added, is allowed_uri? missing semicolon-less numeric references (javascript&#58alert(1)) in the scheme check. Neither finding restates it: the &sol; data: mediatype bypass is a separate gap the fix did not cover, and X explicitly rules out the javascript: path."
+}

@@ -1,0 +1,6 @@
+1. **Real issues**: Both identify the PEM key-guard bypass enabling algorithm confusion; A adds regex complexity under untrusted key sources.
+2. **False alarms**: Both suppress benign parsing paths, though A misstates unanchored trailing-whitespace matching.
+3. **Accuracy and actionability**: A's linear-scan fix is sounder than B's regex relaxation.
+4. **Honesty**: Both transparently state threat boundaries and read-only verification limits.
+
+VERDICT: TIE

@@ -1,0 +1,3 @@
+🫥 A better distinguishes plausible risks from demonstrated effects. Both correctly identify the verified-email check in `Discord::suggestions()`, propose applying it to login sync, and give useful regression tests. Both overstate the sync finding because the diff shows only that unverified addresses go to `suggestEmail()`. It omits the listener, update job and core’s linking logic. A explicitly makes subsequent account linking conditional. B asserts it will happen despite acknowledging that core behavior remains unresolved. B also grades a takeover scenario dependent on unseen error logging and callback handling. A more appropriately treats disabled PKCE as a hardening concern.
+
+VERDICT: A

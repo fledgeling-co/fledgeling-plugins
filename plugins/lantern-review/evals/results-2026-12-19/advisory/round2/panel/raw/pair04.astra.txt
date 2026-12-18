@@ -1,0 +1,3 @@
+🫥 A better separates the plausible email-sync bug from its possible consequences. Both correctly identify the verification check in `Discord.php` and propose a shared check with useful regression tests. The diff shows that unverified addresses go to `suggestEmail()`. It omits the login listener and job, so neither report establishes the bypass from the supplied code alone. A identifies the precise core lookup to check before ruling out auto-linking. B acknowledges missing dependencies but dismisses that risk prematurely and introduces a more speculative collation scenario. A also appropriately treats disabled PKCE as hardening given the lack of a demonstrated code leak.
+
+VERDICT: A

@@ -1,0 +1,3 @@
+🫥 B better separates what the code shows from what depends on the router. Both identify the direct call at line 73 that skips hooks, invokes the last registered handler across prefixes and ignores its return value. B also explains why a successful async handler can leave the request hanging. A’s extra finding shows unconditional warnings, but the diff establishes neither HTTP/2 reachability nor significant resource exhaustion. B discloses which router version informed its inferences. Both overstate process termination. A does give the better fix for encapsulation, since B’s root-only dispatch can still skip prefix-specific hooks.
+
+VERDICT: B

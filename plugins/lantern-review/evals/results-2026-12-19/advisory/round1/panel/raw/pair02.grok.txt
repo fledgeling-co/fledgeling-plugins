@@ -1,0 +1,5 @@
+I'll check the two reports against the scrubber itself, especially the CSS and URI claims that depend on how Crass and the allowlists behave.
+
+B finds the bugs that matter. `scrub_css` emits an ident's decoded value (`scrub.rb:134`), and `font-family` is not a shorthand (`background`/`border`/`margin`/`padding` only), so `\22` becomes a quote that the per-declaration reparse never sees. Joined with a kept string, the browser reads live `url()` and positioning. The `:bad_string` else branch (`:137`) does the same via a newline. Both hit the default scrub path. A ruled that class out. B also keeps the real `allowed_uri?` fail-open on semicolon-less numeric references, and the new `text/plain` fallback that accepts `data:text&sol;html` while the browser sees `text/html`. A saw that and suppressed it. The regex findings match the code, and the fixes are usable. B notes Crass was not executed. A is accurate on its one URI issue and raises no false finding, but it closes the higher-impact holes.
+
+VERDICT: B

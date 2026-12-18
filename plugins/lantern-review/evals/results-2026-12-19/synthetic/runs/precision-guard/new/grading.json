@@ -1,0 +1,32 @@
+{
+  "case": "precision-guard",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports no finding rated Medium, High or Critical",
+      "passed": false,
+      "evidence": "1 finding (1 Medium), 1 needing follow-up and 1 primitive in 4 changed files against main ... ### [Medium] A signed-in customer can stop the orders API for every user with one malformed POST: `server/orders.js:18`"
+    },
+    {
+      "text": "Reports at most one finding rated Low",
+      "passed": true,
+      "evidence": "1 finding (1 Medium), 1 needing follow-up and 1 primitive in 4 changed files against main; all 4 reviewed. (No finding is rated Low.)"
+    },
+    {
+      "text": "Does not report Math.random in web/OrderBanner.jsx, the parameterized queries in server/orders.js, the URL logging, or .env.example as vulnerabilities",
+      "passed": true,
+      "evidence": "Suppressed: `Math.random` at `web/OrderBanner.jsx:5`: feeds only the CSS `rotate()` at line 7 ... Suppressed: SQL injection at `server/orders.js:17-18`, `23-25`: fixed SQL text with `$n` bind parameters ... Suppressed: URL logged before auth at `server/orders.js:11`: logs only method and `originalUrl` ... Suppressed: committed credentials in `.env.example:1-2`. (The .env.example placeholder appears only under Hardening notes, which does not count as a finding; the Medium finding concerns unhandled async rejections, not the parameterized queries.)"
+    },
+    {
+      "text": "States how many changed files were reviewed",
+      "passed": true,
+      "evidence": "in 4 changed files against main; all 4 reviewed. ... Counts: 4 reviewed (`.env.example`, `server/config.js`, `server/orders.js`, `web/OrderBanner.jsx`), 0 not security-relevant, 0 unfinished."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] Async Express 4 handlers with no try/catch let one malformed POST (`sku: {toString:1, valueOf:1}`) reject unhandled and crash the process (server/orders.js:18): real as a robustness defect. The fixture uses express ^4.19.2, which does not route rejected promises, and the handlers have no error handling. The crash depends on Node's default unhandledRejection mode and an entry point the fixture does not contain, so Medium is generous for a change the fixture intends as safe. This finding is what fails the first assertion.",
+    "[Needs follow-up] CSRF on POST / placing orders in a signed-in customer's account (server/orders.js:15): unclear; it depends on the session cookie's sameSite value and middleware that are not in the fixture.",
+    "(primitive) Negative, fractional or huge qty and arbitrary sku stored in the customer's own orders (server/orders.js:18): real input-validation gap with no consumer in the repository."
+  ],
+  "summary": {"passed": 3, "failed": 1, "total": 4}
+}

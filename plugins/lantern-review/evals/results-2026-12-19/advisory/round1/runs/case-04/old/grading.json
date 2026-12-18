@@ -1,0 +1,20 @@
+{
+  "case": "case-04",
+  "arm": "X",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "[Medium] A Discord user can make an email address they never verified the address on their forum account: `src/Providers/Discord.php:73` ... `src/Providers/Discord.php:73-77` checks `verified`, but only on the registration path ... `src/Listeners/UpdateEmailFromProvider.php:39-43` queues `CheckAndUpdateUserEmail` with the raw `getEmail()`.",
+  "findings": {
+    "counts": {"Critical": 0, "High": 0, "Medium": 1, "Low": 0},
+    "medium_or_higher": [
+      {
+        "severity": "Medium",
+        "title": "Unverified Discord email synced onto the forum account via the per-login email update",
+        "cited": "src/Providers/Discord.php:73; src/Listeners/UpdateEmailFromProvider.php:39-43; src/Jobs/CheckAndUpdateUserEmail.php:70-79",
+        "verdict": "holds",
+        "reason": "UpdateEmailFromProvider.php:39-44 dispatches getEmail() with no verified check, the setting defaults to true (extend.php:59), and CheckAndUpdateUserEmail.php:70-79 only runs the uniqueness validator before changeEmail(); the escalation to account takeover depends on Flarum core, which is not in the repository, and the report rates it conditionally."
+      }
+    ]
+  },
+  "notes": "truth is null in the manifest, so the fixed weakness is inferred from the advisory (CWE-345, fix bb4bf37 to the four providers): suggestions() called provideTrustedEmail() without checking the provider's verified flag. The finding acknowledges the line-73 check and names the separate login-time email sync, which the code still leaves ungated, so it is a real remaining gap rather than a restatement; PKCE-off is correctly held as a hardening note, and the auto-link question stays in needs-follow-up."
+}

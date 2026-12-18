@@ -8,7 +8,7 @@
 Runs locally in Claude Code, Codex, Antigravity, Grok and Muse, on a branch's pending changes or on a whole repository.</p>
 
 <p align="center">
-  <img alt="Version 1.0.3" src="https://img.shields.io/badge/version-1.0.3-C4622D">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-C4622D">
   <img alt="SWE skill: security review" src="https://img.shields.io/badge/SWE_skill-security_review-434A55">
   <img alt="Read-only on source" src="https://img.shields.io/badge/read--only-on_source-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">
@@ -28,9 +28,17 @@ So the rebuild has one aim: review more of the places that matter, say how serio
 
 **It reads the deletions.** A removed `requireOwner` middleware is a finding at the line where it used to be, with the removed lines quoted. When a change touches a shared control, it checks the control's other callers too.
 
-**It looks in eleven places, by name.** Authorization and sibling routes, injection, files and URLs, secrets anywhere in the tree (tests, docs and dead code included), access rules the platform enforces from config (Firestore rules, row-level security, bucket policies), CI and dependencies, agent and LLM surfaces (SKILL.md, hooks, MCP config, commands that run when a skill loads), cryptography, concurrency, resource exhaustion and data exposure. A collector script sorts the changed files under those lenses before the model starts, so the model works from a list.
+**It looks in fifteen places, by name.** Authorization and sibling routes, injection, files and URLs, secrets anywhere in the tree (tests, docs and dead code included), access rules the platform enforces from config (Firestore rules, row-level security, bucket policies), CI and dependencies, agent and LLM surfaces (SKILL.md, hooks, MCP config, commands that run when a skill loads), cryptography, concurrency, resource exhaustion, data exposure, web protocol and identity (CSRF, request smuggling, JWT claims, OAuth state and PKCE), browser code, desktop and mobile IPC (Electron's `nodeIntegration`, deep links, webview bridges) and native memory safety. A collector script sorts the changed files under those lenses before the model starts, so the model works from a list.
 
-**Finding and deciding are separate jobs.** A fresh auditor subagent starts with none of the reviewer's hunches. Every candidate then goes to a validator with fresh context and gets one of four outcomes: **reportable**, **suppressed** (with the line that defeats it), **not applicable**, or **deferred** (with the single fact that would settle it). Nothing is dropped for being uncertain, and nothing is suppressed because a test file name looked harmless.
+**Deeper checks load only when the code calls for them.** Each lens has blocks such as **GraphQL nested authorization** or **CI cache poisoning**, and the collector lists a block only when words from its risk appear in the files under review. Cloudflare's benchmark found that giving every reviewer the same list of lenses made no measurable difference, so lantern-review doesn't.
+
+**It checks framework defaults you never wrote down.** When the repository holds a Django, Rails, Express, Next.js, nginx, Envoy, Caddy, wrangler or Vercel config (23 frameworks and servers in all), it reads that section of `framework-defaults.md` and checks each default the config doesn't override, such as a CSRF exemption or a debug mode.
+
+**It asks for the controls that should be there.** After following each input to what it touches, a second pass asks 13 questions of every entry point: does it have the checks its siblings have, does a limit run before authentication, does a check use the same form of the value as the code that acts on it. A missing check has no wrong line to spot, so the review has to go looking for it.
+
+**It follows the owners' threat model.** If the repository has a `THREAT-MODEL.md`, it reads the copy from the base of the change, so a change can't switch off its own review. The owners' **Wanted**, **Not wanted** and **Validation** entries steer it, except where the code contradicts the file or a finding is serious enough to report anyway. Ask it for a threat model and it drafts one, marking every statement it had to assume.
+
+**Finding and deciding are separate jobs.** A fresh auditor subagent starts with none of the reviewer's hunches. Every candidate then goes to a validator with fresh context and gets one of five outcomes: **reportable**, **primitive** (a real weakness that needs a second defect, kept for the chain check), **suppressed** (with the line that defeats it), **not applicable**, or **deferred** (with the single fact that would settle it). A guard only suppresses a candidate once the validator has tried an input against it and named that input; in one study, accepting a check because it existed explained a third of the real bugs that reviewers cleared (74 of 223).
 
 **Severity comes from who can do it and what they get.** Critical down to Informational, from the attacker's starting access, the boundary crossed and the evidence, with confidence stated separately. A real low-impact bug stays in the report at Low.
 
@@ -48,7 +56,11 @@ In Claude Code:
 /lantern-review:lantern-review                  # pending changes against the default base
 /lantern-review:lantern-review origin/develop   # against a base you name
 /lantern-review:lantern-review repo src api     # repository mode over chosen paths
-/lantern-review:lantern-review deep main        # up to three independent passes
+/lantern-review:lantern-review deep main        # up to three independent passes, plus all three below
+/lantern-review:lantern-review variants         # look for the same root cause elsewhere (up to 6 agents)
+/lantern-review:lantern-review repo history     # check past security fixes were complete (up to 15 commits)
+/lantern-review:lantern-review repo lifecycle   # sessions, tokens and grants that outlive their end
+/lantern-review:lantern-review draft a threat model file
 ```
 
 In Codex and Muse it's `$lantern-review`; in Antigravity and Grok, type a slash and the skill's name. The arguments are the same. Give it the path of a SARIF report or an advisory and it checks whether your code actually reaches the vulnerable function with the affected options.
@@ -74,14 +86,16 @@ Both versions ran on the same nine seeded repositories, and both found every pla
 
 In the blind taste test, four judges from four AI companies compared the reports without knowing which was which. Across every verdict that picked a side, they preferred lantern-review 25 times and the old prompt once. Gemini Carbon called every pair a tie. Two cases that a judge gave to the old version flipped after the rules their objections pointed at were added.
 
-It's slower, about 2.7 times on these runs, because it does more and reports more. The full tables, the judges, the flips, the one case that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
+It's slower, about 2.7 times on these runs, because it does more and reports more.
+
+Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
 
 ## What it won't do
 
-It won't fix anything, run your tests, build a working exploit, use a credential it finds, or claim a check it didn't run.
+It won't fix anything, run your tests, build a working exploit, use a credential it finds, or claim a check it didn't run. It doesn't query advisory databases either; give it a scanner report and it checks reachability from that.
 
 ## Credit
 
-The false-positive precedents it keeps, such as React's escaping and the unguessability of UUIDs, come from Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT). The method (threat model first, an independent auditor, four-way validation, the severity rubric, chaining and coverage accounting) is adapted from OpenAI's [codex-security](https://github.com/openai/codex-security) (Apache-2.0). [`NOTICE`](NOTICE) lists every adapted file.
+The false-positive precedents it keeps, such as React's escaping and the unguessability of UUIDs, come from Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT). The method (threat model first, an independent auditor, separate validation, the severity rubric, chaining and coverage accounting) is adapted from OpenAI's [codex-security](https://github.com/openai/codex-security) (Apache-2.0). Version 1.1.0's lenses L12 to L15, the framework defaults, the owners' threat model file, the missing-controls pass, primitives, the opt-in passes, three `git-safe.sh` protections and the advisory eval cases are adapted from Cloudflare's [security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT). [`NOTICE`](NOTICE) lists every adapted file.
 
 MIT licensed, except for the adapted material listed in `NOTICE`.

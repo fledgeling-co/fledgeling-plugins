@@ -1,0 +1,5 @@
+🫥 A gives the developer the stronger fix. Both trace how an unknown session ID skips the validator and reaches the shared server. A also removes the fallback if the session disappears between validation and dispatch. Both overstate what the diff proves about tool execution and shared logging, which depend on unseen handlers. B’s high confidence is especially hard to justify.
+
+A distinguishes one client monopolising the session pool from the deliberate decision to reject requests at capacity, and gives a regression test for rejected GETs extending session lifetime. B correctly explains why continued activity can extend a worker’s wait beyond A’s stated 31 minutes.
+
+VERDICT: A

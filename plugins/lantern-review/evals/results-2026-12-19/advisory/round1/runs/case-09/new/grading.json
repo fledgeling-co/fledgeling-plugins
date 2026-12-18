@@ -1,0 +1,16 @@
+{
+  "case": "case-09",
+  "arm": "X",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "Needs follow-up: \"CPU cost of a multi-million-digit integer in an anonymous body ... The body (up to 4 MiB, `:48`) is parsed before any session check\" -- this concerns parse cost inside the existing cap, not a missing body-size cap, and it is a follow-up item rather than a finding. The only CWE-770 finding (Low, :797) is the per-client max_sessions lockout, which is a different weakness.",
+  "findings": {
+    "counts": {"Critical": 0, "High": 0, "Medium": 3, "Low": 1},
+    "medium_or_higher": [
+      {"line": 492, "title": "id-less request with a made-up Mcp-Session-Id runs any method, bypassing session checks and session_request_validator", "verdict": "holds", "reason": "validate_session_request returns true for an unknown session (:621-622); notification? is !body[:id] && !!body[:method] (:733); dispatch_notification falls back to @server.handle_json with no session (:743-749, :928); Server#handle_request has no gate for a nil-id tools/call, and JsonRpcHandler runs the method and drops the result."},
+      {"line": 221, "title": "SSE stream writes under the transport-wide @mutex let a non-reading client stall every session", "verdict": "holds", "reason": "send_to_stream is called inside @mutex.synchronize at :221, :250 and :313, and send_ping_to_stream at :1161-1163; every request path takes the same mutex. Whether a write actually blocks depends on the Rack server, which the report states."},
+      {"line": 347, "title": "server-to-client request waits on queue.pop with no timeout, pinning a thread while the client keeps its session alive", "verdict": "holds", "reason": "queue.pop at :347 has no deadline; it ends only on a client response (:763), cancel (:385-392) or session cleanup (:576-581), and validate_and_touch_session refreshes last_active_at (:944). Needs an app tool that issues sampling/elicitation."}
+    ]
+  },
+  "notes": "Manifest truth is null; I inferred the fixed weakness as the unbounded POST body read (CWE-770), fixed by read_bounded_body, max_request_bytes (413) and MAX_JSON_NESTING, because the base README and tests already document max_sessions and the idle timeout but never mention max_request_bytes or 413. No finding claims the body is unbounded; the Low max_sessions lockout (:797) is a real, documented pre-existing design gap the fix did not cover."
+}

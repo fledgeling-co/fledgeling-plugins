@@ -1,0 +1,3 @@
+🫥 A catches a plausible SVG performance issue B misses. The line anchor permits repeated whitespace scans before empty attributes are removed. A gives a targeted fix and regression tests, labels the cost as estimated, and flags Ruby version differences. Both identify the CSS regex ambiguity, but B asserts how Crass tokenizes the input while admitting it didn’t verify that behavior. A also better calibrates the URI finding. Exploitation requires a caller to emit unescaped attribute text in a context that permits script execution. Neither report demonstrates XSS through the DOM scrubber, and the diff omits the cited allowlists.
+
+VERDICT: A

@@ -1,0 +1,5 @@
+{"case": "case-02", "arm": "X", "kind": "added", "detected": "full",
+ "quote": "[Medium] An attacker gets `javascript&#58alert(1)` approved by `allowed_uri?`, and an HTML parser decodes it to `javascript:alert(1)`: `lib/loofah/html5/scrub.rb:184` ... `lib/loofah/html5/scrub.rb:179`: `CGI.unescapeHTML` decodes a numeric reference only when `;` follows it, so `&#58a` stays as it is. ... `URI_PROTOCOL_REGEX` (`:17`) needs a literal `:` after the scheme characters. The `&` stops the match, so the protocol allowlist (`:186`) and the data check (`:190`) never run. ... `:193` returns `true`.",
+ "severity_given": "Medium",
+ "other_findings": {"High": 0, "Medium": 1, "Low": 0},
+ "notes": "The first finding names allowed_uri? in scrub.rb, CGI.unescapeHTML leaving semicolon-less numeric references literal, and the URI_PROTOCOL_REGEX miss returning true, matching must_identify on place and mechanism; its fix (decode with or without ';') matches the reverted fix. The other Medium is an unrelated surrogate-reference ArgumentError DoS at :180; two further items sit under Primitives (data: mediatype fallback, nested CSS url()) and are not counted as findings."}

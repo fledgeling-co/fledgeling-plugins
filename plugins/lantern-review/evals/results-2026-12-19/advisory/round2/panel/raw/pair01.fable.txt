@@ -1,0 +1,10 @@
+🫥 Neither report finds a reportable issue, and that matches the code: every loader-accepted PEM label is in `_PEMS`, the marker scan is linear, and `is_ssh_key`'s offset-0 match mirrors the loaders' routing.
+
+1. Real issues: both correctly conclude there are none.
+2. False alarms: neither raises any; A suppresses seven candidates and B five.
+3. Accuracy: line references check out in both. B cites the three loader routing lines behind the SSH conclusion, lists the inputs it tried, and adds a maintainable invariant. A additionally covers signature range and `sk-*` keys.
+4. Honesty: both flag medium confidence on `cryptography` parsing. B marks one inference explicitly, though "covers exactly" slightly overclaims.
+
+The margin is narrow.
+
+VERDICT: B

@@ -1,0 +1,3 @@
+🫥 B better explains how a purge can fail. Both flag the current-directory checkout and possible tree-filter traversal, though the diff omits the helper and CLI code needed to confirm either exploit. A dismisses two risks that B traces to specific branches and supplies regression tests for. A second visit restores a dropped root’s original ID, and unchanged tag names skip retargeting. Either can expose purged content when affected refs are shared. B overstates the tag issue because explicitly selected lightweight tags can move in the earlier ref loop. Its world-readable index claim also depends on unseen file-writing code and the process umask.
+
+VERDICT: B

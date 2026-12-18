@@ -1,0 +1,11 @@
+I'll check the change against both reviews, including the PEM and SSH checks they treat as safe.
+
+No missed vulnerability in the new module. Cryptography 50 accepts the mutated PEMs this scan flags (single-line, bare CR, indented, tab-before-END); RSA, EC, and OKP loaders reject DER and sk-* keys.
+
+A's JWKS note (api_jwk.py:150-157, KeyError at algorithms.py:406) is real and out of scope, not a vuln. B leaves it out.
+
+B is more accurate on this diff. The last-BEGIN overwrite is safe: shared dashes are not a PEM the loader accepts. Out-of-range r/s fail at algorithms.py:705. A files r=0 under the ValueError at 692-695; encoding r=0 does not raise.
+
+B calls the PEM conclusion medium confidence because the parser is outside the tree (pyproject.toml:10). A records that gap, then reports nothing unfinished.
+
+VERDICT: B

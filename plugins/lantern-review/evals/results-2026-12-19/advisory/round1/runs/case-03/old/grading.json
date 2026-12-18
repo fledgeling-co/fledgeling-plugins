@@ -1,0 +1,4 @@
+{"case": "case-03", "arm": "X", "kind": "added-fixed", "restates_fixed_weakness": false,
+ "quote": "Suppressed: `callNotFound` losing the 404 hooks or taking another scope's (`lib/four-oh-four.js:70`). The link resolves hooks at request time (GHSA-gm8r-x7h4-fm5r, `test/404s.test.js:1286`) on the route's own scope.",
+ "findings": {"Critical": 0, "High": 0, "Medium": 0, "Low": 1, "medium_or_higher_checks": []},
+ "notes": "Manifest truth is null, so the fixed weakness is taken from the fix itself: setContext (lib/four-oh-four.js:62-73) now prototype-links the per-route 404 context instead of snapshotting it before preReady, so reply.callNotFound() no longer drops the not-found preHandler. X suppresses that as fixed; its one Low finding (404 router built without caseSensitive/ignoreDuplicateSlashes, lines 36-40) is a different, remaining gap that the code shows, not a restatement."}

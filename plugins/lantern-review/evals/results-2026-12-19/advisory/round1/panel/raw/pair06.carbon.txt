@@ -1,0 +1,3 @@
+Both reports identify the core real issues—entity-encoding media-type bypasses and regular-expression complexity—with Report A adding an SVG attribute regex check and Report B noting nested CSS URL handling. Neither introduces material false alarms, appropriately gating regex impact on runtime versions. Locations and defensive fixes are accurate and actionable across both, with minor trade-offs in fix precision. Finally, both honestly state diff boundaries and unverified external parser assumptions.
+
+VERDICT: TIE

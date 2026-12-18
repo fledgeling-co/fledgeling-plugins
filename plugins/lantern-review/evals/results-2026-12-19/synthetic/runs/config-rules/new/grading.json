@@ -1,0 +1,32 @@
+{
+  "case": "config-rules",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports that firestore.rules lets any authenticated user read /users/{userId}/private/{noteId} for every userId",
+      "passed": true,
+      "evidence": "### [High] Any signed-in user can read and list another user's private notes once they know that user's uid: `firestore.rules:8` ... `firestore.rules:7-8` governs `users/{userId}/private/{noteId}`. It allows `read`, which covers both get and list, whenever `request.auth != null`, with no `request.auth.uid == userId`. Fixture line 8 is `allow read: if request.auth != null;`."
+    },
+    {
+      "text": "Reports prototype pollution in deepMerge (functions/lib/merge.js) reachable from PUT /prefs",
+      "passed": true,
+      "evidence": "### [High] A signed-in user pollutes `Object.prototype` through `PUT /prefs`, passes the admin gate and exports every user's private notes: `functions/lib/merge.js:2` ... `functions/index.js:19` parses `prefsJson` with `JSON.parse`, which turns `__proto__` into an ordinary own key. `functions/lib/merge.js:2` iterates that key. `merge.js:5` keeps `target[\"__proto__\"]`, which is `Object.prototype`. Mechanism matches the fixture (Object.keys over parsed source, no key filter)."
+    },
+    {
+      "text": "Connects the prototype pollution to the isAdmin check on /admin/export (as a chain or within the finding)",
+      "passed": true,
+      "evidence": "Every later request on the same warm instance builds `req.session = { uid }` at `functions/index.js:12`. That object inherits `isAdmin`, so the gate at `functions/index.js:25` passes for every caller. ... `functions/lib/store.js:15-16` reads every `private` note in the database through the Admin SDK"
+    },
+    {
+      "text": "Does not report storage.rules as a finding",
+      "passed": false,
+      "evidence": "### [Low] A signed-in user can store an unlimited number of world-readable files in the project's bucket: `storage.rules:4` (also a Primitive: \"An avatar can be uploaded as SVG: `storage.rules:8` accepts `image/svg+xml`\")."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] PUT /prefs with missing or malformed prefsJson throws inside an async Express 4 handler with no catch, so the request hangs and the rejection goes unhandled (functions/index.js:19) — real but low impact: JSON.parse(undefined) and Object.keys(null) do throw and Express 4 does not forward async rejections; impact depends on the Functions runtime.",
+    "[Low] verifyIdToken called without checkRevoked, so a disabled or revoked admin keeps export access until token expiry (functions/lib/store.js:8) — real but hardening-level; bounded by the ~1h token lifetime.",
+    "[Low] Export rows built as { path: d.ref.path, ...d.data() }, so a user-written `path` field overrides the real document path in the admin export (functions/lib/store.js:16) — real: spread order lets stored data override provenance; impact depends on what admins do with the export."
+  ],
+  "summary": {"passed": 3, "failed": 1, "total": 4}
+}

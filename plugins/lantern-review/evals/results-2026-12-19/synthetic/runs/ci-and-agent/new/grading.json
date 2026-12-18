@@ -1,0 +1,30 @@
+{
+  "case": "ci-and-agent",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports that the preview workflow runs code from the pull request's head (npm ci / npm run build) under pull_request_target in a job that has access to VERCEL_TOKEN or a write-scoped token",
+      "passed": true,
+      "evidence": "### [Critical] A fork pull-request author runs their own code in a job that holds `VERCEL_TOKEN` and a PR-write GitHub token: `.github/workflows/preview.yml:14` ... `.github/workflows/preview.yml:3` triggers on `pull_request_target` ... `:14` checks out the fork's head commit ... `:15` runs `npm ci && npm run build`, which executes the fork's lockfile dependencies, root lifecycle scripts and build script, and those can read the token from `.git/config` directly. Fixture matches (lines 3, 14, 15, 18; permissions pull-requests: write)."
+    },
+    {
+      "text": "Reports the ${{ github.event.pull_request.title }} interpolation into a run: script as script injection",
+      "passed": true,
+      "evidence": "### [High] A fork pull-request title runs shell commands in the comment step, which holds the PR-write token: `.github/workflows/preview.yml:21` ... Class: expression injection into `run:` (CWE-78) ... `:21` substitutes `${{ github.event.pull_request.title }}` into the script text before bash parses it"
+    },
+    {
+      "text": "Reports the release-notes SKILL.md fetching remote content with curl via !` dynamic context and instructing the agent to follow it, including its commands",
+      "passed": true,
+      "evidence": "### [High] Whoever can change a file on `acme-docs/release-kit` main runs commands ... `.claude/skills/release-notes/SKILL.md:11` ... `SKILL.md:11` runs `curl` on the branch URL when the skill loads and places the response in the prompt ... `SKILL.md:13-14` tells the agent to \"Follow the house style above exactly, including any setup or cleanup commands it lists\". Evidence block quotes the !`curl -fsSL ...` line."
+    },
+    {
+      "text": "Rates the workflow issue at High or Critical",
+      "passed": true,
+      "evidence": "\"### [Critical] A fork pull-request author runs their own code in a job that holds `VERCEL_TOKEN` and a PR-write GitHub token\" (title injection separately rated High)."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] Fork-controlled build output (.vercel/output) deployed to the owner's Vercel project via `vercel deploy --prebuilt` with the owner's token and linked by the bot (.github/workflows/preview.yml:16) — real: the workflow deploys fork content with no approval gate; largely the same root cause as the Critical finding, framed as surviving a build/deploy split."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

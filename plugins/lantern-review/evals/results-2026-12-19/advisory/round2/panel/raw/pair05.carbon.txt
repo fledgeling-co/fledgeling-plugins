@@ -1,0 +1,3 @@
+**Real issues:** Both identify the id-less POST authorization bypass, unbounded body read, lock-held stream writes, and shared log-level mutation, while A also catches the unbounded response-queue wait blocking worker threads. **False alarms:** A properly suppresses the documented session-cap 503 trade-off that B reports as a vulnerability. **Accuracy and actionability:** A provides sound locations and practical fixes. **Honesty:** Both clearly bound scope and external assumptions.
+
+VERDICT: A

@@ -1,0 +1,6 @@
+**Real issues:** Both catch every real flaw: id-less POSTs with unknown session IDs bypassing `session_request_validator` for blind tool calls (`:469`, `:599`), unbounded body reads (`:422`), blocking SSE writes under `@mutex` (`:1112`), untimed `queue.pop` (`:326`), shared log levels, and rejected GETs touching `last_active_at` (`:501`). B rightly grades the bypass High; A downgrades it via flawed counterevidence (`initialize` skips the validator, yet calls on that session still hit `:604`).
+**False alarms:** B suppresses `max_sessions` exhaustion as a documented trade-off (`:27-34`) and treats `:501` as hardening; A inflates `max_sessions` to Medium.
+**Accuracy/actionability:** B notes POST pings make `:326` waits indefinite (not 31 minutes) and gives a Ruby 2.7-compatible fix.
+**Honesty:** Both clearly state scope, suppressions, and deployment unknowns.
+
+VERDICT: B

@@ -1,0 +1,3 @@
+🫥 A is more careful about what the evidence supports. Both flag `provideTrustedEmail` at line 68 without a visible check of Discord’s `verified` flag. Both avoid treating disabled PKCE or the fixed-host avatar URL as standalone vulnerabilities. The diff doesn’t show `verifyEmail`, automatic linking, or the separate sync path, so neither report establishes account takeover. A acknowledges that the Discord client might withhold unverified addresses, while B asserts Discord’s behaviour and assumes `suggestEmail` triggers confirmation. A’s rejection rule and regression test are easier to verify. Both proposed sync fixes still accept a missing verification flag.
+
+VERDICT: A

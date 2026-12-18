@@ -1,0 +1,5 @@
+I'll check the two reviews against the diff and the surrounding dulwich code they cite.
+
+Both find the two real holes. Index filtering checks trees out into `.`, so an ancestor symlink redirects a later write into `.git/hooks`. The CLI tree filter joins raw root names, so `..` or an absolute path writes outside the temp dir. B also reports two purge bugs A dismisses: an unchanged tag name is skipped, so `--tag-name-filter cat` leaves tags on old commits, and a dropped root is not stored, so a second child reattaches it. B's tag-collision note matches git and is weak; the 0644 index leak is minor. Both misread `index.py:1869` as a symlink guard (it is the write) and cite `Tree.check` at 1621 (the name check is 1615). Fixes are usable. Scope notes are honest.
+
+VERDICT: B

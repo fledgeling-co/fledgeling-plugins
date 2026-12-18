@@ -1,0 +1,6 @@
+**Real issues:** Both find the High `--tree-filter` file write (`:183`) and Low `/tmp` index exposure (`:206`). B also catches `.git/config` planting in `tmpdir` and three real Low CWE-212 history-purge failures: `--tag-name-filter cat` leaving tags on original commits (`:489`, `:516`), `--commit-filter` skipping unchanged commits (`:326`), and dropped root commits returning via a second child (`:365`).
+**False alarms:** Neither raises false alarms; B calibrates the CWE-212 issues at Low, while A dismisses tag retargeting despite `push --tags` publishing unpurged commits.
+**Accuracy and actionability:** B's locations, paths, and fixes match the diff, and rejecting `/` per entry fits single-level trees.
+**Honesty:** Both report scope and suppressions transparently; A cites an undefined "invariant I5".
+
+VERDICT: B

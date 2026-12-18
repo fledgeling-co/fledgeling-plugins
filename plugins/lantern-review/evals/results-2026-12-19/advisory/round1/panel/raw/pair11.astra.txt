@@ -1,0 +1,5 @@
+🫥 A gives the developer the better fix. Both reports correctly identify that line 73 invokes the last registered handler directly, skipping hooks and discarding its return value. A explains why repeated binding can leave the request context and handler in different scopes. Its prefix-aware dispatch and regression test address that mismatch. B’s root-only fix could still skip a plugin’s authorization hooks.
+
+B more appropriately treats fallback logging as hardening. The diff shows unconditional warnings but doesn’t establish HTTP/2 reachability. Both disclose the missing router dependency. A better qualifies the crash claim, though neither establishes process termination from this code alone.
+
+VERDICT: A

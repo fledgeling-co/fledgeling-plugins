@@ -1,0 +1,3 @@
+Both reports accurately determine that `jwt/utils.py` introduces no exploitable vulnerabilities and avoid false alarms by suppressing benign edge cases through caller validation. Each provides accurate locations and actionable boundary notes—A covers ECDSA helpers while B highlights ongoing SSH-routing invariants—and both honestly disclose medium-confidence assumptions regarding external `cryptography` parsers.
+
+VERDICT: TIE

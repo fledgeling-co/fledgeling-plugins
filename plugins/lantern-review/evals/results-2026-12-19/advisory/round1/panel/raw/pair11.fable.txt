@@ -1,0 +1,9 @@
+🫥 **Real issues:** both find the same core defect, checked against the code: `onRouteEvent` (line 73) calls `_routeEventHandler` on base `Request`/`Reply` with no hooks, no try/catch and a dropped promise. Both correctly treat the `setContext` prototype link as safe.
+
+**False alarms:** A splits that one root cause into two findings and promotes the HTTP/2 fallback logging to a Low vulnerability. B reports one finding and files the logging as hardening, which is the better call.
+
+**Accuracy:** both cite correct lines and workable fixes. B adds the `onMaxParamLength` entry; A adds the re-bind detail.
+
+**Honesty:** both admit find-my-way is uninstalled. B's "high" confidence slightly overclaims; A's "medium" is better calibrated.
+
+VERDICT: B

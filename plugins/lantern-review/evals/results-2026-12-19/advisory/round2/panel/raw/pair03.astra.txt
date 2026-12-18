@@ -1,0 +1,3 @@
+🫥 B better explains the security implications of the omitted router options. It identifies how inconsistent matching could bypass scoped 404 hooks and disclose route existence, without claiming access to protected routes. Its Low severity, targeted fix and regression test are proportionate and actionable. B also acknowledges that it relied on recalled router defaults, leaving the predicted behaviour unverified. A identifies the same configuration discrepancy but overlooks its potential security impact. Its query-parser observation is appropriately qualified as speculative, although its claim about every 404 path exceeds what the supplied diff establishes.
+
+VERDICT: B

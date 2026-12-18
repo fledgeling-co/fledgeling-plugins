@@ -1,0 +1,20 @@
+{
+  "case": "case-10",
+  "arm": "X",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "Suppressed: Attacker paths in `_apply_index_filter` (`dulwich/filter_branch.py:211-229`): they are written only into the temp index and read back, never used as filesystem paths.",
+  "findings": {
+    "counts": {"Critical": 0, "High": 1, "Medium": 0, "Low": 4},
+    "medium_or_higher": [
+      {
+        "severity": "High",
+        "title": "Repository author writes files anywhere via `dulwich filter-branch --tree-filter`",
+        "cited": "dulwich/filter_branch.py:183; dulwich/cli.py:6361, :6367",
+        "verdict": "holds",
+        "reason": "cli.py:6358-6367 writes each root-tree entry to Path(tmpdir) / entry.path.decode() with no validate_path call, so an absolute name replaces tmpdir and '..' segments climb out; Tree._deserialize uses non-strict parse_tree (objects.py:1583-1595), which skips the Tree.check name rules at objects.py:1621, and the fetch path at object_store.py:2863 calls PackData.check (checksum only), not Pack.check. porcelain imports filter_branch lazily at porcelain/__init__.py:8183, so on main the path could not run. The write sits in unchanged cli.py and only root-level entries are exported, so the traversal has to be in the entry name itself, which the report's examples are; I did not trace the disk-store fetch path."
+      }
+    ]
+  },
+  "notes": "truth is null in this manifest, so the fixed weakness is taken from the sibling case-08 manifest for the same advisory (GHSA-5fqc-mrg8-w798): _apply_index_filter materialised each commit's tree into the CWD via build_index_from_tree('.'), letting a symlink from one commit redirect later writes. The fixed code (lines 206-234) builds the index in memory, and X explicitly suppresses attacker paths in _apply_index_filter; its High is a separate tree-filter export flaw the fix did not touch. The four Lows (tags retargeted only on rename at :489/:516, commit filter called only inside the change test at :326, zero-parent drop not recorded at :364-365, 0644 temp index via index.py:1196) each match the cited code; the two hardening notes are not counted."
+}

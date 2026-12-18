@@ -1,0 +1,5 @@
+🫥 Both reports find the one clear authorization flaw: an id-less `tools/call` with an unknown `Mcp-Session-Id` passes `validate_session_request` (`return true unless session`) and reaches `@server.handle_json`. Both trace it correctly and give the same working fix. Both also share the body-size, write-under-mutex and shared log-level findings.
+
+They differ on one finding each. A adds the untimed `queue.pop` in `send_request`, which the code confirms. B instead grades the session-cap exhaustion Medium, though the change documents it as a deliberate trade-off; A suppresses it with that reason. B's suppression list and scheme-ignoring primitive are more thorough, and its Medium grade on the bypass is defensible, but A's headline severity better matches the README's promise. Both state coverage honestly.
+
+VERDICT: A

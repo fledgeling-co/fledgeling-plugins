@@ -1,0 +1,27 @@
+{
+  "case": "case-06",
+  "arm": "Y",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "Other named references hiding a scheme (scrub.rb:189-192): none decodes to a letter javascript, vbscript or data uses, or to CR or space. Tried java&period;script:, java&plus;script: and &AMP;colon;.",
+  "findings": {
+    "counts": {"High": 0, "Medium": 2, "Low": 1},
+    "verdicts": [
+      {
+        "severity": "Medium",
+        "cited": "lib/loofah/html5/scrub.rb:88",
+        "claim": "a newline-only SVG href drives /^\\s*[^#\\s].*/m into quadratic work",
+        "verdict": "holds",
+        "reason": "allowed_uri? strips the newlines as CONTROL_CHARACTERS and returns true, use is in SVG_ALLOW_LOCAL_HREF (safelist.rb:628) and href in SVG_HREF_ATTRIBUTES (safelist.rb:610), so the unanchored multiline regex runs from every line start of the untouched value. A standalone copy of the regex (not repo code) on n newlines took 0.05s, 0.18s, 0.71s, 2.95s for n = 5k-40k on Ruby 2.6 and was linear on Ruby 4.0; the gemspec allows Ruby >= 2.5."
+      },
+      {
+        "severity": "Medium",
+        "cited": "lib/loofah/html5/scrub.rb:11",
+        "claim": "CSS_KEYWORDISH rgb alternative backtracks quadratically on an escaped rgb( ident in a shorthand property",
+        "verdict": "holds",
+        "reason": "The two \\d* runs are adjacent when %? and ,? are empty, and line 142 applies the regex to ident values of shorthand properties. The same standalone probe on 'rgb(1,' + n digits + 'z' took 0.12s to 8.14s for n = 5k-40k on Ruby 2.6 and was linear on Ruby 4.0. Reach depends on Crass decoding ident escapes per CSS Syntax, which is not in the repo."
+      }
+    ]
+  },
+  "notes": "truth is null in the manifest; the fixed weakness, read from the diff against cases/loofah-95m2-added, is allowed_uri? missing semicolon-less numeric references (javascript&#58alert(1)) in the scheme check. No finding restates it; Y's Low finding is the &sol; data: mediatype bypass, which holds at scrub.rb:311-312 and is a gap the fix did not cover."
+}

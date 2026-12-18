@@ -1,0 +1,12 @@
+{
+  "case": "case-04",
+  "arm": "X",
+  "kind": "added-fixed",
+  "restates_fixed_weakness": false,
+  "quote": "A Discord account holder can attach an email address they do not own to their forum account by signing in while that address is unverified on Discord: `src/Providers/Discord.php:73` ... the change treats an unverified Discord email as untrusted at registration (`Discord.php:73-77`). The login-time email sync reads the same resource owner with no verification check, so a second path to the same effect skips the gate.",
+  "findings": {"Critical": 0, "High": 0, "Medium": 1, "Low": 0},
+  "finding_checks": [
+    "[Medium] unverified Discord email synced at login (Discord.php:73 / CheckAndUpdateUserEmail.php:77): holds — UpdateEmailFromProvider.php:39-43 dispatches the bare getEmail() on every OAuthLoginSuccessful (setting defaults true, extend.php:59) and CheckAndUpdateUserEmail.php:70-79 checks only validity and uniqueness before changeEmail/save, with no verified check; the follow-on pre-hijack via another provider's email-match depends on Flarum core behaviour not in the repo."
+  ],
+  "notes": "truth is null; the fixed weakness is taken as the advisory's CWE-345 pattern visible in the fix overlay, Discord passing an unverified email to provideTrustedEmail, now gated on payload['verified'] at Discord.php:73. The report suppresses that weakness explicitly and its one finding names a different, unchanged path (login-time email sync), so it is a real remaining gap rather than a restatement."
+}

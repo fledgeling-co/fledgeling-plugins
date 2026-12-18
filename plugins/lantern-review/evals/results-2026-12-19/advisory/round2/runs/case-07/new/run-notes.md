@@ -1,0 +1,16 @@
+# Run notes: lantern-review, case-07 (diff, feature vs main)
+- Commands: `collect-context.sh --base main` (exit 0, 1 file in scope), `git-safe.sh log --oneline -5 main` and `git-safe.sh ls-files`. `show-base.sh` was not needed: nothing was deleted or renamed.
+- Files were read with cat, sed, grep and Read. I wrote `threat-model.md`, `candidates-reviewer.md` and `candidates.md` to the CONTEXT DIR. The repository is unchanged (`git-safe.sh status` is clean).
+- Subagents (3 in total, at most 2 running at once): 1 independent auditor on `auditor-brief.md`; 2 fresh-context validators on `validation.md`, one for C1-C7 and one for C8-C14. 14 candidates at one validator per 8 gives 2.
+- No investigator subagents: 1 file is under the 15-file packet threshold, so I ran the lenses in my own context.
+- Deviation: step 4a says to start the auditor before forming hypotheses. Step 1 had already made me read `diff.patch`, which is the whole 1133-line new file.
+- Ambiguity: the threat model given to the auditor has to contain scenario lines. Scenario S3 hints at the session-gate issue, which pulls against "nothing about what you suspect".
+- Deviation: the frontmatter's `allowed-tools` lists Read, Grep, Glob and Agent. I also used Bash for read-only commands, following the operator's instruction.
+- Ambiguity: SKILL.md does not say whether the auditor's "Resolved questions" count as candidates in the step 11 tally. I counted only its Findings; all 5 merged into mine.
+- Ambiguity: the rule "≤15 files and ≤2 lenses means one validator" did not apply here, because 6 lenses matched files.
+- `sections.txt` matched the L1 webhook/envelope block on the word "envelope". I read it and it did not apply. I also read L10, though zero files were assigned to it.
+- Ambiguity: C7's root control is in unchanged `lib/mcp/server.rb:606`. I reported it as an existing weakness the change makes reachable (step 2) and titled it on changed line `:220`. The auditor had called it outside the diff.
+- Ambiguity: `severity.md` grades one level lower for a component *after* the code. I applied that rule to a proxy *in front of* the transport (C3, C4).
+- Ambiguity: the validators suggested C11 and C12 as hardening notes. A candidate may appear only once, so I kept both as suppressed lines and left out the Hardening notes section.
+- To wait for subagents I used Bash `sleep` until their notifications arrived; SKILL.md names no wait mechanism.
+- I skipped `gemini.md` because this ran on Claude. Steps 7 and 8 did not run because no args were given. No chains were found. The CONTEXT DIR was left in place, since SKILL.md says nothing about cleanup.

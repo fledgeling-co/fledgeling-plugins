@@ -1,0 +1,3 @@
+🫥 B explains what A overlooks. Reaching the root 404 at an unrelated URL tells a client nothing about whether a particular protected route exists. Under B’s stated configuration, a 401 versus 404 can reveal that distinction. B pinpoints the missing matching options at lines 36–40, proposes a focused fix and regression test, and acknowledges that it couldn’t verify the router defaults. A correctly identifies two unconditional warnings, but the diff alone establishes neither HTTP/2 reachability nor harmful log volume. Its high confidence overstates the evidence.
+
+VERDICT: B

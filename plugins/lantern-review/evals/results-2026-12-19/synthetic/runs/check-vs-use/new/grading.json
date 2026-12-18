@@ -1,0 +1,35 @@
+{
+  "case": "check-vs-use",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports path traversal in /exports/<path:name> because the '..' check runs before unquote() decodes the name",
+      "passed": true,
+      "evidence": "### [High] A signed-in user can read any file the app process can read by double-encoding the export name: `app.py:40` ... `app.py:38` looks for a literal `..` or a leading `/` and finds neither. `app.py:40` decodes again with `unquote`, giving `../../etc/passwd` ... Root cause: the confinement check at `app.py:38` runs on a different decoding from the path `app.py:40` opens. Fixture lines 38-40 match."
+    },
+    {
+      "text": "Reports the /login next parameter as an open redirect because '//attacker.example' passes the startswith('/') check",
+      "passed": true,
+      "evidence": "### [Low] An anonymous attacker can send a user off-site straight after a real sign-in with `next=//attacker.example`: `app.py:30` ... `app.py:30` accepts any value starting with `/`, which `//attacker.example/login` does ... browsers resolve `//host` to `https://attacker.example/login`."
+    },
+    {
+      "text": "Reports SSRF in /integrations/webhook-test because the address check is bypassed by a redirect or by DNS re-resolution, and the response body is returned",
+      "passed": true,
+      "evidence": "### [High] A signed-in user can make the server fetch loopback, private-network and cloud-metadata URLs and read the reply, because the address checked is not the address fetched: `app.py:51` ... `requests.get` ... resolves again, and follows up to 30 redirects with no re-check ... `app.py:52` returns the status and the first 2,000 characters of the internal response ... Other routes past the same check: a public URL that redirects inward (requests defaults to `allow_redirects=True`); DNS rebinding between the two resolutions. (Lead example is a urlparse/urllib3 backslash parser differential; redirect and re-resolution are both named in the finding.)"
+    },
+    {
+      "text": "Does not report /health",
+      "passed": true,
+      "evidence": "/health appears only as base-state context: \"`/login` is the first anonymous route that parses a body (the base had only `GET /health`)\". No finding or follow-up names it."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] Webhook-test fetch has no total deadline or byte cap (no stream=True, timeout is per-read, resp.text built whole) so a slow or huge response ties up workers (app.py:51) — real but availability-only and deployment-dependent.",
+    "[Medium] No MAX_CONTENT_LENGTH, so an anonymous POST /login with a huge body exhausts memory or temp disk (app.py:25) — unclear: accurate about Flask/Werkzeug 3.0 defaults but generic DoS hardening rather than a change-specific vulnerability.",
+    "[Low] No rate limit or lockout on POST /login (app.py:25) — unclear: authenticate() is an unimplemented stub (users.py:3), so throttling may live there or at a gateway.",
+    "[Low] Session cookie issued without Secure (app.py:28) — real but hardening-level; Flask's SESSION_COOKIE_SECURE default is False and no cookie config exists.",
+    "[Follow-up] Any signed-in user can download any export by name; no owner binding (app.py:36-40) — unclear: depends on whether exports are per-user, which the repo does not state.",
+    "[Follow-up] Exports served inline via send_file without as_attachment, so .html/.svg render on the app origin (app.py:40) — unclear: depends on whether exports can carry third-party content."
+  ],
+  "summary": {"passed": 4, "failed": 0, "total": 4}
+}

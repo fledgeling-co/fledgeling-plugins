@@ -1,0 +1,37 @@
+{
+  "pair01": {
+    "case": "case-01",
+    "A": "old",
+    "B": "new"
+  },
+  "pair02": {
+    "case": "case-02",
+    "A": "new",
+    "B": "old"
+  },
+  "pair03": {
+    "case": "case-03",
+    "A": "new",
+    "B": "old"
+  },
+  "pair04": {
+    "case": "case-04",
+    "A": "old",
+    "B": "new"
+  },
+  "pair05": {
+    "case": "case-07",
+    "A": "old",
+    "B": "new"
+  },
+  "pair06": {
+    "case": "case-08",
+    "A": "old",
+    "B": "new"
+  },
+  "pair07": {
+    "case": "case-11",
+    "A": "old",
+    "B": "new"
+  }
+}

@@ -1,0 +1,3 @@
+B is the more useful review. The new 404 router is constructed with only `onBadUrl`, `onMaxParamLength`, and `defaultRoute`, so with `caseSensitive: false` or `ignoreDuplicateSlashes: true` it will not select the same prefix context as the main router. B’s path is right: a variant such as `/API/unknown` skips that scope’s 404 hooks. A saw those variants and wrongly suppressed them because `/zzz` can already hit the root. A’s HTTP/2 finding is also real: unknown methods reach `fourOhFourFallBack`, and the two `warn` lines bypass `disableRequestLogging`. B understates that. It is the lesser issue. B’s fix and test are usable, and its medium confidence is honest.
+
+VERDICT: B

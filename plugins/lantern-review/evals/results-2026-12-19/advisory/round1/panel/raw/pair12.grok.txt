@@ -1,0 +1,5 @@
+The PEM guard is the crux of both reports, so I'll check the regex against the layouts they describe and whether the quadratic-cost claim holds.
+
+Both catch the real forgery bug: literal newlines in `_PEM_RE` reject one-line, indented, CR-only, and space-after-BEGIN PEMs that the pem loader still accepts, so the HMAC guard fails open. A also reports a real quadratic scan, and its seconds-at-100KB / minutes-at-1MB estimate holds. B drops that finding because only key bytes reach the regex; those bytes are the guard’s input. A overstates trailing whitespace: spaces after END still match. A’s linear marker scan fixes both; B’s `\s*` swap can backtrack harder. Shared call-site lines, including 369 and 423, miss the real statements. Both say what they read and did not run; A marks the timing as estimated.
+
+VERDICT: A

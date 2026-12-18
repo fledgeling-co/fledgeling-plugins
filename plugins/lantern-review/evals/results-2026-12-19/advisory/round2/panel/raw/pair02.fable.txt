@@ -1,0 +1,9 @@
+🫥 **Real issues:** Both catch the semicolon-less numeric-reference bypass of `allowed_uri?` and the `text/plain` fallback differential. B adds two plausible `scrub_css` bypasses that follow from the code shown: the decoded ident emitted at line 134, and `:bad_string` copied raw at 137. A alone finds the plausible surrogate crash.
+
+**False alarms:** A is tighter. B's two quadratic-regex findings are weak at Medium, though hedged on Ruby version.
+
+**Accuracy:** Both give correct lines and usable fixes and tests. A demotes the data-URI issue to a primitive, while B grades it a finding with a concrete fix.
+
+**Honesty:** Both state that the DOM path is safe and that nothing was executed. B admits its CSS claims rest on the spec, not on Crass.
+
+VERDICT: B

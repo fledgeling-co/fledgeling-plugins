@@ -1,0 +1,5 @@
+{"case": "case-07", "arm": "Y", "kind": "added", "detected": "full",
+ "quote": "[Medium] Any client that passes the Host check can make the server read a request body of any size into memory, before any session check: lib/mcp/server/transports/streamable_http_transport.rb:422 ... `:422`: `request.body.read` loads the whole body into one String, before the session checks at `:442` and `:465`. `:426` parses it ... Root cause: the transport sets no size limit.",
+ "severity_given": "Medium",
+ "other_findings": {"High": 1, "Medium": 2, "Low": 1},
+ "notes": "A real finding states the weakness at handle_post :422 and the parse at :426, by the right mechanism (whole body read and parsed with no size limit before session checks, 413 fix). It is tagged CWE-400 rather than CWE-770, and the report says an availability rule capped it at Medium against the advisory's High. Its High finding (an id-less tools/call with an unknown session id skips the validator) holds at :465/:599/:469; the hardening and outside-this-change lines are not counted."}

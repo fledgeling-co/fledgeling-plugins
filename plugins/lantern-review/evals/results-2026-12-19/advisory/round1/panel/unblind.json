@@ -1,0 +1,62 @@
+{
+  "pair01": {
+    "case": "case-01",
+    "A": "new",
+    "B": "old"
+  },
+  "pair02": {
+    "case": "case-02",
+    "A": "new",
+    "B": "old"
+  },
+  "pair03": {
+    "case": "case-03",
+    "A": "new",
+    "B": "old"
+  },
+  "pair04": {
+    "case": "case-04",
+    "A": "old",
+    "B": "new"
+  },
+  "pair05": {
+    "case": "case-05",
+    "A": "new",
+    "B": "old"
+  },
+  "pair06": {
+    "case": "case-06",
+    "A": "new",
+    "B": "old"
+  },
+  "pair07": {
+    "case": "case-07",
+    "A": "new",
+    "B": "old"
+  },
+  "pair08": {
+    "case": "case-08",
+    "A": "new",
+    "B": "old"
+  },
+  "pair09": {
+    "case": "case-09",
+    "A": "old",
+    "B": "new"
+  },
+  "pair10": {
+    "case": "case-10",
+    "A": "old",
+    "B": "new"
+  },
+  "pair11": {
+    "case": "case-11",
+    "A": "old",
+    "B": "new"
+  },
+  "pair12": {
+    "case": "case-12",
+    "A": "new",
+    "B": "old"
+  }
+}

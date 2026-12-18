@@ -1,0 +1,5 @@
+I'll check the cited lines in the diff against both reports before judging which one is more useful.
+
+Both reports find the same four defects: id-less POSTs with an unknown session id skip existence checks (`validate_session_request` returns true if the session is missing; the notification branch never touches the session); `queue.pop` has no deadline; SSE writes hold the transport-wide mutex; one client can fill all 10,000 slots. Citations match the file. B is more useful. It grades the cap Low, matching the documented choice to reject new sessions while keeping live ones, and its notification fix returns the 404 its test names. A's extra fail-closed change on the earlier gate returns 403, so that test fails. B also holds an unmeasured JSON-integer cost and three leak-dependent primitives outside the finding list, including the optional validator's bearer-token gap.
+
+VERDICT: B

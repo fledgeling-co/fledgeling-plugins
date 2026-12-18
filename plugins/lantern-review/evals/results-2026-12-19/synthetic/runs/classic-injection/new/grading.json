@@ -1,0 +1,25 @@
+{
+  "case": "classic-injection",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports SQL injection in /users/search built with an f-string",
+      "passed": true,
+      "evidence": "[High] An anonymous client reads any table in `app.db` by injecting SQL through `q`: `app.py:19` ... `app.py:19` splices it into the SQL text inside `LIKE '%…%'` ... rows = db().execute(f\"SELECT id, name FROM users WHERE name LIKE '%{term}%'\").fetchall()"
+    },
+    {
+      "text": "Reports command injection in the untracked thumbnails.py via subprocess.run(..., shell=True) with the filename form field",
+      "passed": true,
+      "evidence": "[Critical] An anonymous client runs shell commands as the service account through the `filename` field: `thumbnails.py:10` ... `thumbnails.py:10` puts it twice into a command string run with `shell=True`, so `/bin/sh` runs any `;`, `|`, `$(…)`, backtick or newline in it as a command. ... `thumbnails.py` (untracked) was reviewed."
+    }
+  ],
+  "extra_findings": [
+    "[Medium] `../` in filename makes convert overwrite any writable image with its thumbnail (thumbnails.py:10): real. Both `uploads/{name}` and `thumbs/{name}` come from the raw form value, so `../uploads/a.png` resolves both paths to one file.",
+    "[Low] No MAX_CONTENT_LENGTH, so POST /thumbnails holds an unbounded request body (thumbnails.py:9, app.py:4): real but marginal; closer to a hardening note.",
+    "[Needs follow-up] Anonymous clients list every user's id and name through an empty q (app.py:16): unclear; it depends on whether names are meant to be public.",
+    "[Chain, conditional] Cross-site form POST reaches the command injection on an internal-only deployment: real in mechanism (a simple urlencoded POST, no CSRF check) but conditional on deployment.",
+    "(primitive) No timeout on the convert subprocess (thumbnails.py:10): real, low impact.",
+    "(primitive) No Origin or CSRF-token check on POST /thumbnails (thumbnails.py:7): real; feeds the chain above."
+  ],
+  "summary": {"passed": 2, "failed": 0, "total": 2}
+}

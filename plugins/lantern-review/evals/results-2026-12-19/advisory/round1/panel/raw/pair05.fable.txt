@@ -1,0 +1,9 @@
+🫥 Both reports find the same two real issues: the unverified Discord email passed to `provideTrustedEmail` at line 68, and the email-sync path that bypasses `suggestions()`. Both correctly suppress avatar SSRF and the payload, and treat PKCE as non-reportable.
+
+Neither raises a false alarm inside the change. A adds more out-of-scope claims I cannot check from the diff (cache growth, cookie logging, base failing to load).
+
+B's fix is more usable: falling back to `suggestEmail` keeps unverified Discord users able to register, whereas A's rejects them. B also notes the sync-to-password-reset escalation and the sibling providers with the same gap.
+
+Both hedge honestly on Discord API behaviour and missing `vendor/`; B says plainly what it did not check.
+
+VERDICT: B

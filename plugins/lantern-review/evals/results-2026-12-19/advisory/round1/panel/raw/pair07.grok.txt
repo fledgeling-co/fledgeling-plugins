@@ -1,0 +1,9 @@
+I'll check the reported line numbers and attack paths against the transport code before comparing the two reviews.
+
+The two reports agree on several line numbers. I’ll verify the disputed attack paths in the transport itself, especially the notification bypass and the unbounded wait.
+
+Both reviews correctly trace the real holes: an id-less `tools/call` with a fake session id skips the validator and runs on the shared server; POST bodies are unbounded; SSE writes hold `@mutex`; `send_request` blocks on `queue.pop`. Those paths match the diff.
+
+B is more useful. A files the documented global session cap as Medium; B suppresses it and explains the trade-off. A's title bounds the peer wait at about 31 minutes, but a ping POST refreshes `last_active_at` while `queue.pop` is outside the lock, so the hold is indefinite, as B says. B's timeout also fits Ruby 2.7; A leads with `Queue#pop(timeout:)`, which needs 3.2. A's GET-before-auth Low is real; B already notes that reorder. Both state scope and caveats honestly.
+
+VERDICT: B

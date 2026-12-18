@@ -1,0 +1,9 @@
+🫥 Both reports find the same real core: an id-less POST with an unknown `Mcp-Session-Id` passes `validate_session_request` (`return true unless session`) and dispatches to the shared server. Both also report the unbounded body read, writes under `@mutex`, the untimed `queue.pop` and the shared log level.
+
+B is more accurate. It notes keepalive POSTs defeat idle expiry, so the `queue.pop` wait is indefinite, not A's "about 31 minutes", and its timeout fix respects Ruby 2.7.
+
+A raises the session-cap exhaustion to Medium although the code documents it as a deliberate trade-off; B suppresses it with reasons and keeps the GET touch-ordering as a hardening note.
+
+Both state coverage honestly and rely on unshown files equally. A's fix to stop `dispatch_notification` falling back is a useful extra.
+
+VERDICT: B

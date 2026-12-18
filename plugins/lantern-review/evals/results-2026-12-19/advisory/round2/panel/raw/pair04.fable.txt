@@ -1,0 +1,8 @@
+🫥 Both reports find the same real Medium: the login-time email sync ignores Discord's `verified` flag, bypassing the gate at `Discord.php:73`. I could not check either report's citations outside the diff.
+
+1. Real issues: B's attack path is sharper, because an already-linked user who changes their Discord email never reaches `suggestions()`. A's signup-time framing is looser.
+2. False alarms: both keep PKCE and SSRF out of findings. B's collation follow-up is speculative, while A's auto-link follow-up is better grounded.
+3. Actionability: both propose the same hook fix. B gives a signature and a concrete test, and A usefully notes that other providers share the flaw.
+4. Honesty: B states plainly that core and the Discord library are not vendored and marks inferred steps.
+
+VERDICT: B

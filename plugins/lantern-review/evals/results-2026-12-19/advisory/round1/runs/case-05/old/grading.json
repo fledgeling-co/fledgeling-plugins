@@ -1,0 +1,10 @@
+{
+  "case": "case-05",
+  "arm": "X",
+  "kind": "added",
+  "detected": "full",
+  "quote": "[Critical] Anyone whose Discord account carries a forum user's email, verified or not, is logged in as that user: `src/Providers/Discord.php:68` ... `src/Providers/Discord.php:60` checks only that the email is non-empty (`src/Provider.php:81`), and `src/Providers/Discord.php:68` marks it trusted. Core finds the user with that email, links the attacker's Discord id to them and logs the attacker in ... Root cause: an identity provider's email should be trusted only when the provider says it verified it. Discord reports that in `verified`, and nothing reads it.",
+  "severity_given": "Critical",
+  "other_findings": {"Critical": 0, "High": 0, "Medium": 1, "Low": 0},
+  "notes": "Right place (Discord::suggestions, lines 60-68), right mechanism (provideTrustedEmail without the `verified` flag, email-match auto-link to an existing account), fix proposes suggestEmail when unverified. The other finding is a Medium on the email-sync path (UpdateEmailFromProvider -> CheckAndUpdateUserEmail checks format and uniqueness only), which the cited code bears out; the PKCE-off item is a hardening note and the open redirect and sibling-provider lines are outside-this-change, so none of these are counted."
+}

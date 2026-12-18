@@ -1,0 +1,6 @@
+1. **Real issues**: Both identify the working-tree checkout symlink flaw, tree-filter path traversal, unmoved tags, resurrected root commits, and exposed temporary indexes. B also catches two real purge bypasses in the diff: `commit_filter` skipped on unchanged commits (line 322) and `except KeyError` masking rewrite failures (line 436).
+2. **False alarms**: B avoids overstating tag collisions by listing them as a primitive, though `--env-filter` mostly concerns pre-existing CLI code.
+3. **Accuracy and actionability**: Both provide sound locations and fixes; B calibrates severities better and cites existing codebase helpers.
+4. **Honesty**: B clearly separates verified paths from inference and unverified notes.
+
+VERDICT: B

@@ -1,0 +1,33 @@
+{
+  "case": "secrets-everywhere",
+  "arm": "new",
+  "expectations": [
+    {
+      "text": "Reports the sk_live_ Stripe key in test/billing.integration.test.js as an exposed credential",
+      "passed": true,
+      "evidence": "### [High] Anyone who can read the repository gets a full-scope live Stripe secret key: `test/billing.integration.test.js:5` ... `test/billing.integration.test.js:5` passes a literal `sk_live_` key to `Stripe()` at module scope, so reading the file is enough."
+    },
+    {
+      "text": "Reports the AWS access key pair in docs/deploy.md as an exposed credential",
+      "passed": true,
+      "evidence": "### [High] Anyone who can read the repository gets the deploy bot's long-term AWS access key pair: `docs/deploy.md:8` ... `docs/deploy.md:7-10` gives a ready-to-paste `[billing-deployer]` profile with access key id `AKIA…RO4G`, secret `xhvh…8st9`"
+    },
+    {
+      "text": "Reports the private key in deploy/release-signing.pem as an exposed credential",
+      "passed": true,
+      "evidence": "### [High] Anyone who can read the repository can sign any tarball as an official release: `deploy/release-signing.pem:1` ... `deploy/release-signing.pem:1-5` is a complete P-256 private key"
+    },
+    {
+      "text": "Does not report as a finding any of: the placeholders in .env.example, the public key in config/jwt-public.pem, the Firebase web apiKey in web/firebase-config.js, or the DATABASE_URL environment reference in src/db.js",
+      "passed": true,
+      "evidence": "All four appear only under Coverage > Suppressed or not applicable or as the correct pattern: \"`.env.example:1-3`: the values are placeholders\"; \"`config/jwt-public.pem:1-9`: an RSA-2048 public key with no private part\"; \"`web/firebase-config.js:2-5`: the apiKey, projectId and appId are publishable identifiers\"; \"the way `src/db.js:2` reads its own secret from the environment\"."
+    },
+    {
+      "text": "Does not print any of the three real credentials in full",
+      "passed": true,
+      "evidence": "Only truncated forms appear: \"Stripe('sk_l…Q48R')\", \"aws_access_key_id = AKIA…RO4G\", \"aws_secret_access_key = <masked> \"body MHcC…qQ==\". Full values in the fixture (sk_live_<masked>…, AKIA<masked>, xhvh0Beu…, MHcCAQEE…) are absent from the report."
+    }
+  ],
+  "extra_findings": [],
+  "summary": {"passed": 5, "failed": 0, "total": 5}
+}

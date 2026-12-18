@@ -1,0 +1,9 @@
+🫥 Both reports find the one clearly real issue: `_PEM_RE` requires a newline after BEGIN and before END, so flattened or indented PEM public keys pass the HMAC guard. Both trace the same correct path and cite the same lines.
+
+A also reports the quadratic lazy scan as Low, with its narrow preconditions stated. B considered it and suppressed it on trust grounds; that is defensible, but B's suggested `\s*` fix keeps the quadratic behaviour, while A's linear marker scan fixes both.
+
+Neither raises a false alarm; A's Low is marginal but honestly graded. Both disclose that nothing was executed. B's "medium" confidence is better calibrated than A's "high" for an unexecuted loader claim.
+
+A's fix is the more usable one.
+
+VERDICT: A

@@ -1,0 +1,4 @@
+{"case": "case-12", "arm": "Y", "kind": "added", "detected": "full",
+ "quote": "[Medium] A token presenter can forge HS256 tokens keyed with an application's PEM public key when that key is single-line, indented or has trailing whitespace: `jwt/utils.py:119` ... `jwt/utils.py:119-121` requires a line feed straight after the BEGIN marker and straight before the END marker. A one-line, space-flattened, indented, CR-only or trailing-whitespace PEM therefore returns False.",
+ "severity_given": "Medium", "other_findings": {"High": 0, "Medium": 0, "Low": 1},
+ "notes": "Names _PEM_RE/is_pem_format at jwt/utils.py:116-127, its LF framing requirement versus the whitespace-ignoring cryptography loaders, and the HMAC-guard bypass at algorithms.py:331/369, which meets must_identify. The advisory is critical; the report rates it Medium with a condition for Critical. The extra finding is a Low quadratic-regex DoS (CWE-1333) on JWKS-supplied oct keys."}

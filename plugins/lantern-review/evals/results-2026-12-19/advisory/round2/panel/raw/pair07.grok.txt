@@ -1,0 +1,5 @@
+I'll check the two reports against the patch itself, including the line numbers and whether each claimed bug is actually in the new 404 path.
+
+Both catch the real bad-URL bug: base Request/Reply, a direct call with no try/catch or hooks, and one `_routeEventHandler` replaced by the last prefix (lines 67–73, 130–138). A also reports the unconditional `prettyPrint` warns at 194–195. The file says those lines skip the log switch, so this is a genuine low issue. B judged those warns non-vulnerable. A's longest-prefix plus `routeHandler` fix can be applied as written. B's root-context fix misstates a `/*` match, which keeps the matched prefix context, so nested hooks stay skipped. B is more honest that find-my-way was read off-repo and that `setContext` is the earlier GHSA fix. A still flags the unverified lookup catch and its suppressions.
+
+VERDICT: A

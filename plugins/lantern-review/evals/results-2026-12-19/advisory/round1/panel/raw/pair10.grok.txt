@@ -1,0 +1,5 @@
+I'll check the two reports against the diff, starting with the line numbers and the bugs they describe.
+
+B is better. Both find the tree-filter escape: this module does not check the tree out, and the CLI joins raw names onto the temp dir, so absolute paths and `..` leave it. Both find the shared-temp index leak (mode 0644, lock abort, no injected content). B also reports three purge bugs A missed: an identity tag filter never retargets (489, 516); a dropped root is not recorded, so another child restores it; `commit_filter` runs only after another change. Those are real scrub failures, graded low with preconditions, not false alarms. Fixes are usable. B is off by one in places; A mislabels line 439 as where `process_commit` starts. Both state scope. A is wrong that `refs/original` covers stale tags.
+
+VERDICT: B
