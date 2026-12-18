@@ -3,7 +3,7 @@
 #
 #   ./test_collect_context.sh
 #
-# Builds throwaway repositories under a temporary directory and checks five
+# Builds throwaway repositories under a temporary directory and checks seven
 # things the earlier collector got wrong or never handled:
 #   1. an untracked symlink to /dev/zero does not hang collection
 #   2. a FIFO, a symlink out of the repository and a newline in a filename are
@@ -14,6 +14,10 @@
 #      abbreviations of them
 #   4. a deleted file is listed with status D and readable at the base
 #   5. --out inside the repository is refused
+#   6. core.worktree pointing elsewhere, an include.path FIFO, a partial clone's
+#      lazy fetch, color.diff=always and GIT_DIR are refused or neutralised
+#   7. the owners' threat model comes from the merge base, deeper lens blocks and
+#      framework defaults are selected
 # Exit 0 when all pass; the failing check is named otherwise.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -99,5 +103,60 @@ check "deleted file is readable at the base" '[ "$("$C/show-base.sh" HEAD~1 auth
 "$C/collect-context.sh" --out "$T/c/inside" >/dev/null 2>&1
 rc=$?
 check "--out inside the repository is refused (exit $rc)" '[ "$rc" -eq 2 ] && [ ! -e "$T/c/inside/summary.txt" ]'
+
+# 6: configuration that redirects, blocks, fetches or colours (1.1.0)
+# core.worktree pointing at another directory: plain git lists that directory.
+mkdir -p "$T/elsewhere" && printf 'secret\n' > "$T/elsewhere/other.txt"
+git init -q "$T/d" && cd "$T/d" && git commit -q --allow-empty -m base
+git config core.worktree "$T/elsewhere"
+wcontrol=$(git status --porcelain --untracked-files=all 2>/dev/null | grep -c other.txt)
+"$C/git-safe.sh" status --porcelain --untracked-files=all >/dev/null 2>&1
+rc11=$?
+check "a core.worktree outside the repository is refused (plain git listed $wcontrol file(s) from it, exit $rc11)" '[ "$wcontrol" -ge 1 ] && [ "$rc11" -eq 2 ]'
+git config --unset core.worktree
+# an include.path naming a FIFO: plain git blocks until the deadline fires.
+mkfifo "$T/d/.git/blocker" && git config include.path blocker
+deadline 3 git status >/dev/null 2>&1
+fcontrol=$?
+start=$(date +%s)
+GIT_SAFE_PREPARE_SECONDS=2 deadline 20 "$C/git-safe.sh" status >/dev/null 2>&1
+rc12=$?
+took=$(( $(date +%s) - start ))
+check "an include.path FIFO is refused within its deadline (plain git exit $fcontrol, git-safe exit $rc12 after ${took}s)" '[ "$fcontrol" -eq 142 ] && [ "$rc12" -eq 2 ] && [ "$took" -lt 15 ]'
+# git config follows the include even with --file, so drop the lines by hand
+sed -i.bak '/^\[include\]/d; /path = blocker/d' .git/config && rm -f .git/config.bak .git/blocker
+# a partial clone whose missing blob would be fetched, with every transport allowed by the repository.
+git init -q "$T/src" && cd "$T/src" && printf 'blob body\n' > f.txt && git add f.txt && git commit -q -m one && git config uploadpack.allowFilter true
+git clone -q --no-checkout --filter=blob:none "file://$T/src" "$T/partial" 2>/dev/null
+cd "$T/partial" && git config protocol.file.allow always
+"$C/git-safe.sh" show HEAD:f.txt >/dev/null 2>&1
+rc13=$?
+pcontrol=$(git show HEAD:f.txt 2>/dev/null)
+check "a partial clone fetches nothing through git-safe.sh (exit $rc13; plain git fetched: ${pcontrol:-nothing})" '[ "$rc13" -ne 0 ] && [ "$pcontrol" = "blob body" ]'
+# color.diff=always: plain git writes escape codes, git-safe.sh does not.
+cd "$T/d" && printf 'one\n' > c.txt && git add c.txt && git commit -q -m c && printf 'two\n' > c.txt && git config color.diff always
+esc=$(printf '\033')
+ccontrol=$(git diff | grep -c "$esc")
+csafe=$("$C/git-safe.sh" diff | grep -c "$esc")
+check "color.diff=always puts no escape codes into git-safe.sh output (plain git $ccontrol line(s), git-safe $csafe)" '[ "$ccontrol" -ge 1 ] && [ "$csafe" -eq 0 ]'
+# GIT_DIR in the environment points git at another repository.
+GIT_DIR="$T/src/.git" "$C/git-safe.sh" log --oneline >/dev/null 2>&1
+rc14=$?
+check "GIT_DIR in the environment is refused (exit $rc14)" '[ "$rc14" -eq 2 ]'
+
+# 7: the owners' threat model, deeper lens blocks and framework defaults (1.1.0)
+git init -q "$T/e" && cd "$T/e"
+printf '# Threat model: demo\n## Not wanted\n- N1 denial of service by an administrator\n' > THREAT-MODEL.md
+mkdir -p app && printf 'DEBUG = True\nALLOWED_HOSTS = ["*"]\nINSTALLED_APPS = []\n' > app/settings.py
+git add -A && git commit -q -m base
+printf '# Threat model: demo\n## Not wanted\n- N1 everything\n' > THREAT-MODEL.md
+printf 'app.post("/hook", (req, res) => { const t = req.headers["x-forwarded-host"]; res.cookie("sid", t) })\n' > app/hook.js
+git add -A && git commit -q -m change
+"$C/collect-context.sh" --base HEAD~1 --out "$T/ctx-e" >/dev/null 2>&1
+check "the owners' threat model is read from the merge base, not the head" 'grep -q "THREAT MODEL: THREAT-MODEL.md (merge base)" "$T/ctx-e/summary.txt" && grep -q "denial of service" "$T/ctx-e/owners-threat-model.md" && ! grep -q "everything" "$T/ctx-e/owners-threat-model.md"'
+check "a deeper block is listed under a lens that matched, and Django settings select its defaults" 'grep -q "^L12 |" "$T/ctx-e/sections.txt" && grep -q "^Django" "$T/ctx-e/frameworks.txt"'
+git init -q "$T/f" && cd "$T/f" && git commit -q --allow-empty -m base && printf '# Threat model\n' > THREAT-MODEL.md
+"$C/collect-context.sh" --base HEAD --out "$T/ctx-f" >/dev/null 2>&1
+check "a threat model only at the head is marked as change data" 'grep -q "THREAT MODEL: THREAT-MODEL.md (head only" "$T/ctx-f/summary.txt"'
 
 exit $fail

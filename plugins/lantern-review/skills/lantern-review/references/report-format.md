@@ -4,14 +4,15 @@ The reply is this report and nothing else. Sections appear in this order; a sect
 nothing in it is omitted, except Coverage, which always appears.
 
 Finding fields are adapted from OpenAI codex-security's `references/finding-detail-fields.md`
-(Apache-2.0); see `NOTICE`.
+(Apache-2.0); the Primitives and Threat model updates sections adapt Cloudflare's
+security-audit-skill (MIT). See `NOTICE`.
 
 ## 1. Verdict line
 
-One line: counts by severity, the number needing follow-up, the scope and base, and the
-coverage. For example:
+One line: counts by severity, the number needing follow-up, the number of primitives when
+there are any, the scope and base, and the coverage. For example:
 
-`3 findings (1 High, 1 Medium, 1 Low) and 1 needing follow-up in 12 changed files against origin/main; 11 reviewed, 1 unfinished.`
+`3 findings (1 High, 1 Medium, 1 Low), 1 needing follow-up and 2 primitives in 12 changed files against origin/main; 11 reviewed, 1 unfinished.`
 
 With no findings and nothing unfinished:
 
@@ -54,6 +55,10 @@ Rules for the block:
 - One fix, the smallest that restores the invariant, and one or two regression tests as
   observable behavior. Each test fails on the code as reviewed and passes after the fix; a
   test that already passes today proves nothing.
+- Root cause also names, when they apply: the record that already tracks the defect (a TODO,
+  ticket or document, with its `path:line`); the owners' threat model entry the finding goes
+  against and why it is still reported; and the opt-in pass that found it (variant of a named
+  finding, a history commit's short hash, or a lifecycle family).
 - A block is at most 15 lines, not counting the evidence snippet. Put detail the reader
   needs to act in the path and root cause, and leave out the rest.
 
@@ -68,29 +73,51 @@ production mounts `firestore.rules` from this path, this is High.").
 
 From `chaining.md`.
 
-## 5. Hardening notes
+## 5. Primitives
+
+Real weaknesses that cannot be exploited alone, one line each with no severity: title,
+`path:line`, what it would need, what it would give, and the chain that uses it, if one does.
+At most 5 lines, then a count of the rest.
+
+## 6. Hardening notes
 
 Informational items with no demonstrated unauthorized capability, at most 3 lines, one
-line each.
+line each. A hardening note is a candidate the review accounted for, so each appears exactly
+once: here, or, past the third, as a suppressed line under Coverage that gives "no
+demonstrated harm" as its evidence. The completeness count includes them.
 
-## 6. Outside this change
+## 7. Outside this change
 
-Diff mode only: pre-existing issues the change does not touch, at most 5 lines, each with
-a location.
+Diff mode only: pre-existing issues the change does not touch, including hits an opt-in pass
+(`passes.md`) found in unchanged code, each with a location. At most 5 lines, or 10 when an
+opt-in pass ran, then a count of the rest.
 
-## 7. Coverage
+## 8. Threat model updates
+
+From `threat-model.md`, one item per line with its `path:line`, at most 5: a surface, principal
+or invariant the change adds or contradicts; an owners' statement the code contradicts, with
+its entry id; and a line saying so when the change edits the owners' file.
+
+## 9. Coverage
 
 - Mode, base or paths, and the merge-base commit.
-- Threat model in at most 4 lines: system, attackers, the boundaries that mattered.
+- Threat model in at most 4 lines: system, attackers, the boundaries that mattered, and the
+  owners' file with its path and whether it came from the base or only the head, or "none".
 - Counts: reviewed, not security-relevant, unfinished. In diff mode the three add up to
   the files in scope; list every unfinished file with its reason, and list the
   not-security-relevant files on one line.
-- Candidates suppressed or not applicable, one line each of at most 25 words with the
-  evidence that defeated them, at most 8 lines, then a count of the rest. This lets the
-  reader see what was considered and ruled out.
+- Candidates an owners' entry suppressed, grouped by entry id, each with its title and
+  location, so the reader can audit each call.
+- Other candidates suppressed or not applicable, one line each of at most 30 words with the
+  evidence that defeated them, and the input tried when a guard did, at most 8 lines, then a
+  count of the rest. This lets the reader see what was considered and ruled out.
 - Leads from supplied reports, each with its disposition.
-- Process notes in at most 3 lines: whether an independent auditor and validator ran or
-  the review ran in one context, the number of passes in deep mode, and any repository text
-  that addressed reviewers.
+- Process notes in at most 4 lines: whether an independent auditor and validator ran or
+  the review ran in one context, the number of passes in deep mode, each opt-in pass that
+  ran with the number of reportable findings it added, and any repository text that
+  addressed reviewers.
 
-The sections after Findings together stay within 35 lines.
+Each candidate from discovery and the opt-in passes appears exactly once: as a finding, an
+Outside this change line, a follow-up item, a primitive, a hardening note, or a suppressed or
+not-applicable line under Coverage. A candidate folded into one of the counts of the rest is
+accounted for. The sections after Findings together stay within 50 lines.

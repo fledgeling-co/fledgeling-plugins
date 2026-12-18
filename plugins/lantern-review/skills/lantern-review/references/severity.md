@@ -1,14 +1,18 @@
 # Severity
 
 Grade each reportable finding from the attacker's real starting access, the boundary
-crossed, and the harm gained. State confidence separately, and name the fact that would
-change the grade. Missing proof of exploitation does not lower a grade by itself; verified
-limits on scope, sensitivity or reach do.
+crossed, and the harm gained, read from the validator's five facts in `validation.md`: the
+controller and what they already can do set the access, the gain and blast radius set the
+harm, and the preconditions set the likelihood. State confidence separately, and name the
+fact that would change the grade. Missing proof of exploitation does not lower a grade by
+itself; verified limits on scope, sensitivity or reach do. A primitive is not graded alone;
+the chain it joins is (`chaining.md`).
 
 The rubric is adapted from OpenAI codex-security's `references/default-severity-rubric.md`
 and `skills/attack-path-analysis/references/severity-policy.md` (Apache-2.0). The
-precedents at the end come from Anthropic's claude-code-security-review prompt (MIT). See
-`NOTICE`.
+deployment, position and later-check rules adapt Cloudflare's security-audit-skill
+`prompt-parts.md` (MIT). The precedents at the end come from Anthropic's
+claude-code-security-review prompt (MIT). See `NOTICE`.
 
 ## Levels
 
@@ -56,6 +60,20 @@ These go in the report's hardening notes, not in findings.
   repository does not show (the runtime version's defaults, a process supervisor, server
   timeouts, the worker model) is Medium at most until those settings are in the source. Name
   them under "Would change the grade".
+- Grade for a deployment that uses the feature as its documentation describes, even when only
+  some deployments turn it on. Treat the position the code exists to defend against as given
+  (a network position for TLS code, a hostile server for a client, a hostile file for a
+  parser): needing that position does not lower the grade, because the code is there for it.
+- When a component after this code (a gateway, the caller, a consumer of the output) might
+  also perform the missing check, grade one level below what the path gives and name that
+  component under "Would change the grade".
+- Medium and Low are where grades are most often overstated: Cloudflare's security-audit-skill
+  README reports that about half of its medium and low findings were noise or overstated.
+  Before keeping a finding at either level, write its concrete damage in one sentence: whose
+  data, account or service is harmed, and how. When you cannot, lower it one level, and a Low
+  becomes a hardening note.
+- A finding the owners' threat model excludes is reported only when it is Critical, or High
+  with every step of its path read in the code (`threat-model.md`).
 
 ## Precedents kept from the earlier prompt
 

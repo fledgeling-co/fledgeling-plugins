@@ -9,7 +9,10 @@ Markers: **[measured]** a run recorded for this plugin; **[Anthropic]** quoted f
 Anthropic's documentation; **[paper]** a paper's own abstract, read 18 December 2026;
 **[codex-security]** OpenAI codex-security at commit `1f48dae`; **[research]** the Dossier
 report of 18 December 2026, which cites but has not been read against its sources unless
-a paper marker also appears; **[inference]** derived, with nothing quoted behind it.
+a paper marker also appears; **[cloudflare]** Cloudflare security-audit-skill at commit
+`ff8913c`; **[research 1.1]** the two-member Dossier panel of 18 December 2026 for version
+1.1.0 (`docs/deep-research/2026-12-18-claude-lantern-110-evidence.md` and
+`...-codex-lantern-110-evidence.md`); **[inference]** derived, with nothing quoted behind it.
 
 ## Why the earlier design changed
 
@@ -45,6 +48,24 @@ a paper marker also appears; **[inference]** derived, with nothing quoted behind
 | L8 cryptography | [codex-security] `skills/encryption-pqc-audit/references/source-review.md`. | Moderately |
 | L9 to L11 | [codex-security] `references/baseline-auditor.md`; the lead-scan eval's shared in-flight read across accounts for L9. | Moderately |
 
+## What version 1.1.0 added, and why
+
+| Choice | Source | Held |
+| --- | --- | --- |
+| The owners' threat model file steers the review, read from the merge base, with two exceptions. | [cloudflare] `THREAT-MODEL.md` and `prompt-parts.md`, which define the format, the base-revision rule and the exceptions. [research 1.1] Anthropic's logic-bug study: 20 of 21 bugs found when the violated invariant was supplied, 11 of 21 without it, an upper bound because the invariant given was the one broken. No study isolates a threat model file's effect on recall or false positives; Cloudflare defines such arms and publishes no results. | Moderately for invariants; loosely for Wanted and Not wanted lists |
+| A Not wanted entry drops a candidate only by mechanism, and each drop is listed. | [research 1.1] claude-code-security-review issue #155: exclusion keywords in the model's own text dropped real findings. | Firmly |
+| A second pass asks for the controls that must be present. | [cloudflare] `unit-review/instructions.md` and the "Absent and uneven controls" classes. [research 1.1] ABSENTIA (arXiv 2610.00977): an agent that infers per-route authorization rules found 19 of 30 broken-access-control advisories, an unstructured agent on the same model 3, CodeQL and Semgrep 0. Semgrep measured IDOR true-positive rates of 22% and 0% for two taint-style agents. | Firmly; the strongest-supported 1.1.0 change |
+| Questions by hunk in diff mode. | [cloudflare] `diff-review/instructions.md`, step 2 of its method. | Moderately; no ablation published |
+| Deeper lens blocks and framework sections load only when their signals match. | [cloudflare] bench README: a lens file given to every diff reviewer and pattern signals "made no measurable difference" and were removed, while class sections selected by the unit's code stayed. [research 1.1] Semgrep found class-specific prompts beat a whole-repository review. Inference from the two: focus by matching class helps; a broadcast checklist does not. | Loosely; selection itself has no published ablation |
+| Framework and server defaults. | [cloudflare] `FRAMEWORK-DEFAULTS.md`. [research 1.1] no published evaluation of LLM detection of framework or nginx, Envoy or Caddy defaults; guided prompts raised infrastructure-smell recall to at least 67% in arXiv 2602.03648. | Loosely |
+| A validator tests that a guard covers this input before suppressing on it. | [research 1.1] SteelYourHeart (arXiv 2612.05531): accepting a guard because it exists explained 74 of 223 false acceptances, and models approved incomplete patches they detected when asked directly. | Firmly |
+| Five facts before a grade, and a primitive disposition that feeds the chain check. | [cloudflare] `unit-review/verify.md` (input controller, before, gain, blast radius, preconditions; `primitive` with `would_need` and `would_give`) and `unit-review/chain.md`. | Moderately |
+| A Medium or Low finding states its concrete damage or drops a level. | [cloudflare] README: of its own medium and low findings, "about half... were noise or overstated". [research 1.1] Trail of Bits notes models are biased toward overrating severity. | Moderately |
+| A defect marked known or accepted in a comment or ticket is still reported, with the record named. | [cloudflare] `unit-review/candidate-rules.md`. | Firmly |
+| Opt-in variant, history and lifecycle passes with caps. | [cloudflare] `unit-review/variant.md`, `lifecycle-inventory.md`, `lifecycle-flow.md`. [research 1.1] Big Sleep found a SQLite variant from recent commits; Anthropic runs variant analysis on every confirmed finding; models detected 36% to 71% of 195 incomplete fixes (arXiv 2612.05531). No source measures the recall a variant or lifecycle pass adds, so each run records what each pass added. | Loosely |
+| `git-safe.sh` refuses a `core.worktree` outside the repository, allows no transport, and stops git after a deadline. | [cloudflare] `safe-git.cjs`. [measured] `evals/test_collect_context.sh` checks 14 to 18, each with a plain-git control. | Firmly |
+| Evals on real advisories, each paired with its fixed version. | [cloudflare] bench `cases/` (six case kinds, paired clean cases) and its warning that about 50 vulnerable cases give a recall interval of about plus or minus 14 points. | Firmly for the design; 6 pairs here measure direction, not rates |
+
 ## Found by reviewing the earlier skill with its own method
 
 - [measured] `collect-context.sh` hung on an untracked symlink to `/dev/zero`: `timeout 10`
@@ -79,3 +100,12 @@ a paper marker also appears; **[inference]** derived, with nothing quoted behind
   does, and records reproductions it did not run as proof gaps.
 - The free research lane was unavailable on 18 December 2026: the router's Dossier instance
   timed out on `research_budget` and `research_plan`, so the panel had one member.
+- Version 1.1.0's research panel had two members (Claude Code and Codex CLI) at no API cost;
+  Gemini web did not load, and the xAI and Perplexity keys were refused. Both members found
+  no published measurement for the lifecycle pass, framework defaults or a threat model file's
+  isolated effect, and both read Cloudflare's lens removal as evidence against broadcast
+  checklists rather than against class sections chosen by the code.
+- Reasoning effort: Cloudflare measured known-defect detection of 76% against 60% at a lower
+  effort and 32% against 14% for a smaller model; the research panel found effort a large
+  lever for GPT-5 and a small one for Claude models. This skill sets no effort and records
+  the model that ran.

@@ -37,3 +37,28 @@ The false-positive precedents in skills/lantern-review/references/severity.md ar
 reworded from Anthropic's claude-code-security-review
 (https://github.com/anthropics/claude-code-security-review, commit 0c6a49f), licensed
 under the MIT License, Copyright (c) 2025 Anthropic.
+
+Version 1.1.0 adapts material from Cloudflare's security-audit-skill
+(https://github.com/cloudflare/security-audit-skill, commit ff8913c), licensed under the
+MIT License, Copyright (c) 2025-2026 Cloudflare, Inc. The adapted parts are:
+
+  skills/lantern-review/references/threat-model.md (the owners' threat model file, its
+      format and the two exceptions) from THREAT-MODEL.md and prompt-parts.md
+  skills/lantern-review/references/auditor-brief.md and investigator-brief.md (the
+      questions by hunk and the missing-controls pass) from diff-review/instructions.md,
+      unit-review/instructions.md and ATTACK-CLASSES.md
+  skills/lantern-review/references/lenses.md (L12 to L15 and the deeper blocks of L1,
+      L5, L6, L7 and L10) from the companion class files
+  skills/lantern-review/references/framework-defaults.md from FRAMEWORK-DEFAULTS.md
+  skills/lantern-review/references/validation.md, severity.md, chaining.md and
+      report-format.md (the five facts, primitives, tracked defects, tenant configuration
+      and threat model updates) from
+      unit-review/verify.md, unit-review/candidate-rules.md and prompt-parts.md
+  skills/lantern-review/references/passes.md from unit-review/variant.md,
+      unit-review/lifecycle-inventory.md and unit-review/lifecycle-flow.md
+  skills/lantern-review/scripts/git-safe.sh (the core.worktree check, the transport and
+      lock settings, and the deadline) from safe-git.cjs
+  evals/advisory-cases/*.json, copied unchanged from bench/cases/
+
+Changes: the text was rewritten for lantern-review's read-only review, its lenses and its
+report, without Cloudflare's planner, merge scripts, packets, gate or benchmark harness.

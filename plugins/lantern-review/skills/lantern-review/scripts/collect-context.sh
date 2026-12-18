@@ -17,8 +17,12 @@
 # Both modes write, under DIR (default: a new mktemp directory):
 #   summary.txt    the lines printed to stdout
 #   files.tsv      one row per file in scope: status<TAB>path (diff) or path (repo)
-#   surfaces.txt   files grouped by review lens L1-L11, from path and content hints
+#   surfaces.txt   files grouped by review lens, from path and content hints
+#   sections.txt   the deeper lens blocks whose Signals match files in scope
+#   frameworks.txt the framework-defaults sections whose configuration files exist
 #   policies.txt   every SECURITY.md in the repository, with the directory it governs
+#   owners-threat-model.md  the repository's own threat model file, when it has one;
+#                  in diff mode read from the merge base, so a change cannot edit it away
 # Diff mode also writes:
 #   status.txt     git status
 #   commits.txt    commits between the merge-base and HEAD
@@ -175,19 +179,11 @@ else
 fi
 
 # ---- Surface hints: where each lens should look first. Hints, not coverage. ----
-lens_names=(
-  "L1 access control and object authorization"
-  "L2 injection and interpreters"
-  "L3 files, URLs and network"
-  "L4 secrets in source"
-  "L5 platform-enforced rules and deployment config"
-  "L6 CI, build and dependencies"
-  "L7 agent and LLM surfaces"
-  "L8 cryptography and TLS"
-  "L9 concurrency, state and caching"
-  "L10 resource exhaustion"
-  "L11 data exposure and logging"
-)
+# Lens names and the signals of L12 onwards come from references/lenses.md
+# ("## Ln Title", then "Lens signals: path=ERE content=ERE"); L1 to L11 keep the
+# built-in signals below. Deeper blocks ("#### Title", then "Signals: ERE") are
+# matched case-insensitively and listed in sections.txt.
+REF="$HERE/../references"
 path_re=(
   '(^|/)(routes?|controllers?|handlers?|api|resolvers?|endpoints?|views?|middleware|server|graphql|rpc|admin|auth[a-z]*|permissions?|policies|guards?)(/|\.|$)|(^|/)app/.*/(route|page|actions?)\.[jt]sx?$|(^|/)pages/api/'
   '(^|/)(templates?|views?|queries|sql|db|models?|repositor(y|ies)|serializers?)(/|$)|\.(sql|ejs|hbs|jinja2?|j2|erb|twig|mustache|vue|svelte)$'
@@ -215,26 +211,122 @@ content_re=(
   'console\.(log|error)|logger\.|logging\.|print\(|stack|traceback|DEBUG *= *True|debug: *true|res\.json\(|to_json|toJSON|serialize'
 )
 
+
+readable="$out/.readable"   # NUL-separated regular, non-symlink files small enough to grep
+if [ -s "$files_list" ]; then
+  xargs -0 sh -c 'for f do [ -f "$f" ] && [ ! -L "$f" ] && [ "$(wc -c <"$f")" -le '"$HINT_MAX_BYTES"' ] && printf "%s\0" "$f"; done' sh <"$files_list" >"$readable"
+else
+  : >"$readable"
+fi
+# match_files PATH_ERE CONTENT_ERE [-i]: files in scope whose path or content matches.
+match_files() {
+  local pe=$1 ce=$2 flag=${3:-} bp="" bc=""
+  [ -n "$pe" ] && bp=$(tr '\0' '\n' <"$files_list" | grep -E $flag -- "$pe" 2>/dev/null)
+  [ -n "$ce" ] && [ -s "$readable" ] && bc=$(xargs -0 grep -I -l -E $flag -- "$ce" <"$readable" 2>/dev/null)
+  printf '%s\n%s\n' "$bp" "$bc" | grep -v '^$' | sort -u
+}
+list_hits() {  # list_hits HITS LIMIT: indented, capped
+  local hits=$1 lim=$2 n
+  n=$(printf '%s' "$hits" | grep -c . || true)
+  printf '%s\n' "$hits" | grep -v '^$' | head -"$lim" | sed 's/^/  /'
+  [ "$n" -gt "$lim" ] && printf '  ... and %s more\n' "$((n - lim))"
+  return 0
+}
+
 : >"$out/surfaces.txt"
 total=$(tr -cd '\0' <"$files_list" | wc -c | tr -d ' ')
-i=0
-while [ $i -lt ${#lens_names[@]} ]; do
-  by_path=$(tr '\0' '\n' <"$files_list" | grep -E "${path_re[$i]}" 2>/dev/null)
-  by_content=""
-  if [ -s "$files_list" ]; then
-    by_content=$(xargs -0 sh -c 'for f do [ -f "$f" ] && [ ! -L "$f" ] && [ "$(wc -c <"$f")" -le '"$HINT_MAX_BYTES"' ] && printf "%s\n" "$f"; done' sh <"$files_list" \
-      | tr '\n' '\0' | xargs -0 grep -I -l -E -- "${content_re[$i]}" 2>/dev/null)
+lenses_seen=0
+lenses_hit=" "   # lenses with at least one file; a deeper block is listed only under one of them
+while IFS=$'\t' read -r lnum ltitle lpath lcontent; do
+  idx=$(( ${lnum#L} - 1 ))
+  if [ -z "$lpath$lcontent" ] && [ "$idx" -lt ${#path_re[@]} ]; then
+    lpath=${path_re[$idx]}; lcontent=${content_re[$idx]}
   fi
-  hits=$(printf '%s\n%s\n' "$by_path" "$by_content" | grep -v '^$' | sort -u)
+  hits=$(match_files "$lpath" "$lcontent")
   n=$(printf '%s' "$hits" | grep -c . || true)
-  {
-    printf '## %s: %s file(s)\n' "${lens_names[$i]}" "$n"
-    printf '%s\n' "$hits" | head -60 | sed 's/^/  /'
-    [ "$n" -gt 60 ] && printf '  ... and %s more\n' "$((n - 60))"
-    echo
-  } >>"$out/surfaces.txt"
-  i=$((i + 1))
+  { printf '## %s %s: %s file(s)\n' "$lnum" "$ltitle" "$n"; [ "$n" -gt 0 ] && list_hits "$hits" 60; echo; } >>"$out/surfaces.txt"
+  [ "$n" -gt 0 ] && lenses_hit="$lenses_hit$lnum "
+  lenses_seen=$((lenses_seen + 1))
+done < <(awk '
+  function flush() { if (num != "") printf "%s\t%s\t%s\t%s\n", num, title, lp, lc }
+  /^## L[0-9]+ / { flush(); num = $2; title = substr($0, length($2) + 5); lp = ""; lc = ""; next }
+  /^Lens signals: / && num != "" {
+    line = substr($0, 15); i = index(line, " content=")
+    if (i > 0) { lp = substr(line, 1, i - 1); lc = substr(line, i + 9) } else { lp = line }
+    sub(/^path=/, "", lp)
+  }
+  END { flush() }' "$REF/lenses.md")
+[ "$lenses_seen" -gt 0 ] || echo "(references/lenses.md has no lens headings)" >>"$out/surfaces.txt"
+
+# ---- Deeper lens blocks whose signals match, under lenses that have files. ----
+# Block signals are single words that also occur outside the risk ("extern", "export"), so a
+# block counts only when its lens matched a file too.
+: >"$out/sections.txt"
+sections_hit=0
+while IFS=$'\t' read -r lnum btitle bre; do
+  [ -n "$bre" ] || continue
+  case "$lenses_hit" in *" $lnum "*) ;; *) continue ;; esac
+  hits=$(match_files "$bre" "$bre" -i)
+  [ -n "$hits" ] || continue
+  sections_hit=$((sections_hit + 1))
+  { printf '%s | %s\n' "$lnum" "$btitle"; list_hits "$hits" 8; } >>"$out/sections.txt"
+done < <(awk '
+  /^## L[0-9]+ / { num = $2; next }
+  /^#### / { title = substr($0, 6); want = 1; next }
+  want && /^Signals: / { printf "%s\t%s\t%s\n", num, title, substr($0, 10); want = 0; next }
+  { want = 0 }' "$REF/lenses.md")
+[ "$sections_hit" -gt 0 ] || echo "(no deeper lens block matched the files in scope)" >"$out/sections.txt"
+
+# ---- Framework and server defaults: configuration files anywhere in the repository. ----
+: >"$out/frameworks.txt"
+frameworks_hit=0
+if [ -f "$REF/framework-defaults.md" ]; then
+  # Configuration under test, fixture and example directories is not the application's.
+  allpaths=$(git_ ls-files --cached --others --exclude-standard 2>/dev/null \
+    | grep -vE '(^|/)(test|tests|__tests__|spec|specs|fixtures?|examples?|docs?)/|\.(test|spec)\.[a-z]+$')
+  while IFS=$'\t' read -r fname fre cre; do
+    [ -n "$fre" ] || continue
+    hits=$(printf '%s\n' "$allpaths" | grep -E -- "$fre" 2>/dev/null)
+    if [ -n "$hits" ] && [ -n "$cre" ]; then
+      hits=$(printf '%s\n' "$hits" | while IFS= read -r f; do
+        small_regular "$f" "$HINT_MAX_BYTES" && grep -I -q -E -- "$cre" "$f" 2>/dev/null && printf '%s\n' "$f"; done)
+    fi
+    [ -n "$hits" ] || continue
+    frameworks_hit=$((frameworks_hit + 1))
+    { printf '%s\n' "$fname"; list_hits "$hits" 8; } >>"$out/frameworks.txt"
+  done < <(awk '
+    function flush() { if (name != "") printf "%s\t%s\t%s\n", name, files, content }
+    /^## / { flush(); name = substr($0, 4); files = ""; content = ""; next }
+    /^Files: / { files = substr($0, 8); next }
+    /^Content: / { content = substr($0, 10); next }
+    END { flush() }' "$REF/framework-defaults.md")
+fi
+[ "$frameworks_hit" -gt 0 ] || echo "(no framework or server configuration from references/framework-defaults.md found)" >"$out/frameworks.txt"
+
+# ---- The owners' threat model file. ----
+TM_MAX_BYTES=60000
+tm_path="" tm_from="none"
+tm_candidates=(THREAT-MODEL.md docs/threat-model.md docs/security/threat-model.md .security/threat-model.md)
+fallback=$(git_ ls-files --cached 2>/dev/null | grep -iE '(^|/)threat[-_ ]?model\.(md|markdown|txt)$' \
+  | grep -vE '(^|/)(node_modules|vendor|third_party|test|tests|__tests__|fixtures)/' \
+  | awk -F/ '{ print NF "\t" $0 }' | sort -n -k1,1 -k2 | cut -f2- | head -1)
+[ -n "$fallback" ] && tm_candidates+=("$fallback")
+for c in "${tm_candidates[@]}"; do
+  if [ "$mode" = diff ] && [ "$merge_base" != "$EMPTY_TREE" ] && git_ cat-file -e "$merge_base:$c" 2>/dev/null; then
+    git_ cat-file -p "$merge_base:$c" 2>/dev/null | head -c "$TM_MAX_BYTES" >"$out/owners-threat-model.md"
+    tm_path=$c tm_from="merge base"; break
+  fi
 done
+if [ -z "$tm_path" ]; then
+  for c in "${tm_candidates[@]}"; do
+    if small_regular "$c" 10000000; then
+      head -c "$TM_MAX_BYTES" "$c" >"$out/owners-threat-model.md"
+      tm_path=$c
+      if [ "$mode" = diff ]; then tm_from="head only: change data, drops nothing"; else tm_from="working tree"; fi
+      break
+    fi
+  done
+fi
 
 # ---- Policies: every SECURITY.md, with the directory it governs. ----
 : >"$out/policies.txt"
@@ -260,8 +352,10 @@ in_scope=$(grep -c . "$out/files.tsv")
     echo "FILES IN SCOPE: $in_scope ($total readable regular files)"
   fi
   echo "POLICIES: $(grep -c '^== ' "$out/policies.txt" || true) SECURITY.md file(s)"
+  echo "THREAT MODEL: ${tm_path:-none} (${tm_from})"
+  echo "LENS BLOCKS MATCHED: $sections_hit; FRAMEWORKS FOUND: $frameworks_hit"
   echo "CONTEXT DIR: $out"
-  echo "  files.tsv surfaces.txt policies.txt$([ "$mode" = diff ] && echo ' status.txt commits.txt diff.patch untracked.patch')"
+  echo "  summary.txt files.tsv surfaces.txt sections.txt frameworks.txt policies.txt$([ -n "$tm_path" ] && echo ' owners-threat-model.md')$([ "$mode" = diff ] && echo ' status.txt commits.txt diff.patch untracked.patch')"
 } | tee "$out/summary.txt"
-rm -f "$files_list"
+rm -f "$files_list" "$readable"
 exit 0
