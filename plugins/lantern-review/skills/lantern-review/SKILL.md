@@ -36,7 +36,7 @@ read.
 skill's base directory; in Codex, agy, Grok and Muse it is the directory you read this file
 from.
 
-**Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. Gives the skill's three categorical scopes and eleven stated limits a ledger read back off the report, makes each step read the file the previous step wrote, and turns code that vouches for itself into a finding to check. Other models skip it.
+**Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. Gives the skill's six categorical scopes and sixteen stated limits a ledger read back off the report, makes each step read the file the previous step wrote, and turns code that vouches for itself into a finding to check. Other models skip it.
 
 ## Ground rules for you and every subagent
 

@@ -16,7 +16,7 @@
 # and it stops git after a deadline, because an include.path that names a FIFO
 # blocks git forever.
 #
-# Allowed subcommands: log, show, diff, blame, grep, status, ls-files,
+# Allowed subcommands: log, show, diff, blame, grep, status, ls-files, ls-tree,
 # rev-parse, merge-base, cat-file. Exit 2 on a refused command.
 set -uo pipefail
 # GIT_ALLOW_PROTOCOL="" allows no transport at all. It sits above the
@@ -44,7 +44,7 @@ fi
 [ -z "${GIT_DIR:-}" ] && [ -z "${GIT_WORK_TREE:-}" ] || refuse "GIT_DIR or GIT_WORK_TREE is set; unset them and run from inside the repository"
 sub=$1
 case "$sub" in
-  log|show|diff|blame|grep|status|ls-files|rev-parse|merge-base|cat-file) ;;
+  log|show|diff|blame|grep|status|ls-files|ls-tree|rev-parse|merge-base|cat-file) ;;
   *) refuse "'$sub' is not an allowed read-only subcommand" ;;
 esac
 

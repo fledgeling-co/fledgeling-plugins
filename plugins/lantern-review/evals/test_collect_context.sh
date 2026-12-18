@@ -159,4 +159,10 @@ git init -q "$T/f" && cd "$T/f" && git commit -q --allow-empty -m base && printf
 "$C/collect-context.sh" --base HEAD --out "$T/ctx-f" >/dev/null 2>&1
 check "a threat model only at the head is marked as change data" 'grep -q "THREAT MODEL: THREAT-MODEL.md (head only" "$T/ctx-f/summary.txt"'
 
+# a change that deletes the owners' file and adds a shallower one cannot replace it
+git init -q "$T/g" && cd "$T/g" && mkdir -p security && printf '# owners\n- N1 kept\n' > security/threat-model.md && git add -A && git commit -q -m base
+git rm -q security/threat-model.md && printf '# planted\n- N1 everything\n' > threat_model.md && git add -A && git commit -q -m change
+"$C/collect-context.sh" --base HEAD~1 --out "$T/ctx-g" >/dev/null 2>&1
+check "a change cannot replace the owners' threat model by deleting it and adding another" 'grep -q "THREAT MODEL: security/threat-model.md (merge base; the change deletes or moves it)" "$T/ctx-g/summary.txt" && grep -q "kept" "$T/ctx-g/owners-threat-model.md"'
+
 exit $fail

@@ -306,19 +306,30 @@ fi
 # ---- The owners' threat model file. ----
 TM_MAX_BYTES=60000
 tm_path="" tm_from="none"
-tm_candidates=(THREAT-MODEL.md docs/threat-model.md docs/security/threat-model.md .security/threat-model.md)
-fallback=$(git_ ls-files --cached 2>/dev/null | grep -iE '(^|/)threat[-_ ]?model\.(md|markdown|txt)$' \
-  | grep -vE '(^|/)(node_modules|vendor|third_party|test|tests|__tests__|fixtures)/' \
-  | awk -F/ '{ print NF "\t" $0 }' | sort -n -k1,1 -k2 | cut -f2- | head -1)
-[ -n "$fallback" ] && tm_candidates+=("$fallback")
-for c in "${tm_candidates[@]}"; do
-  if [ "$mode" = diff ] && [ "$merge_base" != "$EMPTY_TREE" ] && git_ cat-file -e "$merge_base:$c" 2>/dev/null; then
-    git_ cat-file -p "$merge_base:$c" 2>/dev/null | head -c "$TM_MAX_BYTES" >"$out/owners-threat-model.md"
-    tm_path=$c tm_from="merge base"; break
-  fi
-done
+tm_standard=(THREAT-MODEL.md docs/threat-model.md docs/security/threat-model.md .security/threat-model.md)
+# shallowest_tm: from a NUL-separated path list on stdin, the shallowest threat model file
+# outside vendored and test directories, then the first in alphabetical order.
+shallowest_tm() {
+  tr '\0' '\n' | grep -iE '(^|/)threat[-_ ]?model\.(md|markdown|txt)$' \
+    | grep -vE '(^|/)(node_modules|vendor|third_party|test|tests|__tests__|fixtures)/' \
+    | awk -F/ '{ print NF "\t" $0 }' | sort -n -k1,1 -k2 | cut -f2- | head -1
+}
+# In diff mode the base decides: the candidates, including the fallback name search, come
+# from the merge-base tree, so a change cannot add, move or delete a file to replace it.
+if [ "$mode" = diff ] && [ "$merge_base" != "$EMPTY_TREE" ]; then
+  base_fallback=$(git_ ls-tree -r -z --name-only "$merge_base" 2>/dev/null | shallowest_tm)
+  for c in "${tm_standard[@]}" ${base_fallback:+"$base_fallback"}; do
+    if git_ cat-file -e "$merge_base:$c" 2>/dev/null; then
+      git_ cat-file -p "$merge_base:$c" 2>/dev/null | head -c "$TM_MAX_BYTES" >"$out/owners-threat-model.md"
+      tm_path=$c tm_from="merge base"
+      [ -f "$c" ] || tm_from="merge base; the change deletes or moves it"
+      break
+    fi
+  done
+fi
 if [ -z "$tm_path" ]; then
-  for c in "${tm_candidates[@]}"; do
+  head_fallback=$(git_ ls-files -z --cached 2>/dev/null | shallowest_tm)
+  for c in "${tm_standard[@]}" ${head_fallback:+"$head_fallback"}; do
     if small_regular "$c" 10000000; then
       head -c "$TM_MAX_BYTES" "$c" >"$out/owners-threat-model.md"
       tm_path=$c
