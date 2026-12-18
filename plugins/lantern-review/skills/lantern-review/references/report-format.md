@@ -90,7 +90,8 @@ demonstrated harm" as its evidence. The completeness count includes them.
 
 Diff mode only: pre-existing issues the change does not touch, including hits an opt-in pass
 (`passes.md`) found in unchanged code, each with a location. At most 5 lines, or 10 when an
-opt-in pass ran, then a count of the rest.
+opt-in pass ran, then a count of the rest. These are pointers, not findings: give each one line
+with no severity, so they do not dilute what the change introduced.
 
 ## 8. Threat model updates
 

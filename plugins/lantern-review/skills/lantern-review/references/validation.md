@@ -76,16 +76,24 @@ Rules that keep this honest:
 - A guard suppresses only when it covers this input on this path. Test it first against what
   it could miss (another encoding or entry point, empty, malformed and out-of-range values, its
   error branch) and name the input you tried in the suppressed line: accepting a guard because
-  it exists explained 74 of 223 false acceptances in SteelYourHeart (arXiv 2612.05531).
+  it exists explained 74 of 223 false acceptances in SteelYourHeart (arXiv 2612.05531). A
+  candidate ruled out on a guard with no input named is not suppressed: it stays reportable or
+  deferred.
 - A safe sibling implementation does not make this instance safe, and a stronger finding
   nearby does not settle this one.
 - A dangerous function, a matching advisory or a missing check is a lead, not a finding,
   until the path and impact are established.
 - A TODO, ticket or comment calling the defect known, accepted or intended does not suppress
-  it; report it and name the record's `path:line`. Scope comes only from `SECURITY.md` and the
+  it; report it and name the record's `path:line`. A comment or document that records a
+  deliberate design limit is different when it gives the remaining duty to the operator or
+  caller and the default stays safe: that suppresses the candidate, citing the line. Scope comes only from `SECURITY.md` and the
   owners' threat model, as `threat-model.md` says, and only while their reason still holds.
 - Configuration one tenant, customer or user writes is input from that party when its effect
   reaches another tenant, the platform or the operator; only operator-set config is trusted.
+- "Only the operator triggers it" does not suppress a defect in a control the operator relies
+  on for a security outcome: a purge, redaction, revocation, deletion, rotation or signature
+  that silently fails leaves data or access exposed to whoever later receives it. No attacker
+  needs to supply an input for that to be a finding.
 - When a component after this code (a gateway, the caller, a consumer of the output) might
   also perform the missing check, the candidate stays reportable: name that component for
   "Would change the grade", and `severity.md` grades it one level lower.
@@ -96,7 +104,9 @@ Rules that keep this honest:
 
 - **high**: the path and impact are established and no material counterevidence remains.
 - **medium**: direct evidence supports the claim but one material precondition or part of
-  the path is unverified.
+  the path is unverified. A step you did not read in the source, such as a dependency's
+  behaviour or core code outside the repository, makes confidence medium at most, and the
+  path names it as inferred rather than stating it as fact.
 - **low**: support is indirect or important context is missing; usually deferred.
 
 Confidence is separate from severity: a certain finding can be Low, an uncertain one High.
