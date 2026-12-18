@@ -8,7 +8,7 @@
 Runs locally in Claude Code, Codex, Antigravity, Grok and Muse, on a branch's pending changes or on a whole repository.</p>
 
 <p align="center">
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-C4622D">
+  <img alt="Version 1.0.2" src="https://img.shields.io/badge/version-1.0.2-C4622D">
   <img alt="SWE skill: security review" src="https://img.shields.io/badge/SWE_skill-security_review-434A55">
   <img alt="Read-only on source" src="https://img.shields.io/badge/read--only-on_source-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">

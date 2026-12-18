@@ -67,6 +67,10 @@ git -c core.fsmonitor=false diff >/dev/null 2>&1
 control=$(ls "$T"/MARK-eq* 2>/dev/null | wc -l | tr -d ' '); rm -f "$T"/MARK-eq*
 "$C/git-safe.sh" diff >/dev/null 2>&1; "$C/git-safe.sh" log -p -1 >/dev/null 2>&1
 check "a driver named with \"=\" does not run through git-safe.sh (plain git ran $control marker(s))" '[ "$control" -ge 1 ] && ! ls "$T"/MARK-eq* >/dev/null 2>&1'
+"$C/git-safe.sh" grep -e -- --open-files-in-pager=true x >/dev/null 2>&1; rc7=$?
+"$C/git-safe.sh" diff --ignore-submodules=none >/dev/null 2>&1; rc8=$?
+"$C/git-safe.sh" grep --recurse-submodules x >/dev/null 2>&1; rc9=$?
+check "git-safe.sh checks options after -- and refuses submodule overrides (exit $rc7 $rc8 $rc9)" '[ "$rc7$rc8$rc9" = 222 ]'
 check "git-safe.sh still runs ordinary reads" '[ "$("$C/git-safe.sh" log --oneline | wc -l | tr -d " ")" -ge 2 ] && "$C/git-safe.sh" diff --stat >/dev/null'
 
 # 4: deleted file

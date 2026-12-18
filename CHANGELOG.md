@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 New plugin, replacing the unversioned `local-security-review` in `~/Dev`, which rendered Anthropic's claude-code-security-review prompt word for word. It adapts OpenAI codex-security's method (Apache-2.0): a threat model, an independent auditor, eleven lenses including deleted controls, secrets in tests and docs, config-enforced access rules, CI and agent surfaces, four-way validation, a severity rubric, chaining and coverage accounting. Every git call goes through `scripts/git-safe.sh` after two automated security reviews of its own commits showed a repository's `.git/config` could make git run programs. On nine seeded fixtures both versions passed 32 of 33 checks; a blind panel gave this version 25 of 26 deciding verdicts (Fable 5.2 9-0, Grok 4.7 9-0, GPT-6.3 Astra 7-1, Gemini 4 Carbon tied all nine). It takes about 2.7 times as long per review.
 
+### lantern-review 1.0.2: git-safe.sh checks options after "--" and refuses submodule overrides
+
+`git grep -e -- --open-files-in-pager=…` reads that `--` as a pattern, so the wrapper no longer stops checking there; `--ignore-submodules`, `--recurse-submodules` and `--submodule` are refused. 12 of 12 deterministic checks pass.
+
 ### lantern-review 1.0.1: git-safe.sh refuses abbreviated options and skips submodules
 
 An automated review of the 1.0.0 push showed `--outp=FILE` passed the wrapper's exact-match refusals, because git expands unambiguous prefixes. Refusals now match by prefix; signature, credential, ssh and lazy-fetch programs are turned off; `diff` and `status` skip submodules; per-driver overrides use `GIT_CONFIG_COUNT` pairs so a driver named with `=` cannot dodge them. 11 of 11 deterministic checks pass.

@@ -27,14 +27,15 @@ esac
 
 # git accepts any unambiguous prefix of a long option, so match prefixes, not
 # whole names: --ou(tput), --op(en-files-in-pager), --ext(-diff), --textc(onv),
-# --fil(ters), --show-sig(nature). After "--" everything is a path.
-seen_dashdash=0
+# --fil(ters), --show-sig(nature), and the submodule options --ig(nore-submodules),
+# --rec(urse-submodules) and --sub(module), which would undo the submodule guard
+# below. Every argument is checked, including those after "--", because for some
+# commands "--" can be an option's value (git grep -e --) rather than the end of
+# the options; a path that happens to start like one of these is refused too.
 for arg in "${@:2}"; do
-  [ "$seen_dashdash" = 1 ] && continue
   case "$arg" in
-    --) seen_dashdash=1 ;;
-    --o|--ou*|--op*|--ext*|--textc*|--fil*|--show-sig*|--exec*|--upload*|--paginate)
-      refuse "option '$arg' is refused because it writes files, starts a pager or runs a program" ;;
+    --o|--ou*|--op*|--ext*|--textc*|--fil*|--show-sig*|--exec*|--upload*|--paginate|--ig*|--no-ig*|--rec*|--no-rec*|--sub*)
+      refuse "option '$arg' is refused because it writes files, starts a pager, runs a program or enters a submodule" ;;
     --format=*%G*|--pretty=*%G*|format:*%G*|tformat:*%G*)
       refuse "format '$arg' is refused because %G placeholders run a signature verifier" ;;
   esac
