@@ -44,7 +44,7 @@ So the rebuild has one aim: review more of the places that matter, say how serio
 
 **Every report ends with coverage.** Files reviewed, not security-relevant, or unfinished, adding up to the number the collector printed; candidates ruled out, each with its evidence; and whether the independent auditor and validator actually ran. It never says "no vulnerabilities" while a file is unfinished.
 
-**It doesn't trust the repository it's reading.** Comments telling AI reviewers a file is approved become a Low finding. Every git call goes through `scripts/git-safe.sh`, because a repository's own `.git/config` and `.gitattributes` can make plain git run programs. Credentials in a report show their first and last four characters only.
+**It doesn't trust the repository it's reading.** Comments telling AI reviewers a file is approved become a Low finding. Every git call goes through `scripts/git-safe.sh`, because a repository's own `.git/config` and `.gitattributes` can make plain git run programs. A credential in a report shows its location, its kind and at most a prefix that is not secret, such as `AKIA`.
 
 ## Running it
 
@@ -77,7 +77,7 @@ Note: it's read-only and offline. It runs no project code, installs nothing and 
 | Uncertain findings | dropped under 8/10 | deferred with the fact that settles them |
 | Severity | High, Medium, Low | Critical to Informational, confidence separate |
 | Coverage | one line when clean | every file accounted for |
-| Credentials in the report | printed in full | first and last four characters |
+| Credentials in the report | printed in full | location, kind and a non-secret prefix |
 | Average time per review | 211 seconds | 579 seconds |
 
 ## Does it actually work?

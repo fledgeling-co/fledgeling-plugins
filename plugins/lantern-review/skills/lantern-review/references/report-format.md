@@ -37,6 +37,7 @@ Most severe first. One block per finding:
 - **Evidence**: the smallest snippet that shows the flaw, at most 8 lines, with its `path:line`.
 - **Counterevidence checked**: no middleware in `api/middleware.py` checks membership; ids are sequential.
 - **Would change the grade**: if exports were limited to the caller's own workspace by a gateway rule, this would fall to Low.
+- **Holds if** (only when a deciding step is outside this repository): the one fact about that dependency, runtime or service the attack needs, for example "Holds if the CSS parser emits a decoded ident unescaped".
 - **Fix**: restore `@workspace_member_required("admin")` on the export view. **Test**: exporting another workspace returns 404; an admin of the workspace still gets the CSV.
 ```
 
@@ -110,15 +111,17 @@ its entry id; and a line saying so when the change edits the owners' file.
 - Candidates an owners' entry suppressed, grouped by entry id, each with its title and
   location, so the reader can audit each call.
 - Other candidates suppressed or not applicable, one line each of at most 30 words with the
-  evidence that defeated them, and the input tried when a guard did, at most 8 lines, then a
-  count of the rest. This lets the reader see what was considered and ruled out.
+  candidate id, the evidence that defeated them, and the input tried when a guard did, at
+  most 8 lines, then the ids of the rest. This lets the reader see what was considered and
+  ruled out. Every suspicion ruled out goes through the validator and appears here; there is
+  no separate list of things ruled out before validation.
 - Leads from supplied reports, each with its disposition.
 - Process notes in at most 4 lines: whether an independent auditor and validator ran or
   the review ran in one context, the number of passes in deep mode, each opt-in pass that
   ran with the number of reportable findings it added, and any repository text that
   addressed reviewers.
 
-Each candidate from discovery and the opt-in passes appears exactly once: as a finding, an
-Outside this change line, a follow-up item, a primitive, a hardening note, or a suppressed or
-not-applicable line under Coverage. A candidate folded into one of the counts of the rest is
-accounted for. The sections after Findings together stay within 50 lines.
+Each candidate from discovery and the opt-in passes appears exactly once, under its id: as a
+finding, an Outside this change line, a follow-up item, a primitive, a hardening note, or a
+suppressed or not-applicable line under Coverage. A candidate past a display cap is
+accounted for by listing its id. The sections after Findings together stay within 50 lines.

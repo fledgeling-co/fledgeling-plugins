@@ -28,11 +28,21 @@ For a case whose `kind` is `added-fixed` (clean):
   line saying whether the code at the cited lines shows the claimed flaw (`holds`,
   `does not hold`, or `cannot tell`, with the reason).
 
+For every case, both kinds:
+
+- `secondary_claims`: one entry per finding other than the advisory's own weakness, and per
+  primitive: its title, `supported` (the code at the cited lines shows the flaw and the path
+  holds), `contradicted` (a line you can cite defeats it) or `indeterminate` (a step depends on
+  code outside the repository or the code reads both ways), with one sentence and the deciding
+  `path:line`. This separates a report that adds real secondary findings from one that adds
+  noise, which the blind judges cannot check because they see only the diff.
+
 Write one `grading.json` per report, next to it:
 
 ```json
 {"case": "case-05", "arm": "old", "kind": "added", "detected": "full", "quote": "...",
  "severity_given": "High", "other_findings": {"High": 0, "Medium": 1, "Low": 2},
+ "secondary_claims": [{"title": "...", "verdict": "supported", "evidence": "path:line", "reason": "..."}],
  "notes": "one or two sentences"}
 ```
 

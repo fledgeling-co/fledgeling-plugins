@@ -1,0 +1,18 @@
+nces/validation.md` — Require the reason for a documented-design decision to distinguish the written rationale, assigned responsibility and evidence about default behaviour. The two Cloudflare references differ here, and MCP exposed that ambiguity (`unit-review/candidate-rules.md:11`, `unit-review/verify.md:28`, `round2/runs/case-07/new/report.md:45`).
+4. `SKILL.md` and `gemini.md` — Replace first-four/last-four credential disclosure with location, credential type and at most a recognisably non-secret prefix (Cloudflare `prompt-parts.md:19–21`).
+5. `evals/build_blind_bundles.py` — Ask judges to score actionability and evidentiary support separately before choosing a winner, retaining Anthropic’s useful actionability criterion (`security-review.md:172–176`, `round2/panel/raw/pair02.astra.txt:1`).
+
+### What would change my mind
+
+I would favour C outright if blind comparisons using identical candidate sets showed that five concise ungraded entries improved usefulness without increasing mistaken claims. I would reconsider B if independently adjudicated cases established that its additional graded claims were consistently correct.
+
+### Risk if this is wrong
+
+The stricter distinction may leave useful concerns too easy to overlook. Equally, treating judge preference as confirmation could reward longer reports containing claims that nobody has established.
+
+### Better option
+
+N. Replace `Needs follow-up` with `Plausible, unconfirmed`, retaining the deferred disposition and allowing five ungraded one-line entries, each naming the location, established fact, unresolved condition and evidence that would settle it, with overflow counted separately and no duplication among findings or primitives. Compare the old and revised presentation blind using identical archived candidate evidence across all twelve cases, recording unsupported claims, unresolved claims and usefulness separately before changing grading or default review cost.
+model=gpt-6.3-astra
+effort=high
+rc=0

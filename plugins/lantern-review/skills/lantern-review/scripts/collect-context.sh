@@ -194,7 +194,7 @@ path_re=(
   '(^|/)(SKILL|CLAUDE|AGENTS|GEMINI)\.md$|(^|/)\.(claude|codex|cursor|agents|gemini|windsurf)/|(^|/)\.mcp\.json$|(^|/)mcp[^/]*\.json$|\.mdc$|(^|/)hooks?/|(^|/)prompts?/|(^|/)\.github/copilot-instructions\.md$'
   '(^|/)(crypto|tls|ssl|certs?|keys?|jwt|jwks|tokens?|signing|cipher|kms)(/|\.|$)'
   '(^|/)(cache|queue|jobs?|workers?|locks?|session|payments?|billing|wallet|ledger|quota)(/|\.|$)'
-  '(^|/)(parsers?|upload|decompress|unzip|archive|image|resize|pagination)(/|\.|$)'
+  '(^|/)(parsers?|upload|decompress|unzip|archive|image|resize|pagination|sanitiz[a-z]*|scrub[a-z]*|transports?)(/|\.|_|$)'
   '(^|/)(log(ger|ging)?|telemetry|analytics|errors?|debug|serializ(e|er|ers))(/|\.|$)'
 )
 content_re=(
@@ -207,7 +207,7 @@ content_re=(
   'anthropic|openai|ChatCompletion|messages\.create|generateText|streamText|tool_use|tools *[:=]|system_prompt|systemPrompt|allowed-tools|\!`|dangerously|--yolo|bypassPermissions'
   'createCipher|createHash|crypto\.|InsecureSkipVerify|rejectUnauthorized|verify *= *False|CERT_NONE|ssl\._create_unverified|MD5|SHA1|sha1|DES|ECB|Math\.random|random\.random|jwt\.(decode|verify)|alg|algorithms|bcrypt|scrypt|pbkdf2|argon2|timingSafeEqual|compare_digest|hmac'
   'Promise\.all|async |await |mutex|lock\(|transaction|SELECT .* FOR UPDATE|setTimeout|cache\.(get|set)|memoize|singleflight|idempotency|nonce|replay'
-  'while *\(true\)|for *\(;;\)|re\.compile|new RegExp|\.\*\+|maxFileSize|limit\(|max_?length|Content-Length|decompress|inflate|gunzip'
+  'while *\(true\)|for *\(;;\)|re\.compile|new RegExp|Regexp\.new|=~|\.match\?|re\.(search|match|fullmatch|sub)\(|\.\*\+|maxFileSize|limit\(|max_?length|Content-Length|decompress|inflate|gunzip|body\.read|\.read\(\)|ReadAll\(|readAll|[Qq]ueue\.pop|\.pop\(timeout|\.synchronize|ConditionVariable|\.wait\(|recv\('
   'console\.(log|error)|logger\.|logging\.|print\(|stack|traceback|DEBUG *= *True|debug: *true|res\.json\(|to_json|toJSON|serialize'
 )
 

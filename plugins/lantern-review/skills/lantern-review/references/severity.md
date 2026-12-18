@@ -64,9 +64,10 @@ These go in the report's hardening notes, not in findings.
   some deployments turn it on. Treat the position the code exists to defend against as given
   (a network position for TLS code, a hostile server for a client, a hostile file for a
   parser): needing that position does not lower the grade, because the code is there for it.
-- When a component after this code (a gateway, the caller, a consumer of the output) might
-  also perform the missing check, grade one level below what the path gives and name that
-  component under "Would change the grade".
+- When a component downstream of this code (the caller of a library, a consumer of its
+  output) might also perform the missing check, grade one level below what the path gives and
+  name that component under "Would change the grade". A gateway or proxy in front of the code
+  lowers nothing unless the source shows it enforces the check.
 - Medium and Low are where grades are most often overstated: Cloudflare's security-audit-skill
   README reports that about half of its medium and low findings were noise or overstated.
   Before keeping a finding at either level, write its concrete damage in one sentence: whose

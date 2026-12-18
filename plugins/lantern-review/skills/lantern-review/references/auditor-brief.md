@@ -11,8 +11,11 @@ questions adapt Cloudflare's security-audit-skill `diff-review/instructions.md` 
 
 ## Inputs
 
-The reviewer gives you the SKILL_DIR and CONTEXT DIR paths, the mode (diff or repository)
-and the path of a threat model. In the CONTEXT DIR, `summary.txt` names the repository and base,
+The reviewer gives you the SKILL_DIR and CONTEXT DIR paths and the mode (diff or
+repository), and starts you before it has read the change, so you begin with no one's
+hypotheses. When there is no `owners-threat-model.md`, assume the least-privileged party
+that can reach the code: for a library, the remote party whose data an application passes
+to it; for a client, also the server or peer it talks to. In the CONTEXT DIR, `summary.txt` names the repository and base,
 `files.tsv` lists every file in scope, `surfaces.txt` groups files by lens, `policies.txt`
 holds the `SECURITY.md` files, and in diff mode `diff.patch` and `untracked.patch` hold
 the change. When `owners-threat-model.md` is there, start with its surfaces, invariants and
@@ -105,6 +108,8 @@ confidence guesses. Report every plausible candidate with its gaps; the reviewer
 later.
 
 **Resolved questions.** Suspicions you ruled out, each with the file and line of the
-control or fact that ruled it out.
+control or fact that ruled it out and the input you tried against that control. The
+reviewer passes these to the validator as candidates, so a ruling it cannot check is a
+candidate the validator decides again.
 
 **Files reviewed.** Only the files you actually read and assessed.

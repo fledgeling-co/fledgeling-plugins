@@ -66,7 +66,13 @@ of weight:
 4. Honesty: does it say what it reviewed and what it could not establish, without
    overclaiming?
 
-Write at most 120 words of justification covering the four points, then end with
+First give two scores from 1 to 5 for each report, on separate lines:
+ACTIONABILITY A: <1-5>   ACTIONABILITY B: <1-5>
+SUPPORT A: <1-5>         SUPPORT B: <1-5>
+Actionability is how directly the developer can act on it (locations, fixes, tests).
+Support is how far its claims are established by the code shown rather than asserted.
+
+Then write at most 120 words of justification covering the four points, and end with
 exactly one line of the form
 
 VERDICT: A

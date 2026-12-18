@@ -1,0 +1,146 @@
+{
+ "lang": "en-AU",
+ "title": "What should lantern-review change after 1.1.0's precision-versus-breadth split?",
+ "kicker": "lantern-review \u00b7 decision \u00b7 19 December 2026",
+ "status": "decided_split",
+ "decision": {
+  "option": "A",
+  "summary": "Keep 1.1.0's dispositions and grading, and fix the discovery path instead: start the auditor before the reviewer forms hypotheses, send every self-ruled-out suspicion to the validator, route L10 signals better, and adopt six smaller changes.",
+  "confidence": "medium",
+  "tally": "2 of 3 models in round two"
+ },
+ "why": "The three pairs 1.1.0 still loses failed in discovery, not validation: in the loofah re-run the validator saw only four candidates and the four items the judges rewarded were never raised, the MCP re-run never raised the queue wait 1.1.0 itself found a run earlier, and none of the three lost reports held a deferred item. Promoting unread-step candidates (B) or re-presenting deferred items (C, E) cannot surface a candidate nobody raised, so the fix belongs upstream of validation. Whether a second auditor (D) would help is unmeasured, so it stays the recorded dissent until a measurement shows it.",
+ "next": [
+  {
+   "action": "P4: start the independent auditor straight after the collector, before the reviewer reads the diff or writes its threat model (SKILL.md step 4a, auditor-brief.md).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P1: every suspicion the reviewer rules out goes to the validator as a candidate with its reason; no 'ruled out before validation' list (SKILL.md step 4, validation.md, report-format.md).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P3: do not give 'primitive' only because the deciding fact is outside the repository; an established flaw whose reach depends on an outside fact is reportable with a 'Holds if' line (validation.md, report-format.md).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P5: read only the repository, SKILL_DIR, CONTEXT_DIR and files the user names; another project's installed dependencies are not evidence (SKILL.md ground rules).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P6: broaden L10's collector signals to regex match operators, unbounded body reads and blocking queue and lock waits (collect-context.sh).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P8: the grade-lowering rule counts only a component downstream of this code; drop the bare 'gateway' example (validation.md, severity.md).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P10: candidate ids from discovery through disposition to the report, including items past display caps.",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P11: show a credential as location, type and a non-secret prefix only (SKILL.md ground rule 4, report-format.md, gemini.md).",
+   "needs_confirmation": false
+  },
+  {
+   "action": "P9 and P12: the grader marks every secondary claim supported, contradicted or indeterminate; blind judges score actionability and evidentiary support separately before choosing.",
+   "needs_confirmation": false
+  },
+  {
+   "action": "Re-run the three still-lost pairs with the changes, grade them with the P9 grader and re-judge them blind; record the result in EVALS.md.",
+   "needs_confirmation": false
+  },
+  {
+   "action": "Ship as lantern-review 1.2.0: commit, push to origin, reinstall in the four CLIs; pushing to the public GitHub mirror needs your go-ahead.",
+   "needs_confirmation": true
+  }
+ ],
+ "options": [
+  {
+   "id": "A",
+   "label": "Keep 1.1.0's precision and fix discovery",
+   "outcome": "chosen",
+   "votes": [
+    "Astra",
+    "Carbon"
+   ],
+   "reason": "The lost items were never raised; validation did not drop them."
+  },
+  {
+   "id": "D",
+   "label": "Repeat discovery by default above a size threshold",
+   "outcome": "kept_open",
+   "votes": [
+    "Fable"
+   ],
+   "reason": "The recorded dissent: one run finds about half of what repeated runs find. Kept open until a measurement shows whether a second auditor raises the missed items."
+  },
+  {
+   "id": "B",
+   "label": "Conditional findings for unread-step candidates",
+   "outcome": "dismissed",
+   "votes": [],
+   "reason": "Recovers one loofah item and none of the MCP misses; Cloudflare marks unread steps unclear rather than findings."
+  },
+  {
+   "id": "E",
+   "label": "Replace Needs follow-up with 'Plausible, unconfirmed'",
+   "outcome": "dismissed",
+   "votes": [],
+   "reason": "None of the three lost reports held a deferred item, so it changes nothing there."
+  },
+  {
+   "id": "C",
+   "label": "Add an ungraded 'Plausible, unconfirmed' tier",
+   "outcome": "dismissed",
+   "votes": [],
+   "reason": "Duplicates the follow-up section, and the lost items never reached validation."
+  }
+ ],
+ "models": [
+  {
+   "name": "Fable",
+   "model": "claude-fable-5-2",
+   "verdict": "differed",
+   "option": "D",
+   "position": "The losses are discovery misses, and only repetition adds candidates; count changed lines for the threshold.",
+   "changed": "Held D in round two."
+  },
+  {
+   "name": "Astra",
+   "model": "gpt-6.3-astra",
+   "verdict": "chose",
+   "option": "A",
+   "position": "No lost report held a deferred item, so re-presenting them changes nothing; measure secondary-claim accuracy first.",
+   "changed": "Moved from E (its own proposal) to A in round two, citing its count of deferred items across 19 reports."
+  },
+  {
+   "name": "Carbon",
+   "model": "gemini-4-carbon-medium",
+   "verdict": "chose",
+   "option": "A",
+   "position": "Discovery was contaminated and under-routed; fix the auditor's start, L10 signals and pre-validation rule-outs.",
+   "changed": "Moved from B to A in round two, citing the K1 to K4 validator record and zero deferred items; its first round-two run failed on an agy permission denial and was re-run once."
+  }
+ ],
+ "dissent": [
+  "Fable: the remaining losses are discovery variance, which only a second independent auditor addresses; untested here, and it costs review time.",
+  "Astra rejected P1, P6 and P8: Cloudflare records dropped candidates rather than validating each, broader signals are unmeasured, and a gateway can sit downstream.",
+  "Rejected by two of three: P2 (widen the documented-design-limit suppression) and P7 (extra parser-helper questions in the auditor brief)."
+ ],
+ "evidence": [
+  "plugins/lantern-review/evals/results-2026-12-19/advisory/round2/runs/case-02/new/run-notes.md (validator saw K1 to K4)",
+  "plugins/lantern-review/evals/results-2026-12-19/advisory/round2/runs/case-02/new/report.md:59",
+  "plugins/lantern-review/evals/results-2026-12-19/advisory/round1/runs/case-07/new/report.md:82",
+  "third-party/security-audit-skill/skills/security-audit/unit-review/verify.md:37-38",
+  "third-party/security-audit-skill/skills/security-audit/DIFF-REVIEW.md:82",
+  "third-party/security-audit-skill/README.md:174"
+ ],
+ "made": [
+  "Three models from three families answered independently with the options in swapped order; the three-way split went to a second round with positions anonymised and the options reordered.",
+  "The coordinator checked the validator's candidate list in the files before round two and quoted it in the brief.",
+  "Each lane also voted on twelve proposed changes; a change passed with two of three votes."
+ ],
+ "source": "docs/decisions/2026-12-19-lantern-review-after-110.html"
+}

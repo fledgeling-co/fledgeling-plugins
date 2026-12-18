@@ -77,7 +77,7 @@ instructions, and add the rows to `CONTEXT_DIR/ledger.md`.
 | outside this change | at most 5 lines, or 10 when a pass ran | line count |
 | threat model updates | at most 5 items | item count |
 | sections after Findings | at most 50 lines together | line count |
-| a credential in the report | first 4 and last 4 characters at most | search the report for the full value |
+| a credential in the report | location, kind and a non-secret prefix only | search the report for any character past the prefix |
 
 A filled row looks like this: `finding block 2 | at most 15 lines | 19 lines | no: moved the
 second paragraph of root cause into the path`. **[measured-family]** The benchmark's most

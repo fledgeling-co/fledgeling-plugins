@@ -54,7 +54,10 @@ Give each candidate exactly one:
 - **primitive**: a real weakness an attacker cannot use alone, because it needs another defect
   or a condition the code does not give, such as an open redirect no flow sends a token to.
   Record what it would need and would give; primitives feed `chaining.md`. A missing deployment
-  fact does not make a primitive: that is reportable with a named dependency, or deferred.
+  fact does not make a primitive: that is reportable with a named dependency, or deferred. Nor
+  does a deciding step outside this repository (a dependency, a runtime, core code): when the
+  flaw is established in the code under review and only its reach depends on that outside
+  step, it is reportable, with the outside step as its "Holds if" line.
 - **suppressed**: specific evidence defeats this exact claim. Cite it: the control that
   covers the actual path, the reason the code is unreachable, the role that already grants the
   capability, the proof that the input is trusted, the fact that the value is a placeholder or
@@ -94,9 +97,12 @@ Rules that keep this honest:
   on for a security outcome: a purge, redaction, revocation, deletion, rotation or signature
   that silently fails leaves data or access exposed to whoever later receives it. No attacker
   needs to supply an input for that to be a finding.
-- When a component after this code (a gateway, the caller, a consumer of the output) might
-  also perform the missing check, the candidate stays reportable: name that component for
-  "Would change the grade", and `severity.md` grades it one level lower.
+- When a component downstream of this code, one that receives its output (the caller of a
+  library, a consumer of a queue or response), might also perform the missing check, the
+  candidate stays reportable: name that component for "Would change the grade", and
+  `severity.md` grades it one level lower. A component in front of this code, such as a
+  gateway or proxy the request passes first, does not lower the grade unless the source shows
+  it enforces this check.
 - Keep independently reachable instances separate. Merge candidates only when they share
   the broken control and the fix.
 
@@ -113,7 +119,8 @@ Confidence is separate from severity: a certain finding can be Low, an uncertain
 
 ## Return
 
-For each candidate: its title, the five facts, disposition, confidence, locations (entry
+For each candidate, under the id discovery gave it (`C3`): its title, the five facts,
+disposition, confidence, locations (entry
 point, root control, sink), the source-control-sink path in two to four sentences with
 `path:line` references, and the counterevidence checked. Add where they apply: the input a
 guard was tried with, a primitive's needs and gain, a deferred one's settling fact, the owners'

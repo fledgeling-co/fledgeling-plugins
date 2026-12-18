@@ -1,0 +1,86 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What should lantern-review change after 1.1.0&#x27;s precision-versus-breadth split?</title><style>:root{--navy:#0A1733;--royal:#1F3FA6;--ink:#141B2D;--ink-2:#3D4A66;--muted:#6B7590;--rule:#DDE2EC;--wash:#F1F3F7;--surface:#FFFFFF;--ok:#127A4B;--ok-soft:#E5F4EC;--warn:#8A5A00;--warn-soft:#FBF1DC;--bad:#B3261E;--bad-soft:#FBE7E5;--accent-soft:#E9EDF8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent-soft)}
+header.top{background:var(--navy);color:#fff;padding:56px 16px 48px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top .kick{font:500 13px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#9DB7FF;margin:0 0 16px}
+header.top h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.025em;margin:0 0 16px;max-width:22ch;font-weight:600}
+header.top p{color:#DCE4FA;max-width:64ch;margin:0}
+main{padding:40px 0 80px}
+section{margin:0 0 48px}
+h2{font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:0 0 8px;font-weight:600}
+h2 + p.lead{color:var(--ink-2);margin:0 0 20px;max-width:70ch}
+h3{font-size:18px;line-height:1.35;margin:0 0 6px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px 24px;margin:0 0 12px;box-shadow:0 1px 2px rgba(10,23,51,.06)}
+.card p{margin:6px 0;color:var(--ink-2)}
+.meta{font:500 12.5px/1.4 ui-monospace,"IBM Plex Mono",monospace;color:var(--muted)}
+.chip{display:inline-block;font:600 12px/1 ui-sans-serif,system-ui,sans-serif;padding:5px 8px;border-radius:999px;margin:0 6px 6px 0;letter-spacing:.01em;line-height:1.3;max-width:100%}
+.c-ok{background:var(--ok-soft);color:var(--ok)}.c-warn{background:var(--warn-soft);color:var(--warn)}.c-bad{background:var(--bad-soft);color:var(--bad)}.c-info{background:var(--accent-soft);color:var(--royal)}.c-mute{background:var(--wash);color:var(--ink-2);border:1px solid var(--rule)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 40px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 20px}
+.stat b{display:block;font-size:30px;letter-spacing:-.02em;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat span{color:var(--ink-2);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:var(--wash);font-weight:600;color:var(--ink-2);font-size:13px}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+code{font:13px ui-monospace,"IBM Plex Mono",monospace;background:var(--wash);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+details{margin:8px 0 0}
+summary{cursor:pointer;color:var(--royal);font-weight:600;font-size:14px}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--royal);outline-offset:2px;border-radius:2px}
+a{color:var(--royal);text-underline-offset:2px}
+.decision{border:1px solid var(--royal);background:linear-gradient(0deg,var(--surface),var(--surface));}
+.decision .label{font:600 12px/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--royal)}
+ul.tight{margin:6px 0;padding-left:20px;color:var(--ink-2)}ul.tight li{margin:3px 0}
+.lane{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;font-size:14.5px;margin:10px 0 0}
+.lane dt{font-weight:600;color:var(--navy)}.lane dd{margin:0;color:var(--ink-2)}
+footer{color:var(--muted);font-size:13px;padding:0 0 40px}
+@media (max-width:600px){header.top{padding:40px 16px 32px}.card{padding:16px}.lane{grid-template-columns:1fr}.lane dt{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+fieldset.qf{border:1px solid var(--rule);min-width:0}fieldset.qf legend{padding:0;float:left;width:100%;margin-bottom:4px}fieldset.qf h3{clear:both}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;margin:8px 0;cursor:pointer;background:var(--surface)}
+.opt:hover{border-color:var(--royal)}.opt:has(input:checked){border-color:var(--royal);background:var(--accent-soft)}
+.opt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--royal);flex:none}
+.opt span{display:flex;flex-direction:column;gap:2px}.opt b{font-weight:500;color:var(--ink)}.opt em{font-style:normal;font-size:13.5px;color:var(--muted)}
+.def.rec{color:var(--ok)}.def{font-style:normal;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--royal);margin-top:4px}
+.note{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2);margin:10px 0 0}
+textarea{font:14px/1.5 ui-sans-serif,system-ui,sans-serif;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;resize:vertical;color:var(--ink);background:var(--surface)}
+textarea:focus-visible,.opt input:focus-visible,.btn:focus-visible{outline:2px solid var(--royal);outline-offset:2px}
+#out{font:12.5px/1.45 ui-monospace,monospace;background:var(--wash)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 15px/1 ui-sans-serif,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--rule);background:var(--surface);color:var(--navy);cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.btn:hover{border-color:var(--royal)}.btn.primary{background:var(--royal);border-color:var(--royal);color:#fff}.btn.primary:hover{background:#16307F}
+.btn:active{transform:translateY(1px)}
+.exp{box-shadow:0 1px 2px rgba(10,23,51,.06)}
+@media (max-width:600px){.exp{position:static}}
+
+.toc{margin:0 0 40px}.toc ol{columns:2;column-gap:32px}@media (max-width:600px){.toc ol{columns:1}}
+h3.sub{font-size:20px;margin:28px 0 10px}
+table.pts td:nth-child(1){font-variant-numeric:tabular-nums;color:var(--muted)}
+#jsonbox{margin-top:10px}#jsonbox textarea{margin-top:8px}
+.exp{padding:14px 20px}.exp p.meta{margin:8px 0 0}
+.part{border-top:2px solid var(--navy);padding-top:24px;margin-top:56px}
+.why{background:var(--wash);border-radius:8px;padding:10px 14px;color:var(--ink-2);margin:8px 0 10px}.how{margin:10px 0 4px;border-top:1px solid var(--rule);padding-top:10px}.how .lane{margin-top:8px}
+.how summary{padding:4px 0}
+.hw{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.hw-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.hw-top .chip{margin:0}
+.hw-who{font-size:14px;color:var(--ink-2);font-weight:600}
+.hw-l{font:600 12px/1.2 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px!important}
+.hw-dec{background:var(--accent-soft);border:1px solid #C9D3F0;border-radius:8px;padding:12px 16px}
+.hw-dec .hw-l{margin:0 0 4px!important;color:var(--royal)}.hw-dec p{margin:0;color:var(--ink)}.hw-dec.pb{margin:4px 0 8px}
+.hw-rest p{margin:6px 0;color:var(--ink-2)}
+.hw-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hw-m{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.hw-m.c-ok{border-color:#BFE0CE}.hw-m.c-warn{border-color:#EBD3A1;background:#FFFCF5}
+.hw-mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.hw-mh b{color:var(--navy)}.hw-mh .chip{margin:0}
+.hw-m p{margin:0;font-size:14px;color:var(--ink-2)}
+.hw-dis{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.hw-dis li{position:relative;padding:8px 12px 8px 30px;background:var(--wash);border-radius:8px;font-size:14px;color:var(--ink-2)}
+.hw-dis li::before{content:"\2715";position:absolute;left:11px;top:8px;color:var(--muted);font-size:12px}
+.hw-design{border:1px solid var(--royal);border-radius:8px;padding:10px 14px}.hw-design .hw-l{margin:0 0 4px!important;color:var(--royal)}.hw-design p{margin:0;color:var(--ink-2)}
+.hw-ev{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.hw-ev code{display:inline-block;padding:3px 7px}
+@media (max-width:760px){.hw-models{grid-template-columns:1fr}}
+.intro{margin:0 0 40px}.kick-d{font:500 13px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--royal);margin:0 0 12px}.intro h1{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.02em;margin:0 0 20px;color:var(--navy);font-weight:600;max-width:24ch}h2.sm{font-size:18px;margin:0 0 6px}.intro .card p{margin:10px 0 0}main{padding-top:48px}</style></head><body><header class="top"><div class="wrap"><p class="kick">lantern-review · decision · 19 December 2026</p><h1>What should lantern-review change after 1.1.0&#x27;s precision-versus-breadth split?</h1><span class="chip c-warn">Decided, with dissent</span></div></header><main><div class="wrap"><section><div class="card decision"><p class="label">The decision</p><h2>Keep 1.1.0&#x27;s dispositions and grading, and fix the discovery path instead: start the auditor before the reviewer forms hypotheses, send every self-ruled-out suspicion to the validator, route L10 signals better, and adopt six smaller changes.</h2><p class="meta">2 of 3 models in round two · confidence medium</p></div></section><section><h2 class="sm">Why</h2><p>The three pairs 1.1.0 still loses failed in discovery, not validation: in the loofah re-run the validator saw only four candidates and the four items the judges rewarded were never raised, the MCP re-run never raised the queue wait 1.1.0 itself found a run earlier, and none of the three lost reports held a deferred item. Promoting unread-step candidates (B) or re-presenting deferred items (C, E) cannot surface a candidate nobody raised, so the fix belongs upstream of validation. Whether a second auditor (D) would help is unmeasured, so it stays the recorded dissent until a measurement shows it.</p></section><section><h2 class="sm">What happens next</h2><ul class="tight"><li>P4: start the independent auditor straight after the collector, before the reviewer reads the diff or writes its threat model (SKILL.md step 4a, auditor-brief.md).</li><li>P1: every suspicion the reviewer rules out goes to the validator as a candidate with its reason; no &#x27;ruled out before validation&#x27; list (SKILL.md step 4, validation.md, report-format.md).</li><li>P3: do not give &#x27;primitive&#x27; only because the deciding fact is outside the repository; an established flaw whose reach depends on an outside fact is reportable with a &#x27;Holds if&#x27; line (validation.md, report-format.md).</li><li>P5: read only the repository, SKILL_DIR, CONTEXT_DIR and files the user names; another project&#x27;s installed dependencies are not evidence (SKILL.md ground rules).</li><li>P6: broaden L10&#x27;s collector signals to regex match operators, unbounded body reads and blocking queue and lock waits (collect-context.sh).</li><li>P8: the grade-lowering rule counts only a component downstream of this code; drop the bare &#x27;gateway&#x27; example (validation.md, severity.md).</li><li>P10: candidate ids from discovery through disposition to the report, including items past display caps.</li><li>P11: show a credential as location, type and a non-secret prefix only (SKILL.md ground rule 4, report-format.md, gemini.md).</li><li>P9 and P12: the grader marks every secondary claim supported, contradicted or indeterminate; blind judges score actionability and evidentiary support separately before choosing.</li><li>Re-run the three still-lost pairs with the changes, grade them with the P9 grader and re-judge them blind; record the result in EVALS.md.</li><li>Ship as lantern-review 1.2.0: commit, push to origin, reinstall in the four CLIs; pushing to the public GitHub mirror needs your go-ahead. <span class="chip c-info">waits for your OK</span></li></ul></section><section><h2 class="sm">The options</h2><div class="tw"><table><thead><tr><th>Option</th><th>Outcome</th><th>Chosen by</th><th>Reason</th></tr></thead><tbody><tr><td><b>Keep 1.1.0&#x27;s precision and fix discovery</b></td><td><span class="chip c-ok">chosen</span></td><td>Astra, Carbon</td><td>The lost items were never raised; validation did not drop them.</td></tr><tr><td><b>Repeat discovery by default above a size threshold</b></td><td><span class="chip c-info">kept open</span></td><td>Fable</td><td>The recorded dissent: one run finds about half of what repeated runs find. Kept open until a measurement shows whether a second auditor raises the missed items.</td></tr><tr><td><b>Conditional findings for unread-step candidates</b></td><td><span class="chip c-mute">dismissed</span></td><td>none</td><td>Recovers one loofah item and none of the MCP misses; Cloudflare marks unread steps unclear rather than findings.</td></tr><tr><td><b>Replace Needs follow-up with &#x27;Plausible, unconfirmed&#x27;</b></td><td><span class="chip c-mute">dismissed</span></td><td>none</td><td>None of the three lost reports held a deferred item, so it changes nothing there.</td></tr><tr><td><b>Add an ungraded &#x27;Plausible, unconfirmed&#x27; tier</b></td><td><span class="chip c-mute">dismissed</span></td><td>none</td><td>Duplicates the follow-up section, and the lost items never reached validation.</td></tr></tbody></table></div></section><section><h2 class="sm">How each model landed</h2><div class="hw-models"><div class="hw-m c-warn"><div class="hw-mh"><b>Fable</b><span class="chip c-warn">differed</span></div><p class="meta">claude-fable-5-2</p><p>The losses are discovery misses, and only repetition adds candidates; count changed lines for the threshold.</p><p class=meta>Held D in round two.</p></div><div class="hw-m c-ok"><div class="hw-mh"><b>Astra</b><span class="chip c-ok">chose</span></div><p class="meta">gpt-6.3-astra</p><p>No lost report held a deferred item, so re-presenting them changes nothing; measure secondary-claim accuracy first.</p><p class=meta>Moved from E (its own proposal) to A in round two, citing its count of deferred items across 19 reports.</p></div><div class="hw-m c-ok"><div class="hw-mh"><b>Carbon</b><span class="chip c-ok">chose</span></div><p class="meta">gemini-4-carbon-medium</p><p>Discovery was contaminated and under-routed; fix the auditor&#x27;s start, L10 signals and pre-validation rule-outs.</p><p class=meta>Moved from B to A in round two, citing the K1 to K4 validator record and zero deferred items; its first round-two run failed on an agy permission denial and was re-run once.</p></div></div></section><section><h2 class="sm">Dissent</h2><ul class="hw-dis"><li>Fable: the remaining losses are discovery variance, which only a second independent auditor addresses; untested here, and it costs review time.</li><li>Astra rejected P1, P6 and P8: Cloudflare records dropped candidates rather than validating each, broader signals are unmeasured, and a gateway can sit downstream.</li><li>Rejected by two of three: P2 (widen the documented-design-limit suppression) and P7 (extra parser-helper questions in the auditor brief).</li></ul></section><section><h2 class="sm">Evidence</h2><ul class="hw-ev"><li><code>plugins/lantern-review/evals/results-2026-12-19/advisory/round2/runs/case-02/new/run-notes.md (validator saw K1 to K4)</code></li><li><code>plugins/lantern-review/evals/results-2026-12-19/advisory/round2/runs/case-02/new/report.md:59</code></li><li><code>plugins/lantern-review/evals/results-2026-12-19/advisory/round1/runs/case-07/new/report.md:82</code></li><li><code>third-party/security-audit-skill/skills/security-audit/unit-review/verify.md:37-38</code></li><li><code>third-party/security-audit-skill/skills/security-audit/DIFF-REVIEW.md:82</code></li><li><code>third-party/security-audit-skill/README.md:174</code></li></ul></section><section><h2 class="sm">How this was decided</h2><ul class="tight"><li>Three models from three families answered independently with the options in swapped order; the three-way split went to a second round with positions anonymised and the options reordered.</li><li>The coordinator checked the validator&#x27;s candidate list in the files before round two and quoted it in the brief.</li><li>Each lane also voted on twelve proposed changes; a change passed with two of three votes.</li></ul></section></div></main><footer><div class="wrap">docs/decisions/2026-12-19-lantern-review-after-110.html</div></footer></body></html>
