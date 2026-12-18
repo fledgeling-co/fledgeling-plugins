@@ -74,7 +74,7 @@ The `precision-guard` split is a real disagreement about what a review is for. A
 - Its pre-approved `Bash(git diff:*)` permission included `git diff --output=FILE`, a write that injected text could ask for without a prompt.
 - Its installer pointed at a folder that now holds only `graft/`, so re-rendering failed.
 
-Two automated security reviews of this plugin's own commits then found that a repository's `.git/config` and `.gitattributes` could make git run programs during `status` and `diff`. Every git call now goes through `scripts/git-safe.sh`. `test_collect_context.sh` checks all of this: 12 of 12 pass, and a copy of the collector with the hardening removed failed 3 of the 7 checks the test had at the time.
+Two automated security reviews of this plugin's own commits then found that a repository's `.git/config` and `.gitattributes` could make git run programs during `status` and `diff`. Every git call now goes through `scripts/git-safe.sh`. `test_collect_context.sh` checks all of this: 13 of 13 pass, and a copy of the collector with the hardening removed failed 3 of the 7 checks the test had at the time.
 
 ## Caveats
 

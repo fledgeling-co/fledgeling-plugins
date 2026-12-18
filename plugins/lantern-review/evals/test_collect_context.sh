@@ -71,6 +71,20 @@ check "a driver named with \"=\" does not run through git-safe.sh (plain git ran
 "$C/git-safe.sh" diff --ignore-submodules=none >/dev/null 2>&1; rc8=$?
 "$C/git-safe.sh" grep --recurse-submodules x >/dev/null 2>&1; rc9=$?
 check "git-safe.sh checks options after -- and refuses submodule overrides (exit $rc7 $rc8 $rc9)" '[ "$rc7$rc8$rc9" = 222 ]'
+# a merge driver named in .git/info/attributes, reached by re-running a merge
+git init -q "$T/m" && cd "$T/m" && printf 'one\n' > a.txt && git add a.txt && git commit -qm base
+git checkout -q -b left && printf 'left\n' > a.txt && git commit -qam left
+git checkout -q - && printf 'right\n' > a.txt && git commit -qam right
+git merge -q left >/dev/null 2>&1; printf 'merged\n' > a.txt && git add a.txt && git commit -qm merge
+printf 'a.txt merge=evil\n' > .git/info/attributes
+git config merge.evil.driver "touch $T/MARK-merge; exit 1"
+git config log.diffMerges remerge
+git show -m HEAD >/dev/null 2>&1
+mcontrol=$(ls "$T"/MARK-merge 2>/dev/null | wc -l | tr -d ' '); rm -f "$T"/MARK-merge
+"$C/git-safe.sh" show -m HEAD >/dev/null 2>&1; "$C/git-safe.sh" log -m -p -2 >/dev/null 2>&1
+"$C/git-safe.sh" show --remerge-diff HEAD >/dev/null 2>&1; rc10=$?
+check "a merge driver does not run through git-safe.sh, and --remerge-diff is refused (plain git ran $mcontrol, exit $rc10)" '[ "$mcontrol" -ge 1 ] && [ "$rc10" -eq 2 ] && ! ls "$T"/MARK-merge >/dev/null 2>&1'
+cd "$T/b"
 check "git-safe.sh still runs ordinary reads" '[ "$("$C/git-safe.sh" log --oneline | wc -l | tr -d " ")" -ge 2 ] && "$C/git-safe.sh" diff --stat >/dev/null'
 
 # 4: deleted file

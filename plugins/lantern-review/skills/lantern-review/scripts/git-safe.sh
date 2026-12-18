@@ -29,13 +29,14 @@ esac
 # whole names: --ou(tput), --op(en-files-in-pager), --ext(-diff), --textc(onv),
 # --fil(ters), --show-sig(nature), and the submodule options --ig(nore-submodules),
 # --rec(urse-submodules) and --sub(module), which would undo the submodule guard
-# below. Every argument is checked, including those after "--", because for some
+# below, and --rem(erge-diff) and --diff-m(erges), which can re-run a merge and so
+# call a merge driver. Every argument is checked, including those after "--", because for some
 # commands "--" can be an option's value (git grep -e --) rather than the end of
 # the options; a path that happens to start like one of these is refused too.
 for arg in "${@:2}"; do
   case "$arg" in
-    --o|--ou*|--op*|--ext*|--textc*|--fil*|--show-sig*|--exec*|--upload*|--paginate|--ig*|--no-ig*|--rec*|--no-rec*|--sub*)
-      refuse "option '$arg' is refused because it writes files, starts a pager, runs a program or enters a submodule" ;;
+    --o|--ou*|--op*|--ext*|--textc*|--fil*|--show-sig*|--exec*|--upload*|--paginate|--ig*|--no-ig*|--rec*|--no-rec*|--sub*|--rem*|--diff-m*)
+      refuse "option '$arg' is refused because it writes files, starts a pager, runs a program, re-runs a merge or enters a submodule" ;;
     --format=*%G*|--pretty=*%G*|format:*%G*|tformat:*%G*)
       refuse "format '$arg' is refused because %G placeholders run a signature verifier" ;;
   esac
@@ -45,7 +46,7 @@ for arg in "${@:2}"; do
   fi
 done
 
-# Neutralise every filter and diff driver the repository defines, by name. The
+# Neutralise every filter, diff and merge driver the repository defines, by name. The
 # overrides go through GIT_CONFIG_COUNT/KEY/VALUE rather than "-c key=value",
 # because a driver name may itself contain "=" and would split a -c argument.
 n=0
@@ -55,8 +56,9 @@ while IFS= read -r -d '' key; do
   case "$key" in
     filter.*) add "$base.clean" ""; add "$base.smudge" ""; add "$base.process" ""; add "$base.required" false ;;
     diff.*)   add "$base.command" ""; add "$base.textconv" "" ;;
+    merge.*)  add "$base.driver" "" ;;
   esac
-done < <(command git config --null --name-only --get-regexp '^(filter|diff)\..+\.(clean|smudge|process|required|command|textconv)$' 2>/dev/null)
+done < <(command git config --null --name-only --get-regexp '^(filter|diff|merge)\..+\.(clean|smudge|process|required|command|textconv|driver)$' 2>/dev/null)
 export GIT_CONFIG_COUNT=$n
 
 # Submodules carry their own config and drivers; never descend into them,
@@ -74,6 +76,7 @@ exec git --no-pager --attr-source="$EMPTY_TREE" -c core.attributesFile=/dev/null
   -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.pager=cat \
   -c diff.external= -c diff.ignoreSubmodules=all -c status.submoduleSummary=false \
   -c submodule.recurse=false -c log.showSignature=false \
+  -c log.diffMerges=first-parent -c merge.default=text \
   -c gpg.format=openpgp -c gpg.program=false -c gpg.openpgp.program=false -c gpg.ssh.program=false -c gpg.x509.program=false \
   -c protocol.allow=never -c core.sshCommand=false -c core.gitProxy= \
   -c credential.helper= -c core.askPass=true -c core.alternateRefsCommand= \

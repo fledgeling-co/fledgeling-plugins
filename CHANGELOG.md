@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 New plugin, replacing the unversioned `local-security-review` in `~/Dev`, which rendered Anthropic's claude-code-security-review prompt word for word. It adapts OpenAI codex-security's method (Apache-2.0): a threat model, an independent auditor, eleven lenses including deleted controls, secrets in tests and docs, config-enforced access rules, CI and agent surfaces, four-way validation, a severity rubric, chaining and coverage accounting. Every git call goes through `scripts/git-safe.sh` after two automated security reviews of its own commits showed a repository's `.git/config` could make git run programs. On nine seeded fixtures both versions passed 32 of 33 checks; a blind panel gave this version 25 of 26 deciding verdicts (Fable 5.2 9-0, Grok 4.7 9-0, GPT-6.3 Astra 7-1, Gemini 4 Carbon tied all nine). It takes about 2.7 times as long per review.
 
+### lantern-review 1.0.3: git-safe.sh turns off merge drivers
+
+`git show --remerge-diff` ran a merge driver named in `.git/info/attributes`. The wrapper now neutralises merge drivers by name, pins `log.diffMerges=first-parent` and refuses `--remerge-diff` and `--diff-merges`. 13 of 13 deterministic checks pass.
+
 ### lantern-review 1.0.2: git-safe.sh checks options after "--" and refuses submodule overrides
 
 `git grep -e -- --open-files-in-pager=…` reads that `--` as a pattern, so the wrapper no longer stops checking there; `--ignore-submodules`, `--recurse-submodules` and `--submodule` are refused. 12 of 12 deterministic checks pass.

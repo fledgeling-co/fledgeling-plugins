@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 - 2026-12-18
+
+`scripts/git-safe.sh` turns off merge drivers. `git show --remerge-diff` re-runs a merge, and a merge driver named in `.git/info/attributes` ran during it (measured: plain git created the marker file). The wrapper now neutralises every `merge.<name>.driver` by name, sets `merge.default=text` and `log.diffMerges=first-parent` so a repository cannot make `-m` re-run merges, and refuses `--remerge-diff` and `--diff-merges`. Found by an automated security review of the 1.0.2 commit. `evals/test_collect_context.sh` has 13 checks, all passing.
+
 ## 1.0.2 - 2026-12-18
 
 `scripts/git-safe.sh` checks every argument, including those after `--`, because `git grep -e -- --open-files-in-pager=…` reads that `--` as a pattern and the option after it as an option. It also refuses `--ignore-submodules`, `--recurse-submodules` and `--submodule`, so a caller cannot undo the submodule guard. Both found by an automated security review of the 1.0.1 commit. `evals/test_collect_context.sh` has 12 checks, all passing.
