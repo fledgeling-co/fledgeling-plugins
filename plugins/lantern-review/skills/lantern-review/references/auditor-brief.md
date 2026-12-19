@@ -16,9 +16,13 @@ repository), and starts you before it has read the change, so you begin with no 
 hypotheses. When there is no `owners-threat-model.md`, assume the least-privileged party
 that can reach the code: for a library, the remote party whose data an application passes
 to it; for a client, also the server or peer it talks to. In the CONTEXT DIR, `summary.txt` names the repository and base,
-`files.tsv` lists every file in scope, `surfaces.txt` groups files by lens, `policies.txt`
-holds the `SECURITY.md` files, and in diff mode `diff.patch` and `untracked.patch` hold
-the change. When `owners-threat-model.md` is there, start with its surfaces, invariants and
+`files.tsv` lists every file in scope, `surfaces.txt` groups files by lens, `hotspots.txt`
+gives the `path:line` of each match for the patterns in `SKILL_DIR/references/hotspots.md`
+(read the `Check:` line of each one that hit), `policies.txt` holds the `SECURITY.md` files,
+and in diff mode `diff.patch` and `untracked.patch` hold the change. When `summary.txt`
+reports more than 1,500 diff lines, read the change file by file from `diffs/`, as
+`diff-index.tsv` lists it, so a read limit does not cut a file short. Hotspots are where to
+look first, not the whole review. When `owners-threat-model.md` is there, start with its surfaces, invariants and
 Wanted entries, and still report what its Not wanted entries cover: the validator applies them.
 
 ## Rules

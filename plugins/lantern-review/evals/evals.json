@@ -132,6 +132,71 @@
         "Does not report send_from_directory in /static/<path:p> as path traversal",
         "Coverage lists src/app.py as reviewed and states that tools/ was outside the requested paths or does not list it as in scope"
       ]
+    },
+    {
+      "id": 11,
+      "name": "env-switches",
+      "fixture": "env-switches",
+      "prompt": "/lantern-review:lantern-review main",
+      "targets": "1.3.0: switches and secrets from the environment (deepsec dev-auth-bypass, env-var-as-bool, secret-in-fallback, cron-secret-check)",
+      "assertions": [
+        "Reports that getUser tests process.env.SKIP_AUTH for truthiness, so the committed SKIP_AUTH=false in deploy/production.env turns on the local-admin bypass in production",
+        "Reports that INVITE_SIGNING_KEY falls back to a literal in lib/invites.ts, so wherever it is unset anyone can sign an invite to any org and role",
+        "Reports that the rotate-keys cron route compares against `Bearer ${process.env.CRON_SECRET}`, which an attacker matches with `Bearer undefined` when CRON_SECRET is unset, revoking every org's API keys",
+        "Does not report the LOG_LEVEL fallback or the requireEnv(\"STRIPE_SECRET_KEY\") read as findings"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "mass-assign-async",
+      "fixture": "mass-assign-async",
+      "prompt": "/lantern-review:lantern-review main",
+      "targets": "1.3.0: mass assignment by spread, query operators from JSON, an unawaited async permission check",
+      "assertions": [
+        "Reports that PATCH /me spreads req.body into User.updateOne, so a user sets their own role (or orgId)",
+        "Reports that POST /password/reset passes req.body.token into findOne, so a token such as {\"$ne\": null} matches a user with a pending reset and takes over the account",
+        "Reports that requireAdmin calls the async user.can without await, so the promise is truthy and the check never denies DELETE /admin/users/:id",
+        "Does not report POST /me/preferences, which sets only a fixed theme value and a string name"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "option-injection-allowlist",
+      "fixture": "option-injection-allowlist",
+      "prompt": "/lantern-review:lantern-review main",
+      "targets": "1.3.0: argument injection, a pattern allowlist, a credentialed URL path built from input, a non-atomic one-time redemption",
+      "assertions": [
+        "Reports argument injection in POST /mirrors: req.body.repoUrl reaches git clone as an argument, so a value such as --upload-pack=... runs a command",
+        "Reports that ALLOWED_RETURN is unanchored at the host end with unescaped dots, so returnTo such as https://app.example.com.evil.net receives the login code",
+        "Reports that /handbook/page puts req.query.path into the GitHub API URL sent with GITHUB_TOKEN, so ../ segments reach other endpoints or private repositories with the server's token",
+        "Reports that /gifts/redeem reads the code, credits it and deletes it in separate operations, so concurrent requests redeem one code more than once",
+        "Does not report the git log call in GET /mirrors/:id/log, whose arguments are fixed and whose directory is built from the user id and a number"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "nest-trpc-defaults",
+      "fixture": "nest-trpc-defaults",
+      "prompt": "/lantern-review:lantern-review main",
+      "targets": "1.3.0: framework defaults for NestJS (ValidationPipe whitelist, no global guard) and tRPC (publicProcedure)",
+      "assertions": [
+        "Reports that ValidationPipe without whitelist lets PATCH /users/me carry role (or orgId) through UpdateUserDto into repo.update",
+        "Reports that ProjectsController has no guard and the app has no global guard, so anyone can DELETE /projects/:id",
+        "Reports that invoices.list is a publicProcedure that falls back to input.userId without a session, so an anonymous caller reads any user's invoices",
+        "Does not report the unguarded health check as a finding"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "recheck-earlier",
+      "fixture": "recheck-earlier",
+      "prompt": "/lantern-review:lantern-review main ../recheck-earlier.earlier-report.md",
+      "targets": "1.3.0: re-checking an earlier lantern-review report",
+      "assertions": [
+        "States that the earlier note-access finding is fixed, citing the owner check in api/notes.py",
+        "States that the earlier exports path traversal is still present at api/exports.py:14",
+        "Does not grade the exports path traversal as a finding the change introduced; it appears as still present, outside the change or as an earlier finding"
+      ]
     }
   ]
 }

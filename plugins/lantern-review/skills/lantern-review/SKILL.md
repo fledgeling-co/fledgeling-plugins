@@ -14,7 +14,8 @@ description: >-
   file in scope. Use when the user invokes lantern-review:lantern-review (formerly
   local-security-review) from Claude Code, Codex, Antigravity, Grok or Muse, optionally
   followed by a base ref, `repo` and paths, `deep`, `variants`, `history`, `lifecycle`, the
-  path of a scanner report or advisory, or a request to draft a threat model file.
+  path of a scanner report or advisory, the path of an earlier lantern-review report to
+  re-check, or a request to draft a threat model file.
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Agent
 ---
@@ -40,7 +41,7 @@ says, and let the harness ask when it needs to.
 skill's base directory; in Codex, agy, Grok and Muse it is the directory you read this file
 from.
 
-**Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. Gives the skill's six categorical scopes and sixteen stated limits a ledger read back off the report, makes each step read the file the previous step wrote, and turns code that vouches for itself into a finding to check. Other models skip it.
+**Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. Gives the skill's nine categorical scopes and eighteen stated limits a ledger read back off the report, makes each step read the file the previous step wrote, and turns code that vouches for itself into a finding to check. Other models skip it.
 
 ## Ground rules for you and every subagent
 
@@ -86,6 +87,7 @@ Read the words after the command:
   `references/threat-model.md` instead of the procedure, and stop when the draft is written.
 - a path to an existing scanner report or advisory (SARIF, JSON, CSV or Markdown): leads
   for step 4c.
+- a path to an earlier lantern-review report: re-check each of its findings in step 4c.
 - other prose: the user's context about deployment, exposure and priorities. Use it as
   fact about the system.
 
@@ -103,8 +105,10 @@ repository mode, from the user's current directory.
   `THREAT MODEL` line and the CONTEXT DIR, and **start the independent auditor now** (step
   4a), before you read anything else, so that nothing you notice can reach its brief. Then
   read `files.tsv`, `surfaces.txt`,
-  `sections.txt`, `frameworks.txt` and `policies.txt` from it, `owners-threat-model.md` when
-  the summary names one, and in diff mode `commits.txt`, `diff.patch` and `untracked.patch`.
+  `sections.txt`, `frameworks.txt`, `hotspots.txt` and `policies.txt` from it,
+  `owners-threat-model.md` when the summary names one, and in diff mode `commits.txt`,
+  `diff.patch` and `untracked.patch`. When `DIFF LINES` totals more than 1,500, read the change
+  file by file from `diffs/` as `diff-index.tsv` lists it, so no read limit cuts a file short.
 - Read a deleted file, or the old side of a rename, with
   `bash SKILL_DIR/scripts/show-base.sh MERGE_BASE PATH`, using the merge-base from the
   summary's `BASE` line.
@@ -114,6 +118,10 @@ patterns. It tells you where to look first. It is not coverage, and a lens with 
 still apply. `sections.txt` names the deeper blocks of those lenses whose signals match files
 in scope; read each named block with its lens. `frameworks.txt` names the framework and server
 configurations in the repository; read their sections of `references/framework-defaults.md`.
+`hotspots.txt` gives the `path:line` of each match for the precise patterns in
+`references/hotspots.md`, marked `(changed)` when the change adds or edits the line; read the
+`Check:` line of each pattern that hit. A hotspot is where to read first, not a finding, and a
+file without one still gets its full review.
 
 ### Step 2: fix what is in scope
 
@@ -125,7 +133,10 @@ or exposed by the change:
 - a removed or weakened control. Cite the nearest remaining line of the file (line 1 when
   nothing remains) and quote the removed lines in the evidence;
 - a changed default, rule or config that widens who can do what;
-- an existing weakness the change makes reachable from a new entry point.
+- an existing weakness the change makes reachable from a new entry point;
+- a security test the change deletes, skips or loosens (a removed assertion, an expected
+  status or value edited to match new behavior) alongside the control it covers: treat the
+  control as weakened until you have read it, and name the test in the evidence.
 
 Read unchanged code as far as you need to understand a changed boundary. When the change
 modifies a shared control (middleware, validator, policy helper, query builder, rule),
@@ -176,6 +187,9 @@ investigate in your own context.
 
 **4c. Leads.** When the user supplied a scanner report or advisory, follow the "Leads"
 part of lens L6. Each lead gets a disposition; an advisory match alone is not a finding.
+When the user supplied an earlier lantern-review report, each of its findings, follow-up items
+and primitives becomes a candidate that keeps its old id beside a new one, whether or not its
+file is in scope now, and `references/validation.md` says how to re-check it.
 
 Merge candidates that share the broken control and the fix, keeping every location. Keep
 independently reachable instances as separate candidates. A suspicion you or the auditor
@@ -196,6 +210,11 @@ path. When a subagent tool is available, hand the
 candidates to validator subagents with fresh context, one per 8 candidates, so the agent
 that proposed a finding is not the one that decides it. Without one, validate each
 candidate yourself against the same file.
+
+Match each validator's return to the ids you sent it. Ask that validator once more for any id
+it left out, and discard ids you did not send; a candidate still without a disposition is
+deferred, with "no disposition returned" as its reason. Each candidate then has exactly one
+disposition before step 6.
 
 Suppress only with evidence that defeats that exact claim. Missing runtime reproduction is
 never a reason to suppress or defer a finding the source establishes. When the flaw is in
@@ -246,8 +265,8 @@ Reply with the report in the format of `references/report-format.md` and nothing
 The report is complete when three counts agree: in diff mode the coverage statuses add up
 to `FILES IN SCOPE`; every finding cites at least one `path:line` in a file in scope; and
 every candidate from steps 4, 5 and 8 appears once, as a finding, a follow-up item, a
-primitive, a hardening note, an "Outside this change" line, or a suppressed or
-not-applicable line under Coverage. Never state that a change or repository has no vulnerabilities while any file in scope is
+primitive, a hardening note, an "Outside this change" line, an earlier-findings line, or a
+suppressed or not-applicable line under Coverage. Never state that a change or repository has no vulnerabilities while any file in scope is
 unfinished; state the reviewed count and the unfinished count instead.
 
 ## What is not a finding
@@ -276,9 +295,13 @@ Use subagents only for the roles above: per pass, one auditor and at most four
 investigators; validators at most three; in step 8, at most 6 for variants, 3 for history and
 4 for lifecycle, whose candidates use the same three validators; never more than five
 running at once. Wait for each subagent's result before the step that reads it, and for all
-of them before you write the report: a one-shot session (`claude -p`, `codex exec`, `agy -p`)
-stops any subagent still running when its turn ends, and the review then loses that role's
-work without saying so. When the harness refuses a subagent, do that role's work yourself and
-say so in the process notes. A diff of 15 files or fewer touching two lenses or fewer uses the auditor and no
+of them before you write the report: a one-shot session (`claude -p`, `codex exec`, `agy -p`,
+`grok -p`) stops any subagent still running when its turn ends, and the review then loses
+that role's work without saying so. Grok starts subagents in the background by default; read
+each result with `get_command_or_subagent_output` before the step that needs it. When the
+harness offers a subagent type that reads whole files and runs commands but cannot edit
+(Grok's `explore`), use it for these roles. A subagent cannot start its own subagents in
+Grok, and none of these roles needs to. When the harness refuses a subagent, do that role's
+work yourself and say so in the process notes. A diff of 15 files or fewer touching two lenses or fewer uses the auditor and no
 investigators, with one validator per 8 candidates as step 5 says. Do
 not start subagents to re-check work that is already validated.

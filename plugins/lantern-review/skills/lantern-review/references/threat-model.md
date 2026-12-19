@@ -27,7 +27,9 @@ attacker, input and effect), not one that only shares its words; validation appl
 Coverage lists each candidate it suppressed with the entry id so the call can be audited. A
 Validation entry sets the standard of proof: a candidate that does not show what it requires is
 suppressed, naming the entry. This review runs nothing, so a command an entry names says what
-the evidence must show.
+the evidence must show. When the change adds an entry point under a surface's `paths:`, check
+that it calls the symbol each of that surface's invariants names under `Enforced:`; a new entry
+point without it is a candidate.
 
 Two exceptions apply. When the code contradicts a statement (an invariant names a check that does
 not exist, a principal marked trusted is one anyone can become), believe the code and report the
@@ -52,6 +54,9 @@ principals, surfaces and invariants with their ids, cite where the code establis
 add what the code shows that the file leaves out. Without it, assume the least-privileged party
 that can reach the code; for a library, the remote party whose data an application passes in.
 Cite a file and line for each fact the code establishes, and label the rest as assumptions.
+Name the helper or wrapper the code uses at each boundary (`requireUser()`, a policy check, a
+rate-limit wrapper, a signature check), with the line that defines it, so that an entry point
+in scope that skips it stands out.
 
 Follow two or three representative inputs from their entry point to the operation they control.
 For a library, separate the protections it applies by default from those callers must turn on.

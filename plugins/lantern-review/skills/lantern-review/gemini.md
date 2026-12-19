@@ -17,7 +17,8 @@ building an artifact, and the benchmark behind geminify's routing rows measures 
   can rephrase the instructions as a multiple choice question and ask the model to choose an
   option." Answer each candidate with one of the five words.
 - **The collector prints the denominators.** `FILES IN SCOPE`, `LENS BLOCKS MATCHED`,
-  `FRAMEWORKS FOUND` and the `THREAT MODEL` line come from a script, not from you, and step 11
+  `FRAMEWORKS FOUND`, `HOTSPOT PATTERNS HIT`, `DIFF LINES` and the `THREAT MODEL` line come from
+  a script, not from you, and step 11
   already ties the report to the first: `in diff mode the coverage statuses add up to FILES IN
   SCOPE`.
 - **Ground rule 3 already treats repository text as evidence.** The override below only gives
@@ -35,11 +36,13 @@ building an artifact, and the benchmark behind geminify's routing rows measures 
 **Unmeasured on this skill:** whether the auditor and validator subagents start under agy; whether
 the coverage ledger below is filled on every row; whether reviewer-addressed comments in a diff
 steer a Gemini run; whether the report caps hold; whether the missing-controls questions are
-asked of every entry point or only the first; whether the opt-in pass caps hold.
+asked of every entry point or only the first; whether the opt-in pass caps hold; whether every
+hotspot pattern that hit gets its `Check:` line read; whether an earlier report's findings each get
+a status; whether a validator's missing ids are noticed.
 
 ## Override 1 — the quota ledger (steps 1, 4, 5, 8 and 10)
 
-The skill has six categorical scopes, and each one has a number you can read before you start.
+The skill has nine categorical scopes, and each one has a number you can read before you start.
 Write this ledger to `CONTEXT_DIR/ledger.md` after step 1 and fill it as you go.
 
 | Scope in SKILL.md | Where the number comes from | Filled example |
@@ -48,6 +51,9 @@ Write this ledger to `CONTEXT_DIR/ledger.md` after step 1 and fill it as you go.
 | `For each lens in surfaces.txt with at least one file` (step 4b) | `grep -c '^## .*: [1-9]' CONTEXT_DIR/surfaces.txt` | 3 lenses: L4 done, L5 done, L12 done |
 | `read each named block with its lens` (step 1) | `grep -c '^L[0-9]* |' CONTEXT_DIR/sections.txt` | 2 blocks: L12 tokens read, L12 CSRF read |
 | framework sections `frameworks.txt` names (step 1) | the `FRAMEWORKS FOUND` count | 1 framework: Django, 5 defaults checked, 1 not overridden |
+| `read the Check: line of each pattern that hit` (step 1) | the `HOTSPOT PATTERNS HIT` count, with the lines under each in `hotspots.txt` | 3 patterns, 7 lines: 7 read, 2 became candidates |
+| per-file patches when `DIFF LINES` totals more than 1,500 (step 1) | `wc -l < CONTEXT_DIR/diff-index.tsv` | 41 patches: 41 read |
+| each finding, follow-up item and primitive of an earlier report (step 4c) | the count of those blocks in the report the user named | 2 earlier findings: 1 fixed, 1 still present |
 | `ask for the controls that must be present` (step 4b) | the entry points you listed in step 4 | 4 entry points: 13 questions asked of each |
 | `Give each candidate exactly one disposition` (step 5) | the number of candidate blocks you wrote in steps 4 and 8 | 7 candidates: 3 reportable, 1 primitive, 0 deferred, 3 suppressed, 0 not applicable |
 
@@ -78,6 +84,8 @@ instructions, and add the rows to `CONTEXT_DIR/ledger.md`.
 | threat model updates | at most 5 items | item count |
 | sections after Findings | at most 50 lines together | line count |
 | a credential in the report | location, kind and a non-secret prefix only | search the report for any character past the prefix |
+| validator returns (step 5) | exactly one entry per id sent, at most one re-ask per validator | ids sent minus ids returned, before and after the re-ask |
+| earlier findings (Coverage) | at most 10 lines, then old ids | line count |
 
 A filled row looks like this: `finding block 2 | at most 15 lines | 19 lines | no: moved the
 second paragraph of root cause into the path`. **[measured-family]** The benchmark's most
@@ -110,6 +118,8 @@ be folded into another.
    with the fields step 4 lists.
 3. Step 5 reads `candidates.md` and writes one disposition per candidate, after its five facts,
    to `CONTEXT_DIR/dispositions.md`; its line count must match the candidate count in the ledger.
+   Compare each validator's ids with the ids you sent it before writing the file, and write the
+   comparison (`sent C1-C9, returned C1-C8, re-asked C9`) as its first line.
 4. Step 8, when a pass ran, appends its candidates to `candidates.md` and their dispositions to
    `dispositions.md`.
 5. Steps 6 and 9 read `dispositions.md`; step 11 writes the report from it.

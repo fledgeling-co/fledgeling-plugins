@@ -20,6 +20,8 @@
 #   surfaces.txt   files grouped by review lens, from path and content hints
 #   sections.txt   the deeper lens blocks whose Signals match files in scope
 #   frameworks.txt the framework-defaults sections whose configuration files exist
+#   hotspots.txt   path:line of each match for the patterns in references/hotspots.md,
+#                  "(changed)" when the change adds or edits the line; never the line itself
 #   policies.txt   every SECURITY.md in the repository, with the directory it governs
 #   owners-threat-model.md  the repository's own threat model file, when it has one;
 #                  in diff mode read from the merge base, so a change cannot edit it away
@@ -28,6 +30,8 @@
 #   commits.txt    commits between the merge-base and HEAD
 #   diff.patch     the tracked diff against the merge-base, renames detected
 #   untracked.patch  new-file diffs for untracked regular files and symlinks
+#   diffs/NNNN.patch and diff-index.tsv  the same diffs split one file per patch, with
+#                  number, line count and path, so a large diff can be read file by file
 #
 # The script reads only. It never writes inside the repository, runs no project
 # code, and makes no network calls. An untracked symlink is shown as its link
@@ -303,6 +307,60 @@ if [ -f "$REF/framework-defaults.md" ]; then
 fi
 [ "$frameworks_hit" -gt 0 ] || echo "(no framework or server configuration from references/framework-defaults.md found)" >"$out/frameworks.txt"
 
+# ---- Per-file patches, so that no read limit cuts a large diff short. ----
+# diffs/NNNN.patch holds one file's diff; diff-index.tsv lists number, line count and path.
+if [ "$mode" = diff ]; then
+  mkdir -p "$out/diffs"
+  cat "$out/diff.patch" "$out/untracked.patch" | awk -v dir="$out/diffs" '
+    function finish() { if (f != "") { close(f); printf "%04d\t%d\t%s\n", n, lines, path >> (dir "/../diff-index.tsv") } }
+    /^diff --git / {
+      finish(); n++; f = sprintf("%s/%04d.patch", dir, n); lines = 0
+      path = $0; sub(/^diff --git a\//, "", path); i = index(path, " b/"); if (i > 0) path = substr(path, i + 3)
+    }
+    f != "" { print > f; lines++ }
+    END { finish() }'
+  [ -f "$out/diff-index.tsv" ] || : >"$out/diff-index.tsv"
+fi
+
+# ---- Hotspots: lines matching the precise patterns of references/hotspots.md. ----
+# Only path:line is written, never the line, because a hit can sit on a credential. In diff
+# mode a hit on a line the change adds or edits is marked "(changed)".
+: >"$out/hotspots.txt"
+hotspots_hit=0
+changed="$out/.changed"   # path<TAB>line for each added or edited line
+: >"$changed"
+if [ "$mode" = diff ]; then
+  cat "$out/diff.patch" "$out/untracked.patch" | awk '
+    /^\+\+\+ / { p = $0; sub(/^\+\+\+ (b\/)?/, "", p); next }
+    /^--- / { next }
+    /^@@ / { s = $0; sub(/^@@ -[0-9,]+ \+/, "", s); sub(/[, ].*/, "", s); ln = s + 0; next }
+    /^\+/ { if (p != "" && p != "/dev/null") printf "%s\t%d\n", p, ln; ln++; next }
+    /^ / { ln++ }' >"$changed"
+fi
+if [ -f "$REF/hotspots.md" ] && [ -s "$readable" ]; then
+  # Fields are split on \037 rather than tab: read collapses adjacent tabs, which would drop
+  # an empty Case field and shift the pattern into its place.
+  while IFS=$'\037' read -r hid hlens htitle hcase hre; do
+    [ -n "$hre" ] || continue
+    flag=""; [ "$hcase" = any ] && flag="-i"
+    hits=$(xargs -0 grep -I -n -H --null -E $flag -- "$hre" <"$readable" 2>/dev/null \
+      | tr '\0' '\t' | awk -F'\t' '{ split($2, a, ":"); print $1 "\t" a[1] }' \
+      | awk -F'\t' -v ch="$changed" '
+          BEGIN { while ((getline l < ch) > 0) c[l] = 1 }
+          { k = $1 "\t" $2; printf "%s:%s%s\n", $1, $2, (k in c) ? " (changed)" : "" }')
+    [ -n "$hits" ] || continue
+    hotspots_hit=$((hotspots_hit + 1))
+    { printf '%s %s %s\n' "$hid" "$hlens" "$htitle"; list_hits "$(printf '%s\n' "$hits" | sort -t: -k1,1 -k2,2n)" 12; } >>"$out/hotspots.txt"
+  done < <(awk '
+    function flush() { if (id != "") printf "%s\037%s\037%s\037%s\037%s\n", id, lens, title, cs, pat }
+    /^### H[0-9]+ L[0-9]+ / { flush(); id = $2; lens = $3; title = substr($0, length($2) + length($3) + 7); pat = ""; cs = ""; next }
+    /^Pattern: / && id != "" { pat = substr($0, 10); next }
+    /^Case: / && id != "" { cs = substr($0, 7); next }
+    END { flush() }' "$REF/hotspots.md")
+fi
+rm -f "$changed"
+[ "$hotspots_hit" -gt 0 ] || echo "(no line matched a pattern in references/hotspots.md)" >"$out/hotspots.txt"
+
 # ---- The owners' threat model file. ----
 TM_MAX_BYTES=60000
 tm_path="" tm_from="none"
@@ -364,9 +422,9 @@ in_scope=$(grep -c . "$out/files.tsv")
   fi
   echo "POLICIES: $(grep -c '^== ' "$out/policies.txt" || true) SECURITY.md file(s)"
   echo "THREAT MODEL: ${tm_path:-none} (${tm_from})"
-  echo "LENS BLOCKS MATCHED: $sections_hit; FRAMEWORKS FOUND: $frameworks_hit"
+  echo "LENS BLOCKS MATCHED: $sections_hit; FRAMEWORKS FOUND: $frameworks_hit; HOTSPOT PATTERNS HIT: $hotspots_hit"
   echo "CONTEXT DIR: $out"
-  echo "  summary.txt files.tsv surfaces.txt sections.txt frameworks.txt policies.txt$([ -n "$tm_path" ] && echo ' owners-threat-model.md')$([ "$mode" = diff ] && echo ' status.txt commits.txt diff.patch untracked.patch')"
+  echo "  summary.txt files.tsv surfaces.txt sections.txt frameworks.txt hotspots.txt policies.txt$([ -n "$tm_path" ] && echo ' owners-threat-model.md')$([ "$mode" = diff ] && echo ' status.txt commits.txt diff.patch untracked.patch diff-index.tsv diffs/')"
 } | tee "$out/summary.txt"
 rm -f "$files_list" "$readable"
 exit 0

@@ -7,7 +7,9 @@ Inside a lens, the text above the first `####` block applies whenever the lens d
 
 Sources for each lens are in `evidence.md`. L5, L7, L8 and the leads part of L6 adapt
 OpenAI codex-security (Apache-2.0); see `NOTICE`. L12 to L15 and the `####` blocks adapt
-Cloudflare's security-audit-skill (MIT).
+Cloudflare's security-audit-skill (MIT). The 1.3.0 additions (switches, field allowlists,
+query operators, argument injection, pattern allowlists, credentialed paths, fallbacks,
+one-time values and output of decrypted data) adapt Vercel's deepsec (Apache-2.0).
 
 ## L1 Access control and object authorization
 
@@ -27,10 +29,46 @@ Check:
 - Role checks on the client or in hidden UI only, with no server check.
 - Multi-step flows (checkout, invitation, password reset) whose later steps trust state
   from earlier steps the attacker can skip or replay.
+- A check that returns a promise or coroutine used without `await`: `if (!user.can(x))`
+  on an async `can` tests a promise, which is always truthy, so the check never fails;
+  `checkAccess(req)` called without `await` lets the handler run while its rejection goes
+  unobserved. Read the callee's signature before ruling a check present.
+- Each new entry point against the convention its siblings follow: when the other
+  handlers in the directory call `requireUser()`, a policy helper or a rate-limit wrapper,
+  a new one without it is a candidate.
 
 Not findings: an admin-only route reachable only by admins; client-side code without
 checks when the server enforces them; lookups by an unguessable id that still check
 ownership.
+
+#### Switches for development, tests and flags
+Signals: NODE_ENV|RAILS_ENV|APP_ENV|FLASK_ENV|isDev|IS_DEV|isTest|IS_TEST|dev[-_]?login|impersonat|mock[-_]?session|fake[-_]?auth|skip[-_]?auth|bypass|x-test|x-debug|featureFlag|feature_flag|isEnabled|launchdarkly|unleash|growthbook|statsig
+- Login, impersonation or auth-skip paths for development and tests (`/dev/login`, a mock
+  session, a fixed admin user when `isDev`) are findings when production can reach them:
+  a condition that fails open on an unset variable, a staging or preview build that runs
+  with `NODE_ENV=production`, or a route that ships in the same bundle.
+- An environment value read as a boolean: `"false"`, `"0"` and `"no"` are truthy strings
+  in JavaScript and Python, so `SKIP_AUTH=false` in a committed env file turns it on.
+- A comparison with a secret taken from the environment (`` `Bearer ${process.env.X}` ``)
+  that passes for `Bearer undefined` or `Bearer None` while the variable is unset.
+- Request headers that name a user, role or test mode (`x-user-id`, `x-test-mode`) trusted
+  on a route the edge does not strip them from.
+- A control behind a feature flag that is off when the flag is unset, defaults off, or the
+  flag service times out. The default and the error path decide it.
+
+#### Mass assignment and field allowlists
+Signals: passthrough|catchall|additionalProperties|__all__|permit!|ValidationPipe|whitelist|forbidNonWhitelisted|req\.body|request\.body|request\.data|request\.json|\$request->all|Object\.assign|\.\.\.req|fill\(
+- Validation that keeps undeclared fields: zod `.passthrough()`, pydantic `extra = "allow"`,
+  JSON Schema `additionalProperties: true`, NestJS `ValidationPipe` without `whitelist`,
+  Django and DRF `fields = '__all__'`, Rails `permit!`. Follow the result to the write.
+- Request objects spread or copied into a write (`{ ...req.body }`, `data: req.body`,
+  `Model(**request.json)`, `$model->fill($request->all())`): the model's role, owner,
+  tenant, price, verified and flag columns are then the caller's to set.
+- Spread order: `{ ...body, role: 'member' }` fixes `role`; `{ role: 'member', ...body }`
+  lets the body replace it. The same holds for `Object.assign` argument order.
+- Nested input: a validator that checks the top level while nested objects pass unchecked
+  (class-validator without `@ValidateNested()` and `@Type()`), or a relation the ORM
+  writes through (`connect`, `accepts_nested_attributes_for`) to another tenant's record.
 
 #### Tenant scope in keys, clients and deleted records
 Signals: tenant|org_?id|organization_?id|workspace_?id|unscoped|withoutGlobalScope|withTrashed|withDeleted|service_?role|deleted_?at|soft_?delete|paranoid|undelete
@@ -88,6 +126,19 @@ Check:
   `constructor` and `prototype`, and what reads the polluted property afterwards.
 - XML parsers with external entities or DTDs enabled.
 - CRLF in values written to headers or redirects.
+- Query operators from JSON: with a JSON body or a `qs`-parsed query string a field can be
+  an object, so `{"$ne": null}` in a MongoDB filter matches every document (a login or
+  reset-token lookup then matches any user) and `$where`, `$function` or `$accumulator`
+  run JavaScript. Check for a cast to string, a schema that refuses objects, or
+  `sanitizeFilter`.
+- Argument injection: an argument list (`execFile`, `spawn`, `subprocess.run([...])`,
+  `exec.Command`) stops the shell, not the program. A value starting with `-` becomes an
+  option (`git --upload-pack=`, `ssh -oProxyCommand=`, `curl -o`, `tar --checkpoint-action`),
+  and git also accepts `ext::` transport URLs. Look for `--` before positional values.
+- Dynamic property access with a caller-chosen key (`obj[req.query.k]`, `handlers[name]()`)
+  that reaches `constructor`, `__proto__` or a method the caller should not invoke.
+- Other query languages built from strings: SOQL, BigQuery and Snowflake SQL, GraphQL
+  documents, LDAP filters, Elasticsearch query strings and Cypher.
 
 Not findings: parameterized queries; React and Angular text interpolation; regex built
 from input unless it causes measurable slowdown on a shared path (L10); log lines that
@@ -111,6 +162,17 @@ Check:
   phishing bounce is Low).
 - Uploads stored under a caller-chosen name, served with a caller-chosen content type, or
   processed by a parser with known code execution paths.
+- Allowlists written as patterns: an unescaped `.`, a missing end anchor,
+  `startsWith('https://app.example.com')` (which `https://app.example.com.evil.net` passes),
+  `endsWith('example.com')` (which `evilexample.com` passes) and `includes()`. A sound check
+  parses the URL and compares scheme and host exactly, or by suffix with a leading dot.
+- A caller value placed in the path of a request the server sends with its own credential
+  (`https://api.github.com/repos/${owner}/${repo}`): `../`, `?` and `#` move the request to
+  another endpoint, and URL parsing resolves `..` before sending. Each segment needs
+  `encodeURIComponent` or a strict pattern. State what the server's token can do.
+- Writes under a directory an attacker can plant a symlink in (an extracted archive, an
+  upload directory, a cloned repository) follow the link out of it unless the path is
+  resolved with `realpath` and checked after resolution, or opened with `O_NOFOLLOW`.
 
 Not findings: SSRF that controls only the path on a fixed host; redirects restricted to a
 fixed allowlist.
@@ -128,6 +190,13 @@ Check:
 - Who can read the source (public repository, contractors, CI logs) and what the
   credential grants. Unknown validity lowers confidence, not the fact of exposure.
 - Secrets passed to logs, error messages, client bundles or build artifacts.
+- A secret read from the environment with a literal fallback (`process.env.JWT_SECRET ||
+  "dev-secret"`, `os.getenv("KEY", "x")`): wherever the variable is unset, the literal is
+  the production secret. A fallback that throws or refuses to start is not a finding.
+- Literal values in Kubernetes `Secret` manifests, Terraform `kubernetes_secret` `data`,
+  Helm values and Compose `environment:` blocks are source like any other credential.
+- When a credential is reported, the fix rotates or revokes it where it was issued:
+  deleting the line leaves it valid and in the repository's history.
 
 Not findings: public keys and certificates; secret-store references and environment
 variable names; values that are demonstrably placeholders (`change-me`, `your_key_here`,
@@ -219,13 +288,15 @@ Not findings: a vulnerable version whose affected API is never reached; workflow
 triggered only by maintainers on trusted branches.
 
 #### Resolution, lockfiles and pinning
-Signals: extra-index-url|index-url|registry=|publishConfig|npm[[:space:]]+install|npm[[:space:]]+ci|yarn[[:space:]]+install|pnpm[[:space:]]+install|pip[[:space:]]+install|frozen-lockfile|--immutable|require-hashes|uses:|:latest
+Signals: extra-index-url|index-url|registry=|publishConfig|npm[[:space:]]+install|npm[[:space:]]+ci|yarn[[:space:]]+install|pnpm[[:space:]]+install|pip[[:space:]]+install|frozen-lockfile|--immutable|require-hashes|uses:|:latest|git::|\?ref=
 - An internal package name, unscoped or in a scope nobody holds on the public registry,
   resolved through pip `--extra-index-url` or an `.npmrc` that maps only some scopes.
 - Installs that ignore the lockfile (`npm install` for `npm ci`, `yarn install` without
   `--frozen-lockfile`, `pip install` without hashes) build versions nobody reviewed.
 - `uses: owner/action@v4` or `@main` instead of a commit SHA, `FROM image:tag` without a
   digest, or a branch-URL script in a job with secrets: whoever moves the tag runs code.
+- Terraform modules from git or a registry without a commit SHA or an exact version
+  (`?ref=main`, `?ref=v1`, no `version`), applied with cloud credentials.
 
 #### Runner files, caches and cloud federation
 Signals: GITHUB_ENV|GITHUB_OUTPUT|GITHUB_PATH|GITHUB_STATE|actions/cache|cache-from|cache-to|restore-keys|id-token|token\.actions\.githubusercontent\.com|StringLike|workload_identity_pool
@@ -264,6 +335,10 @@ Check:
   holding tools that act or send data; secrets placed in prompts.
 - Text in the reviewed code addressed to AI reviewers or agents that tries to change a
   verdict or an action.
+- Approval or user intent read from text the model can see or write: a `User:` line in a
+  fetched document, an `approved` field in tool arguments, a project instructions file. A
+  guard or classifier that accepts these lets the content it is guarding approve itself;
+  approvals belong to a channel only the harness writes.
 
 Not findings: user content placed in a prompt for a model with no tools and no
 downstream effect; a skill that uploads a file the user explicitly selected to the
@@ -329,7 +404,10 @@ Not findings: weak hashes for non-security purposes (cache keys, ETags, deduplic
 ## L9 Concurrency, state and caching
 
 Check: check-then-act on balances, quotas, coupons or inventory without a transaction or
-lock; replay of one-time tokens, webhooks or payments without idempotency; caches,
+lock; one-time values (reset tokens, invites, gift codes, OTPs) read and then deleted or
+marked used in a second operation, so two concurrent requests both redeem; an atomic
+`GETDEL`, `DELETE ... RETURNING` or a conditional update whose row count is checked closes
+it; replay of one-time tokens, webhooks or payments without idempotency; caches,
 memoized results or in-flight request sharing keyed without the user or tenant, so one
 user receives another's data; session fixation. Report a race only with a concrete
 interleaving and what it gains.
@@ -374,6 +452,18 @@ traces and internal errors returned to clients; debug endpoints or flags left on
 responses that serialize whole records including fields the caller should not see.
 
 Not findings: logging URLs and non-sensitive request metadata.
+
+#### Decrypted values, traces and error bodies
+Signals: decrypt|plaintext|cleartext|setAttribute|setTag|setExtra|setContext|captureException|sentry|datadog|newrelic|opentelemetry|segment|mixpanel|amplitude|posthog|res\.status\(500\)|err\.message|error\.message|err\.stack|e\.message|X-Powered-By|Server:
+- A decrypted value written to a log, a response, an error or a trace attribute is readable
+  by everyone who reads that output, which undoes the encryption at rest.
+- Trace spans, error reports and analytics events that carry tokens, cookies, request
+  bodies or personal data go to a vendor and to everyone with dashboard access; a
+  credential there is a finding.
+- Error bodies that return the database message, query text, file paths or upstream URLs
+  (`res.status(500).json({ error: err.message })`) tell the caller the schema and the
+  internal hosts; a finding when they disclose a secret or an internal address the
+  attacker can use, otherwise a hardening note. Version headers alone are hardening notes.
 
 ## L12 Web protocol and identity
 Lens signals: path=(^|/)(auth[a-z]*|login|logout|sessions?|oauth2?|oidc|saml|sso|signin|signup|password[a-z_-]*|reset|recovery|mfa|2fa|totp|webauthn|passkeys?|cookies?|csrf|jwt|identity|middleware|proxy|gateway)(/|\.|_|-|$)|(^|/)(nginx|haproxy|envoy|traefik|varnish)[^/]*$|\.vcl$|(^|/)Caddyfile$ content=[Ss]et-[Cc]ookie|res\.cookie\(|SameSite|csrf|CSRF|xsrf|XSRF|jsonwebtoken|jwks|JWKS|redirect_uri|code_verifier|id_token|OAuth|oauth|OIDC|SAML|saml|WebAuthn|webauthn|TOTP|totp|X-Forwarded-|x-forwarded-|trust[[:space:]]proxy|ProxyFix|Transfer-Encoding|Cache-Control|X-HTTP-Method-Override|methodOverride|refresh_token|refreshToken|passport\.|next-auth|NextAuth|express-session|cookie-session|protect_from_forgery|EnableWebSecurity

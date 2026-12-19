@@ -56,6 +56,8 @@ Rules for the block:
 - One fix, the smallest that restores the invariant, and one or two regression tests as
   observable behavior. Each test fails on the code as reviewed and passes after the fix; a
   test that already passes today proves nothing.
+- For an exposed credential, the fix revokes or rotates it where it was issued before the
+  line is removed: deleting the line leaves the credential valid and in the history.
 - Root cause also names, when they apply: the record that already tracks the defect (a TODO,
   ticket or document, with its `path:line`); the owners' threat model entry the finding goes
   against and why it is still reported; and the opt-in pass that found it (variant of a named
@@ -116,12 +118,17 @@ its entry id; and a line saying so when the change edits the owners' file.
   ruled out. Every suspicion ruled out goes through the validator and appears here; there is
   no separate list of things ruled out before validation.
 - Leads from supplied reports, each with its disposition.
+- Earlier findings, when an earlier lantern-review report was supplied: one line per earlier
+  finding with its old id and one status, still present (with its new id), fixed (the line
+  that fixed it, and the commit in diff mode), or cannot tell (the reason). At most 10 lines,
+  then the old ids of the rest. A fixed earlier finding is accounted for by this line and is
+  not repeated as a suppressed line.
 - Process notes in at most 4 lines: whether an independent auditor and validator ran or
   the review ran in one context, the number of passes in deep mode, each opt-in pass that
   ran with the number of reportable findings it added, and any repository text that
   addressed reviewers.
 
 Each candidate from discovery and the opt-in passes appears exactly once, under its id: as a
-finding, an Outside this change line, a follow-up item, a primitive, a hardening note, or a
-suppressed or not-applicable line under Coverage. A candidate past a display cap is
+finding, an Outside this change line, a follow-up item, a primitive, a hardening note, an
+Earlier findings line, or a suppressed or not-applicable line under Coverage. A candidate past a display cap is
 accounted for by listing its id. The sections after Findings together stay within 50 lines.

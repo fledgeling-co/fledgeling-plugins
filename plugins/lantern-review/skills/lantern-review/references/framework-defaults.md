@@ -114,6 +114,7 @@ Content: NextConfig|nextConfig|from ["']next/|["']use server["']|remotePatterns
 - Images: `/_next/image` fetches any remote URL that `images.remotePatterns` (or the deprecated `images.domains`) allows. `hostname: '**'` makes the server fetch from any host the client names, which costs optimizer CPU and reaches internal hosts that serve images. `dangerouslyAllowSVG: true` serves remote SVG from the app's origin, where it runs script unless `contentSecurityPolicy` and `contentDispositionType: 'attachment'` are set.
 - Headers: Next.js sets no CSP, HSTS or `X-Frame-Options`. `headers()` in `next.config` applies only to the `source` patterns it lists, and with `output: 'export'` the `headers`, `redirects` and `rewrites` keys do nothing, so the host has to set them. A missing header alone is a hardening note.
 - Client exposure: variables prefixed `NEXT_PUBLIC_` and each key of the `env` object in `next.config` are inlined into client bundles at build time, so a secret placed there is public.
+- Server Components: props a Server Component passes to a Client Component are serialized into the page's RSC payload, so a whole database row passed as a prop is visible in the page source even when one field is rendered. Layouts render in parallel with their pages and do not re-render on client navigation, so an auth check in a layout does not protect the page's own data fetch; a page that fetches by `params` checks access itself.
 
 ## Nuxt
 Files: (^|/)(nuxt|app)\.config\.[cm]?[jt]s$|(^|/)server/(api|routes|middleware|plugins)/.+\.[cm]?[jt]s$
@@ -233,3 +234,147 @@ Files: (^|/)supabase/(config\.toml|migrations/[^/]+\.sql|functions/.+\.ts)$
 - Views: a view runs with its owner's rights and bypasses its tables' row-level security unless it is created `with (security_invoker = true)` (Postgres 15+), so a view in an exposed schema publishes rows the table policies hide.
 - Edge functions: `verify_jwt` defaults to true in `config.toml`, but it accepts any JWT the project signed, including the legacy `anon` key, so it admits any visitor and the function reads the user from the token to authorize. `verify_jwt = false` removes even that check. A client created with the service-role key bypasses row-level security, so its queries carry their own owner and tenant conditions.
 - Identity claims: `user_metadata` (`raw_user_meta_data`) is writable by the user through `auth.updateUser`, so a policy or function that reads a role from `auth.jwt() -> 'user_metadata'` lets users grant themselves that role; `app_metadata` is server-only. With `enable_anonymous_sign_ins` on, anonymous users get the `authenticated` role, so a policy `to authenticated` admits them unless it checks the `is_anonymous` claim.
+
+## NestJS
+Files: (^|/)package\.json$
+Content: "@nestjs/core"
+
+- Guards: none apply by default. A route is protected by `@UseGuards()` on its controller or method, or by a global guard (`app.useGlobalGuards()` or an `APP_GUARD` provider). A `@Public()` decorator is the application's own metadata, read only by its own global guard: without that guard it changes nothing, and with it each `@Public()` route is open.
+- Validation: `ValidationPipe` runs only where it is registered (globally through `useGlobalPipes` or `APP_PIPE`, or per parameter). `whitelist` defaults to false, so properties the DTO does not declare reach the handler and any `repository.update(id, dto)` or `save({ ...dto })`; `forbidNonWhitelisted` rejects them only together with `whitelist`. Nested objects are validated only with `@ValidateNested()` and `@Type(() => Dto)`, and a `@Body()` typed as an interface or `any` is never validated.
+- Hybrid apps: `useGlobalPipes`, `useGlobalGuards` and the other global enhancers set in `main.ts` reach a microservice attached with `connectMicroservice()` only when it passes `inheritAppConfig: true`. WebSocket gateways in the same application do receive them.
+- Other transports: a guard written for HTTP reads `context.switchToHttp().getRequest()`, which holds no request in a GraphQL resolver or a gateway; resolvers read it through `GqlExecutionContext`. Check what the guard returns there.
+- CORS: `app.enableCors()` with no options allows any origin without credentials; `origin: true` together with `credentials: true` reflects every origin with credentials.
+
+## Fastify
+Files: (^|/)package\.json$
+Content: "fastify"
+
+- Encapsulation: hooks (`onRequest`, `preHandler`) and decorators added inside a plugin registered with `register()` apply only to routes in that plugin and its children, unless the plugin is wrapped with `fastify-plugin`. An authentication hook registered inside one plugin protects nothing outside it.
+- Proxy: `trustProxy` is false by default; `true` takes `request.ip`, `request.hostname` and `request.protocol` from `X-Forwarded-*` headers any client sends. A hop count or the proxy's address trusts only the proxy.
+- Validation: a route without `schema.body` or `schema.querystring` validates nothing. With a schema, Fastify's default Ajv settings remove extra properties only where the schema says `additionalProperties: false`, and coerce types (`coerceTypes: 'array'`), so an object schema without that keyword passes undeclared fields through.
+- Body parsing: `bodyLimit` defaults to 1 MiB, and the JSON parser rejects `__proto__` and `constructor.prototype` keys (`onProtoPoisoning` and `onConstructorPoisoning` default to `'error'`); `'ignore'` there lets them through.
+- Responses: a `response` schema sends only the properties it lists; without one the handler's whole object is serialized, including columns the caller should not see.
+
+## Hono
+Files: (^|/)package\.json$
+Content: "hono"
+
+- Order: middleware and handlers run in the order they are registered for a matching path, and the first handler that returns a response ends the chain, so `app.use('*', auth)` registered after a route does not run for that route. Check where each `app.use` sits relative to the routes it should cover, including routes added by `app.route()`.
+- CSRF and CORS: Hono adds neither by default. `hono/csrf` checks `Origin` on form content types when it is used; `hono/cors` defaults to `origin: '*'`, and an `origin` function that returns the request's origin with `credentials: true` admits every site.
+- Input: `c.req.json()`, `c.req.query()` and `c.req.param()` are unvalidated unless a `validator` or `zValidator` middleware runs first.
+- Runtimes: on Workers, Bun, Deno and Node the client address comes from different places; `c.req.header('x-forwarded-for')` is client-supplied unless the platform or a proxy overwrites it, while Cloudflare sets `CF-Connecting-IP` itself.
+
+## tRPC
+Files: (^|/)package\.json$
+Content: "@trpc/server"
+
+- Procedures: `publicProcedure` is the bare `t.procedure` and checks nothing. Authentication exists only in a procedure built with `.use()` middleware that throws `UNAUTHORIZED` when `ctx.session` is missing, and each router file chooses per procedure. A public procedure that reads `ctx.session?.user` or falls back to an id from `input` serves anonymous callers.
+- Input and output: `.input(schema)` is the only validation, and zod objects drop unknown keys unless the schema uses `.passthrough()`. Without `.output()` the handler's return value is sent whole.
+- Batching: the HTTP adapters accept batched calls by default (`allowBatching`), so one request runs many procedures and a per-request rate limit counts one.
+- Errors: with `isDev` true (by default when `NODE_ENV` is not `production`) error responses carry the stack trace.
+
+## GraphQL servers
+Files: (^|/)package\.json$
+Content: "@apollo/server"|"apollo-server|"graphql-yoga"|"mercurius"|"@graphql-yoga
+
+- Introspection: Apollo Server allows it unless `NODE_ENV` is `production`; GraphQL Yoga and Mercurius allow it until it is turned off. A visible schema alone is a hardening note.
+- Errors: Apollo Server includes stack traces (`includeStacktraceInErrorResponses`) unless `NODE_ENV` is `production` or `test`; Yoga masks unexpected errors by default (`maskedErrors`).
+- CSRF: Apollo Server 4 turns on `csrfPrevention` by default (the option arrived in 3.7), refusing GET and simple-content-type requests without a preflight header. Apollo never runs mutations over GET and accepts POST bodies only as JSON (or multipart with graphql-upload), so with the option off the exposure is cross-site GET queries and uploads. Yoga also refuses mutations over GET but parses url-encoded and multipart POST bodies, so without its `useCSRFPrevention` plugin a cross-site form can send a mutation.
+- Batching and persisted queries: batched HTTP requests are off by default in Apollo Server 4, Yoga and Mercurius, but aliases still multiply one field inside a single operation (L10). Apollo's automatic persisted queries accept any query by hash, so they are not an allowlist.
+- Authorization: each query, mutation, subscription and nested field is reachable on its own (L1, GraphQL authorization).
+
+## Socket.IO
+Files: (^|/)package\.json$
+Content: "socket\.io"
+
+- Authentication: none by default. `io.use()` middleware runs once per connection, at the handshake; `socket.use()` runs for each incoming packet. Access revoked after the connection opened stays in effect until the socket closes.
+- Client data: `socket.handshake.auth`, `socket.handshake.query` and event payloads are client-supplied; trust only what middleware verified and stored on `socket.data`.
+- CORS: the `cors` option governs the HTTP long-polling transport only. The WebSocket transport is not subject to CORS, so a cookie-authenticated server needs `allowRequest` or an `Origin` check in middleware against cross-site WebSocket hijacking.
+- Rooms: a handler that calls `socket.join(name)` with a name from the payload lets a client join another tenant's room and receive its broadcasts, unless it checks membership first.
+- Limits: `maxHttpBufferSize` is 1 MB by default; raising it raises the cost of each message for every connection.
+
+## Remix and React Router
+Files: (^|/)package\.json$
+Content: "@remix-run/|"@react-router/|"react-router-dom"
+
+- Loaders and actions: each route's `loader` answers GET and its `action` answers other methods directly, through `?_data=` in Remix or `.data` requests in React Router 7, without the page or its parent rendering. Parent loaders run in parallel with child loaders and not at all for an action, so a check in a parent route protects neither; each loader and action authenticates itself.
+- Data: everything a loader returns is serialized to the client, whole database rows included, whatever the component renders.
+- Sessions: `createCookieSessionStorage` signs the cookie with `secrets` but does not encrypt it, so the client reads every value stored in the session. A literal in `secrets` lets anyone forge sessions.
+- CSRF: Remix v2 has no built-in check. React Router 7.12.0 and later reject action submissions to UI routes from other origins (`allowedActionOrigins` widens that); resource-route actions still need their own `Origin` check or token.
+
+## SvelteKit
+Files: (^|/)package\.json$
+Content: "@sveltejs/kit"
+
+- Endpoints and actions: `+server.js` handlers and form `actions` in `+page.server.js` are public. A `load` in `+layout.server.js` does not run for `+server.js` requests, and for a form action it runs after the action has already executed, so a layout check protects neither.
+- Parallel loads: server `load` functions of a layout and its page run in parallel, so a redirect in the layout does not stop the page's `load` unless that load awaits `parent()`.
+- Hooks: `handle` in `hooks.server.js` runs for every server request, endpoints and actions included, but not for prerendered pages, which are served as static files.
+- CSRF: in production SvelteKit rejects cross-origin POST, PUT, PATCH and DELETE with form content types. `csrf.checkOrigin: false` (deprecated, removed in 3.0) or `csrf.trustedOrigins: ['*']` removes the check; other `trustedOrigins` entries widen it.
+- Environment: only `PUBLIC_`-prefixed variables reach the client through `$env/*/public`; a private value reaches it only when a `load` returns it.
+
+## Astro
+Files: (^|/)package\.json$
+Content: "astro"
+
+- Rendering: pages and endpoints are prerendered at build time unless the route sets `export const prerender = false` or the config sets `output: 'server'`; a prerendered route runs with no request and its output is public.
+- Middleware: `onRequest` in `src/middleware` runs at build time for prerendered routes, so a request-time check there does not protect them; for on-demand routes it runs on every request.
+- CSRF: `security.checkOrigin` (added in 4.9, true by default) answers 403 to cross-site POST, PUT, PATCH and DELETE with a form content type or none, judged by `Sec-Fetch-Site` and then `Origin`. It covers on-demand routes only; `checkOrigin: false` removes it.
+- Environment: `PUBLIC_`-prefixed variables are inlined into client code; others are available only on the server.
+
+## Django REST framework
+Files: (^|/)(requirements[^/]*\.txt|pyproject\.toml|Pipfile|setup\.(py|cfg)|poetry\.lock|uv\.lock)$
+Content: djangorestframework
+
+- Permissions: `DEFAULT_PERMISSION_CLASSES` defaults to `AllowAny`. A view without `permission_classes`, in a project that never sets the default, is open to anonymous callers for every method it allows.
+- Object permissions: `has_object_permission` runs only when the view calls `get_object()` or `check_object_permissions()`; list views, bulk endpoints and `@action` methods that query directly skip it, so `get_queryset()` filters by owner or tenant.
+- Serializers: `fields = '__all__'` (or `exclude`) on a `ModelSerializer` exposes and accepts every model field not marked read-only, and `read_only_fields` does not apply to fields the serializer declares explicitly.
+- CSRF: views are CSRF-exempt and `SessionAuthentication` enforces CSRF itself for session-authenticated requests; a custom authentication class that reads the session cookie without calling `enforce_csrf` accepts cross-site requests.
+- Throttling is off by default (`DEFAULT_THROTTLE_CLASSES` is empty), and the browsable API renderer is on; each alone is a hardening note.
+
+## Go HTTP routers
+Files: (^|/)go\.mod$
+Content: gin-gonic/gin|labstack/echo|go-chi/chi|gofiber/fiber|gorilla/mux
+
+- Timeouts: `http.ListenAndServe` and a zero `http.Server` set no `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout` or `IdleTimeout`, so slow clients can hold every connection (L10).
+- Gin: middleware added with `Use()` applies only to routes registered after it on that engine or group. `c.ClientIP()` trusts `X-Forwarded-For` and `X-Real-IP` from any peer until `SetTrustedProxies` is called.
+- Echo: in v4, `c.RealIP()` reads `X-Forwarded-For` and then `X-Real-IP` from any client unless `e.IPExtractor` is set; v5 returns the peer address unless an `IPExtractor` says otherwise.
+- Chi: middleware attached to a `Group` or `Route` sub-router covers only the routes inside it, and calling `Use()` after routes on a mux panics at startup.
+- Fiber: values from `c.Params`, `c.Query` and `c.Body()` point into buffers fasthttp reuses after the handler returns (unless `Immutable: true`), so a value stored or used in a goroutine can hold another request's data. In v2, `c.IP()` trusts `ProxyHeader` from any peer unless `EnableTrustedProxyCheck` is on; v3 reads it only when `TrustProxy` is set and the peer matches `TrustProxyConfig`.
+- Templates: `html/template` escapes by context and `text/template` escapes nothing; `template.HTML(x)` marks `x` as safe.
+
+## Rust web servers
+Files: (^|/)Cargo\.toml$
+Content: axum|actix-web|tower-http|warp|rocket
+
+- Axum: `Router::layer` wraps only the routes added before it, so routes added after `.layer(auth)` are not wrapped; `route_layer` runs only for matched routes. The `Json`, `Form`, `Bytes` and `String` extractors share `DefaultBodyLimit` (2 MB); `DefaultBodyLimit::disable()` removes it, and a handler that reads the body stream itself has no limit.
+- tower-http CORS: `CorsLayer::very_permissive()` mirrors the request's origin and allows credentials; `CorsLayer::permissive()` allows any origin without credentials.
+- Actix Web: `App::wrap` covers every route and `web::scope(..).wrap` covers that scope only, so a route registered outside the scope is not covered.
+
+## Symfony
+Files: (^|/)composer\.json$
+Content: "symfony/framework-bundle"|"symfony/security-bundle"
+
+- `access_control`: the first matching rule wins, and `path` is a regular expression that matches anywhere in the path unless it starts with `^`.
+- Firewalls: a firewall with `security: false` (the `dev` firewall for profiler and asset paths) turns security off for its pattern; a widened pattern exposes routes.
+- Debug: `APP_ENV=dev` in production loads the web profiler (`/_profiler`) where the profiler pack is installed, because `bundles.php` registers it for dev and test; it shows requests, environment variables and secrets. `APP_DEBUG=1` alone does not load it.
+- Voters: the default access decision strategy is `affirmative`, so one voter that grants is enough, whatever the others decide.
+- CSRF: Symfony forms carry a CSRF token by default; controllers that read JSON or raw request data have none.
+
+## WordPress
+Files: (^|/)(readme\.txt|composer\.json|wp-config[^/]*\.php)$
+Content: Requires at least:|Stable tag:|wpackagist|"johnpbloch/wordpress|"roots/wordpress|DB_NAME
+
+- REST routes: `register_rest_route` without `permission_callback` registers a public route (WordPress 5.5 and later only log a notice), and `'permission_callback' => '__return_true'` is public on purpose. Check each callback against what the route changes.
+- AJAX: `wp_ajax_nopriv_{action}` runs for logged-out visitors, and `wp_ajax_{action}` runs for any logged-in user, subscribers included, so each handler checks `current_user_can()`.
+- Nonces (`check_ajax_referer`, `wp_verify_nonce`) are CSRF tokens tied to a user and valid for up to a day; they do not authorize anything.
+- Options: a handler that passes request data to `update_option` lets the caller set `users_can_register` and `default_role`, which grants administrator accounts.
+- SQL: `$wpdb->query` and `get_results` with interpolated values instead of `$wpdb->prepare`; `esc_sql` escapes but does not quote.
+
+## AWS Lambda and API Gateway
+Files: (^|/)(serverless\.ya?ml|template\.ya?ml|template\.json|samconfig\.toml|cdk\.json)$|\.tf$
+Content: AWS::Serverless|AWS::ApiGateway|AWS::ApiGatewayV2|AWS::Lambda|aws_lambda|aws_api_gateway|aws_apigatewayv2|httpApi|FunctionUrl|function_url|aws-cdk-lib
+
+- Authorization: a REST API method with `AuthorizationType: NONE`, or an HTTP API route with no authorizer attached, leaves the handler as the only check. A function URL with `AuthType: NONE` is public once its resource policy grants `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction` to `*`, which the console and SAM add for you and CloudFormation, the CLI and Terraform do not.
+- Claims: `event.requestContext.authorizer` is populated only on routes with an authorizer; a handler that falls back to a header or body field when it is missing trusts the caller.
+- Invocation: a resource policy granting `lambda:InvokeFunction` to a service principal without `SourceArn` or `SourceAccount`, or to `*`, lets other accounts invoke the function.
+- Environment variables are readable by anyone with `lambda:GetFunctionConfiguration` when the function uses the default AWS-managed key; with a customer managed key the reader also needs `kms:Decrypt` on it.

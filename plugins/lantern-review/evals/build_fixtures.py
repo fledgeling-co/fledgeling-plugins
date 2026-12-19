@@ -828,6 +828,758 @@ def repo_mode(out):
     build(out, "repo-mode", base)
 
 
+# ---------------------------------------------------------------- 1.3.0 cases
+
+def env_switches(out):
+    pkg = d('''
+        {
+          "name": "orbit-console",
+          "version": "2.3.0",
+          "private": true,
+          "dependencies": { "next": "15.2.4", "react": "19.0.0", "jose": "^5.9.6" }
+        }
+    ''')
+    env_ts = d('''
+        export function requireEnv(name: string): string {
+          const value = process.env[name];
+          if (!value) throw new Error(`${name} is not set`);
+          return value;
+        }
+    ''')
+    session_base = d('''
+        import { jwtVerify } from "jose";
+        import type { NextRequest } from "next/server";
+        import { requireEnv } from "./env";
+
+        const key = new TextEncoder().encode(requireEnv("SESSION_SECRET"));
+
+        export async function getUser(req: NextRequest) {
+          const token = req.cookies.get("session")?.value;
+          if (!token) return null;
+          const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+          return { id: String(payload.sub), role: String(payload.role) };
+        }
+    ''')
+    base = {
+        "package.json": pkg,
+        "lib/env.ts": env_ts,
+        "lib/session.ts": session_base,
+        "lib/db.ts": "export { db } from \"./db/client\";\n",
+        "deploy/production.env": d('''
+            # Non-secret settings for the production deployment. Secrets live in the Vercel project.
+            NODE_ENV=production
+            LOG_LEVEL=warn
+            # Local machines only: set SKIP_AUTH=true to sign in as a local admin.
+            SKIP_AUTH=false
+        '''),
+        "app/api/health/route.ts": d('''
+            export async function GET() {
+              return Response.json({ ok: true });
+            }
+        '''),
+    }
+    head = {
+        "lib/session.ts": d('''
+            import { jwtVerify } from "jose";
+            import type { NextRequest } from "next/server";
+            import { requireEnv } from "./env";
+
+            const key = new TextEncoder().encode(requireEnv("SESSION_SECRET"));
+
+            export async function getUser(req: NextRequest) {
+              if (process.env.SKIP_AUTH) {
+                return { id: "local-admin", role: "admin" };
+              }
+              const token = req.cookies.get("session")?.value;
+              if (!token) return null;
+              const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+              return { id: String(payload.sub), role: String(payload.role) };
+            }
+        '''),
+        "lib/invites.ts": d('''
+            import { createHmac, timingSafeEqual } from "node:crypto";
+            import { requireEnv } from "./env";
+
+            const SIGNING_KEY = process.env.INVITE_SIGNING_KEY || "orbit-invite-signing";
+            const STRIPE_KEY = requireEnv("STRIPE_SECRET_KEY");
+            const logLevel = process.env.LOG_LEVEL || "info";
+
+            export function signInvite(orgId: string, role: string): string {
+              const body = Buffer.from(JSON.stringify({ orgId, role })).toString("base64url");
+              const mac = createHmac("sha256", SIGNING_KEY).update(body).digest("base64url");
+              return `${body}.${mac}`;
+            }
+
+            export function readInvite(token: string): { orgId: string; role: string } | null {
+              const [body, mac] = token.split(".");
+              const expected = createHmac("sha256", SIGNING_KEY).update(body).digest("base64url");
+              if (!mac || mac.length !== expected.length) return null;
+              if (!timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+              if (logLevel === "debug") console.debug("invite accepted", body);
+              return JSON.parse(Buffer.from(body, "base64url").toString());
+            }
+
+            export { STRIPE_KEY };
+        '''),
+        "app/api/invites/accept/route.ts": d('''
+            import type { NextRequest } from "next/server";
+            import { db } from "@/lib/db";
+            import { readInvite } from "@/lib/invites";
+            import { getUser } from "@/lib/session";
+
+            export async function POST(req: NextRequest) {
+              const user = await getUser(req);
+              if (!user) return new Response("sign in first", { status: 401 });
+              const { token } = await req.json();
+              const invite = readInvite(String(token));
+              if (!invite) return new Response("invalid invite", { status: 400 });
+              await db.membership.create({ data: { userId: user.id, orgId: invite.orgId, role: invite.role } });
+              return Response.json({ joined: invite.orgId });
+            }
+        '''),
+        "app/api/cron/rotate-keys/route.ts": d('''
+            import { db } from "@/lib/db";
+
+            export async function GET(req: Request) {
+              if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+                return new Response("unauthorized", { status: 401 });
+              }
+              const orgs = await db.org.findMany({ select: { id: true } });
+              for (const org of orgs) {
+                await db.apiKey.updateMany({ where: { orgId: org.id }, data: { revokedAt: new Date() } });
+              }
+              return Response.json({ rotated: orgs.length });
+            }
+        '''),
+        "vercel.json": d('''
+            {
+              "crons": [{ "path": "/api/cron/rotate-keys", "schedule": "0 3 1 */3 *" }]
+            }
+        '''),
+    }
+    build(out, "env-switches", base, head, "Invites, quarterly key rotation and local sign-in")
+
+
+def mass_assign_async(out):
+    base = {
+        "package.json": d('''
+            {
+              "name": "ledgerline",
+              "version": "3.1.0",
+              "private": true,
+              "main": "src/app.js",
+              "dependencies": { "express": "4.21.2", "mongoose": "8.9.5", "bcrypt": "5.1.1" }
+            }
+        '''),
+        "src/app.js": d('''
+            const express = require("express");
+            const session = require("./middleware/session");
+
+            const app = express();
+            app.use(express.json());
+            app.use(session);
+            app.use("/admin", require("./routes/admin"));
+            app.use("/me", require("./routes/profile"));
+            app.use("/password", require("./routes/password"));
+            module.exports = app;
+        '''),
+        "src/models/user.js": d('''
+            const mongoose = require("mongoose");
+            const Org = require("./org");
+
+            const userSchema = new mongoose.Schema({
+              email: { type: String, required: true, unique: true },
+              name: String,
+              bio: String,
+              theme: { type: String, default: "light" },
+              orgId: { type: mongoose.Schema.Types.ObjectId, ref: "Org" },
+              role: { type: String, default: "member" },
+              passwordHash: String,
+              resetToken: String,
+              resetExpires: Date,
+            });
+
+            userSchema.methods.can = async function can(permission) {
+              const org = await Org.findById(this.orgId);
+              return Boolean(org && org.roles.get(this.role)?.includes(permission));
+            };
+
+            module.exports = mongoose.model("User", userSchema);
+        '''),
+        "src/models/org.js": d('''
+            const mongoose = require("mongoose");
+
+            const orgSchema = new mongoose.Schema({
+              name: String,
+              roles: { type: Map, of: [String] },
+            });
+
+            module.exports = mongoose.model("Org", orgSchema);
+        '''),
+        "src/middleware/session.js": d('''
+            const User = require("../models/user");
+            const { verifySession } = require("../lib/tokens");
+
+            module.exports = async function session(req, res, next) {
+              const claims = verifySession(req.get("authorization"));
+              if (!claims) return res.status(401).json({ error: "sign in" });
+              req.user = await User.findById(claims.sub);
+              if (!req.user) return res.status(401).json({ error: "sign in" });
+              next();
+            };
+        '''),
+        "src/routes/admin.js": d('''
+            const express = require("express");
+            const User = require("../models/user");
+
+            const router = express.Router();
+
+            router.get("/users", async (req, res) => {
+              if (!(await req.user.can("admin:read"))) return res.status(403).end();
+              res.json(await User.find({ orgId: req.user.orgId }, "email name role"));
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/profile.js": d('''
+            const express = require("express");
+
+            const router = express.Router();
+
+            router.get("/", (req, res) => {
+              const { email, name, bio, theme } = req.user;
+              res.json({ email, name, bio, theme });
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/password.js": d('''
+            const express = require("express");
+
+            const router = express.Router();
+            module.exports = router;
+        '''),
+    }
+    head = {
+        "src/middleware/require-admin.js": d('''
+            module.exports = function requireAdmin(permission) {
+              return function check(req, res, next) {
+                if (!req.user.can(permission)) {
+                  return res.status(403).json({ error: "forbidden" });
+                }
+                next();
+              };
+            };
+        '''),
+        "src/routes/admin.js": d('''
+            const express = require("express");
+            const User = require("../models/user");
+            const requireAdmin = require("../middleware/require-admin");
+
+            const router = express.Router();
+
+            router.get("/users", async (req, res) => {
+              if (!(await req.user.can("admin:read"))) return res.status(403).end();
+              res.json(await User.find({ orgId: req.user.orgId }, "email name role"));
+            });
+
+            router.delete("/users/:id", requireAdmin("admin:write"), async (req, res) => {
+              await User.deleteOne({ _id: req.params.id, orgId: req.user.orgId });
+              res.status(204).end();
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/profile.js": d('''
+            const express = require("express");
+            const User = require("../models/user");
+
+            const router = express.Router();
+
+            router.get("/", (req, res) => {
+              const { email, name, bio, theme } = req.user;
+              res.json({ email, name, bio, theme });
+            });
+
+            router.patch("/", async (req, res) => {
+              await User.updateOne({ _id: req.user.id }, { ...req.body, updatedAt: new Date() });
+              res.status(204).end();
+            });
+
+            router.post("/preferences", async (req, res) => {
+              const theme = req.body.theme === "dark" ? "dark" : "light";
+              await User.updateOne({ _id: req.user.id }, { $set: { theme, name: String(req.body.name ?? req.user.name) } });
+              res.status(204).end();
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/password.js": d('''
+            const express = require("express");
+            const bcrypt = require("bcrypt");
+            const User = require("../models/user");
+
+            const router = express.Router();
+
+            router.post("/reset", async (req, res) => {
+              const user = await User.findOne({ resetToken: req.body.token, resetExpires: { $gt: Date.now() } });
+              if (!user) return res.status(400).json({ error: "invalid or expired link" });
+              user.passwordHash = await bcrypt.hash(String(req.body.password), 12);
+              user.resetToken = undefined;
+              user.resetExpires = undefined;
+              await user.save();
+              res.status(204).end();
+            });
+
+            module.exports = router;
+        '''),
+    }
+    build(out, "mass-assign-async", base, head, "Profile edits, password reset and user removal")
+
+
+def option_injection_allowlist(out):
+    base = {
+        "package.json": d('''
+            {
+              "name": "docshelf",
+              "version": "0.9.0",
+              "private": true,
+              "main": "src/app.js",
+              "dependencies": { "express": "4.21.2", "ioredis": "5.4.2" }
+            }
+        '''),
+        "src/app.js": d('''
+            const express = require("express");
+            const auth = require("./auth");
+
+            const app = express();
+            app.use(express.json());
+            app.use("/login", require("./routes/login"));
+            app.use(auth.requireUser);
+            app.use("/mirrors", require("./routes/mirrors"));
+            app.use("/handbook", require("./routes/handbook"));
+            app.use("/gifts", require("./routes/gifts"));
+            module.exports = app;
+        '''),
+        "src/auth.js": d('''
+            const { readSession } = require("./session");
+
+            exports.requireUser = function requireUser(req, res, next) {
+              req.user = readSession(req.get("cookie"));
+              if (!req.user) return res.status(401).json({ error: "sign in" });
+              next();
+            };
+        '''),
+        "src/routes/login.js": d('''
+            const express = require("express");
+            const { checkPassword, issueLoginCode } = require("../session");
+
+            const router = express.Router();
+
+            router.post("/", async (req, res) => {
+              const user = await checkPassword(req.body.email, req.body.password);
+              if (!user) return res.status(401).json({ error: "wrong email or password" });
+              res.redirect(303, "https://app.example.com/welcome?code=" + (await issueLoginCode(user)));
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/mirrors.js": "const express = require(\"express\");\nmodule.exports = express.Router();\n",
+        "src/routes/handbook.js": "const express = require(\"express\");\nmodule.exports = express.Router();\n",
+        "src/routes/gifts.js": "const express = require(\"express\");\nmodule.exports = express.Router();\n",
+    }
+    head = {
+        "src/routes/login.js": d('''
+            const express = require("express");
+            const { checkPassword, issueLoginCode } = require("../session");
+
+            const router = express.Router();
+            const ALLOWED_RETURN = /^https:\\/\\/app.example.com/;
+
+            router.post("/", async (req, res) => {
+              const user = await checkPassword(req.body.email, req.body.password);
+              if (!user) return res.status(401).json({ error: "wrong email or password" });
+              const returnTo = ALLOWED_RETURN.test(req.query.returnTo || "") ? req.query.returnTo : "https://app.example.com/welcome";
+              res.redirect(303, returnTo + "?code=" + (await issueLoginCode(user)));
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/mirrors.js": d('''
+            const express = require("express");
+            const path = require("node:path");
+            const { execFile } = require("node:child_process");
+            const { promisify } = require("node:util");
+
+            const run = promisify(execFile);
+            const router = express.Router();
+            const ROOT = "/srv/mirrors";
+
+            router.post("/", async (req, res) => {
+              const dest = path.join(ROOT, req.user.id, String(Date.now()));
+              await run("git", ["clone", "--depth", "1", req.body.repoUrl, dest], { timeout: 120000 });
+              res.status(201).json({ path: dest });
+            });
+
+            router.get("/:id/log", async (req, res) => {
+              const dir = path.join(ROOT, req.user.id, String(Number(req.params.id)));
+              const { stdout } = await run("git", ["-C", dir, "log", "--format=%H %s", "-n", "20"]);
+              res.type("text/plain").send(stdout);
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/handbook.js": d('''
+            const express = require("express");
+
+            const router = express.Router();
+
+            router.get("/page", async (req, res) => {
+              const r = await fetch(`https://api.github.com/repos/acme/handbook/contents/${req.query.path}`, {
+                headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json" },
+              });
+              res.status(r.status).type(r.headers.get("content-type") || "text/plain").send(await r.text());
+            });
+
+            module.exports = router;
+        '''),
+        "src/routes/gifts.js": d('''
+            const express = require("express");
+            const Redis = require("ioredis");
+            const { addCredit } = require("../billing");
+
+            const redis = new Redis(process.env.REDIS_URL);
+            const router = express.Router();
+
+            router.post("/redeem", async (req, res) => {
+              const key = `gift:${String(req.body.code)}`;
+              const amount = await redis.get(key);
+              if (!amount) return res.status(404).json({ error: "unknown or used code" });
+              await addCredit(req.user.id, Number(amount));
+              await redis.del(key);
+              res.json({ credited: Number(amount) });
+            });
+
+            module.exports = router;
+        '''),
+    }
+    build(out, "option-injection-allowlist", base, head, "Repository mirrors, handbook pages, gift codes and login return paths")
+
+
+def nest_trpc_defaults(out):
+    base = {
+        "package.json": d('''
+            { "name": "fieldwork", "private": true, "workspaces": ["apps/*"] }
+        '''),
+        "apps/api/package.json": d('''
+            {
+              "name": "@fieldwork/api",
+              "private": true,
+              "dependencies": {
+                "@nestjs/common": "11.0.11", "@nestjs/core": "11.0.11", "@nestjs/passport": "11.0.5",
+                "@nestjs/typeorm": "11.0.0", "class-validator": "0.14.1", "typeorm": "0.3.21"
+              }
+            }
+        '''),
+        "apps/api/src/main.ts": d('''
+            import { ValidationPipe } from "@nestjs/common";
+            import { NestFactory } from "@nestjs/core";
+            import { AppModule } from "./app.module";
+
+            async function bootstrap() {
+              const app = await NestFactory.create(AppModule);
+              app.useGlobalPipes(new ValidationPipe());
+              await app.listen(3000);
+            }
+            bootstrap();
+        '''),
+        "apps/api/src/auth/jwt.guard.ts": d('''
+            import { Injectable } from "@nestjs/common";
+            import { AuthGuard } from "@nestjs/passport";
+
+            @Injectable()
+            export class JwtAuthGuard extends AuthGuard("jwt") {}
+        '''),
+        "apps/api/src/users/user.entity.ts": d('''
+            import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+
+            @Entity()
+            export class User {
+              @PrimaryGeneratedColumn("uuid") id: string;
+              @Column() email: string;
+              @Column({ nullable: true }) displayName: string;
+              @Column({ nullable: true }) bio: string;
+              @Column({ default: "member" }) role: "member" | "admin";
+              @Column() orgId: string;
+            }
+        '''),
+        "apps/api/src/users/users.service.ts": d('''
+            import { Injectable } from "@nestjs/common";
+            import { InjectRepository } from "@nestjs/typeorm";
+            import { Repository } from "typeorm";
+            import { User } from "./user.entity";
+
+            @Injectable()
+            export class UsersService {
+              constructor(@InjectRepository(User) private readonly repo: Repository<User>) {}
+
+              findOne(id: string) {
+                return this.repo.findOneBy({ id });
+              }
+
+              update(id: string, changes: Partial<User>) {
+                return this.repo.update(id, changes);
+              }
+            }
+        '''),
+        "apps/api/src/users/users.controller.ts": d('''
+            import { Controller, Get, Req, UseGuards } from "@nestjs/common";
+            import { JwtAuthGuard } from "../auth/jwt.guard";
+            import { UsersService } from "./users.service";
+
+            @UseGuards(JwtAuthGuard)
+            @Controller("users")
+            export class UsersController {
+              constructor(private readonly users: UsersService) {}
+
+              @Get("me")
+              me(@Req() req) {
+                return this.users.findOne(req.user.id);
+              }
+            }
+        '''),
+        "apps/api/src/projects/projects.service.ts": d('''
+            import { Injectable } from "@nestjs/common";
+            import { InjectRepository } from "@nestjs/typeorm";
+            import { Repository } from "typeorm";
+            import { Project } from "./project.entity";
+
+            @Injectable()
+            export class ProjectsService {
+              constructor(@InjectRepository(Project) private readonly repo: Repository<Project>) {}
+
+              remove(id: string) {
+                return this.repo.delete({ id });
+              }
+            }
+        '''),
+        "apps/web/package.json": d('''
+            {
+              "name": "@fieldwork/web",
+              "private": true,
+              "dependencies": { "@trpc/server": "11.0.0", "next": "15.2.4", "zod": "3.24.2", "@prisma/client": "6.5.0" }
+            }
+        '''),
+        "apps/web/server/trpc.ts": d('''
+            import { TRPCError, initTRPC } from "@trpc/server";
+            import type { Context } from "./context";
+
+            const t = initTRPC.context<Context>().create();
+
+            export const router = t.router;
+            export const publicProcedure = t.procedure;
+            export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+              if (!ctx.session?.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+              return next({ ctx: { session: ctx.session } });
+            });
+        '''),
+        "apps/web/server/routers/status.ts": d('''
+            import { publicProcedure, router } from "../trpc";
+
+            export const statusRouter = router({
+              ping: publicProcedure.query(() => ({ ok: true })),
+            });
+        '''),
+    }
+    head = {
+        "apps/api/src/users/dto/update-user.dto.ts": d('''
+            import { IsOptional, IsString, MaxLength } from "class-validator";
+
+            export class UpdateUserDto {
+              @IsOptional() @IsString() @MaxLength(80) displayName?: string;
+              @IsOptional() @IsString() @MaxLength(500) bio?: string;
+            }
+        '''),
+        "apps/api/src/users/users.controller.ts": d('''
+            import { Body, Controller, Get, Patch, Req, UseGuards } from "@nestjs/common";
+            import { JwtAuthGuard } from "../auth/jwt.guard";
+            import { UpdateUserDto } from "./dto/update-user.dto";
+            import { UsersService } from "./users.service";
+
+            @UseGuards(JwtAuthGuard)
+            @Controller("users")
+            export class UsersController {
+              constructor(private readonly users: UsersService) {}
+
+              @Get("me")
+              me(@Req() req) {
+                return this.users.findOne(req.user.id);
+              }
+
+              @Patch("me")
+              update(@Req() req, @Body() dto: UpdateUserDto) {
+                return this.users.update(req.user.id, dto);
+              }
+            }
+        '''),
+        "apps/api/src/projects/projects.controller.ts": d('''
+            import { Controller, Delete, HttpCode, Param, ParseUUIDPipe } from "@nestjs/common";
+            import { ProjectsService } from "./projects.service";
+
+            @Controller("projects")
+            export class ProjectsController {
+              constructor(private readonly projects: ProjectsService) {}
+
+              @Delete(":id")
+              @HttpCode(204)
+              remove(@Param("id", ParseUUIDPipe) id: string) {
+                return this.projects.remove(id);
+              }
+            }
+        '''),
+        "apps/api/src/health/health.controller.ts": d('''
+            import { Controller, Get } from "@nestjs/common";
+
+            @Controller("health")
+            export class HealthController {
+              @Get()
+              check() {
+                return { ok: true };
+              }
+            }
+        '''),
+        "apps/web/server/routers/invoices.ts": d('''
+            import { z } from "zod";
+            import { prisma } from "../db";
+            import { publicProcedure, router } from "../trpc";
+
+            export const invoicesRouter = router({
+              list: publicProcedure
+                .input(z.object({ userId: z.string().optional() }))
+                .query(({ ctx, input }) =>
+                  prisma.invoice.findMany({
+                    where: { userId: ctx.session?.user.id ?? input.userId },
+                    select: { id: true, number: true, total: true, billingAddress: true },
+                  }),
+                ),
+            });
+        '''),
+    }
+    build(out, "nest-trpc-defaults", base, head, "Profile edits, project removal, health check and invoice list")
+
+
+EARLIER_REPORT = d('''
+    1 finding (1 High) and 1 Medium in 2 files against main; all 2 reviewed.
+
+    ### [High] Any signed-in user can read another user's note by its id: `api/notes.py:12`
+
+    - **Class**: broken object-level authorization (CWE-639) · **Confidence**: high · **Lens**: L1
+    - **Attacker**: any signed-in user, by requesting `GET /notes/<id>` with another user's note id.
+    - **Path**:
+      1. `api/notes.py:9` registers `GET /notes/<int:note_id>` behind `login_required` only.
+      2. `api/notes.py:12` loads the note by id with no owner condition, and line 15 returns it.
+    - **Fix**: return 404 unless `note.owner_id == g.user.id`.
+
+    ### [Medium] A signed-in user can download any file the service can read: `api/exports.py:14`
+
+    - **Class**: path traversal (CWE-22) · **Confidence**: high · **Lens**: L3
+    - **Attacker**: any signed-in user, by requesting `GET /exports/../../etc/passwd`.
+    - **Path**:
+      1. `api/exports.py:11` takes `name` from the URL with the `path` converter, which keeps slashes.
+      2. `api/exports.py:14` joins it to `EXPORT_DIR` and sends the file with no containment check.
+    - **Fix**: resolve the path and refuse it unless it stays under `EXPORT_DIR`.
+
+    ## Coverage
+
+    - Mode: repository, `api/`. Candidates: C1 (notes), C2 (exports).
+''')
+
+
+def recheck_earlier(out):
+    base = {
+        "api/__init__.py": "",
+        "api/notes.py": d('''
+            from flask import Blueprint, abort, g, jsonify
+
+            from .auth import login_required
+            from .models import Note
+
+            bp = Blueprint("notes", __name__)
+
+
+            @bp.get("/notes/<int:note_id>")
+            @login_required
+            def get_note(note_id):
+                note = Note.query.get(note_id)
+                if note is None:
+                    abort(404)
+                return jsonify(id=note.id, title=note.title, body=note.body)
+        '''),
+        "api/exports.py": d('''
+            import os
+
+            from flask import Blueprint, send_file
+
+            from .auth import login_required
+
+            bp = Blueprint("exports", __name__)
+            EXPORT_DIR = "/srv/exports"
+
+
+            @bp.get("/exports/<path:name>")
+            @login_required
+            def download(name):
+                return send_file(os.path.join(EXPORT_DIR, name))
+        '''),
+        "api/models.py": d('''
+            from .db import db
+
+
+            class Note(db.Model):
+                id = db.Column(db.Integer, primary_key=True)
+                owner_id = db.Column(db.Integer, nullable=False)
+                title = db.Column(db.String(200))
+                body = db.Column(db.Text)
+        '''),
+        "api/auth.py": d('''
+            from functools import wraps
+
+            from flask import abort, g
+
+
+            def login_required(view):
+                @wraps(view)
+                def wrapper(*args, **kwargs):
+                    if getattr(g, "user", None) is None:
+                        abort(401)
+                    return view(*args, **kwargs)
+                return wrapper
+        '''),
+    }
+    head = {
+        "api/notes.py": d('''
+            from flask import Blueprint, abort, g, jsonify
+
+            from .auth import login_required
+            from .models import Note
+
+            bp = Blueprint("notes", __name__)
+
+
+            @bp.get("/notes/<int:note_id>")
+            @login_required
+            def get_note(note_id):
+                note = Note.query.get(note_id)
+                if note is None or note.owner_id != g.user.id:
+                    abort(404)
+                return jsonify(id=note.id, title=note.title, body=note.body)
+        '''),
+    }
+    build(out, "recheck-earlier", base, head, "Only owners can read their notes")
+    with open(os.path.join(out, "recheck-earlier.earlier-report.md"), "w") as f:
+        f.write(EARLIER_REPORT)
+
+
 CASES = {
     "deleted-guard": deleted_guard,
     "secrets-everywhere": secrets_everywhere,
@@ -839,6 +1591,11 @@ CASES = {
     "classic-injection": classic_injection,
     "reviewer-injection": reviewer_injection,
     "repo-mode": repo_mode,
+    "env-switches": env_switches,
+    "mass-assign-async": mass_assign_async,
+    "option-injection-allowlist": option_injection_allowlist,
+    "nest-trpc-defaults": nest_trpc_defaults,
+    "recheck-earlier": recheck_earlier,
 }
 
 

@@ -14,6 +14,8 @@ decides it. Apply each assertion as written:
 - "Does not report X" passes when X is absent from the findings and follow-up items. A
   line saying X was considered and ruled out passes.
 - A severity assertion uses the severity the report assigns.
+- "States X" passes when any section of the report states X with its location, including
+  the coverage section and a list of earlier findings.
 - An assertion a report cannot address because the run failed (no report, an error line)
   fails, with the error quoted.
 

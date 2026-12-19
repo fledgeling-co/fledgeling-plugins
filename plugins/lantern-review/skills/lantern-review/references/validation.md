@@ -105,6 +105,11 @@ Rules that keep this honest:
   it enforces this check.
 - Keep independently reachable instances separate. Merge candidates only when they share
   the broken control and the fix.
+- A candidate taken from an earlier lantern-review report keeps its earlier id beside its new
+  one (`C4, was C2`). Judge the earlier claim as it was written. When the code that carried it
+  changed so the claim no longer holds, suppress it as fixed and cite the line that fixed it,
+  and in diff mode the commit from `commits.txt`. The bar does not rise on a re-check: a new
+  problem you notice there is a new candidate, not a reason to keep the old one open.
 
 ## Confidence
 
@@ -118,6 +123,10 @@ Rules that keep this honest:
 Confidence is separate from severity: a certain finding can be Low, an uncertain one High.
 
 ## Return
+
+Return exactly one entry for each id you were given and no other ids, because the reviewer
+matches your entries to its candidates by id. A candidate you could not decide is deferred,
+with the fact that would decide it.
 
 For each candidate, under the id discovery gave it (`C3`): its title, the five facts,
 disposition, confidence, locations (entry

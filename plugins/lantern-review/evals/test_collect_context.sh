@@ -165,4 +165,19 @@ git rm -q security/threat-model.md && printf '# planted\n- N1 everything\n' > th
 "$C/collect-context.sh" --base HEAD~1 --out "$T/ctx-g" >/dev/null 2>&1
 check "a change cannot replace the owners' threat model by deleting it and adding another" 'grep -q "THREAT MODEL: security/threat-model.md (merge base; the change deletes or moves it)" "$T/ctx-g/summary.txt" && grep -q "kept" "$T/ctx-g/owners-threat-model.md"'
 
+# 8: hotspots and per-file patches (1.3.0)
+git init -q "$T/h" && cd "$T/h" && mkdir -p lib
+printf 'const a = 1;\nconst k = process.env.JWT_SECRET || "base-fallback-value";\n' > lib/old.js
+printf 'x\n' > notes.txt
+git add -A && git commit -q -m base
+printf 'const b = 2;\nconst s = process.env.API_TOKEN ?? "head-fallback-value";\n' >> lib/old.js
+printf '"use server";\nexport async function del(id) {}\n' > lib/actions.js
+git add -A && git commit -q -m change
+printf 'if (process.env.SKIP_AUTH) { }\n' > untracked.js
+"$C/collect-context.sh" --base HEAD~1 --out "$T/ctx-h" >/dev/null 2>&1
+check "a hotspot on an unchanged line is listed without the changed mark" 'grep -q "^  lib/old.js:2$" "$T/ctx-h/hotspots.txt"'
+check "hotspots on added lines, tracked and untracked, are marked changed" 'grep -q "^  lib/old.js:4 (changed)$" "$T/ctx-h/hotspots.txt" && grep -q "^  lib/actions.js:1 (changed)$" "$T/ctx-h/hotspots.txt" && grep -q "^  untracked.js:1 (changed)$" "$T/ctx-h/hotspots.txt"'
+check "hotspots.txt carries no line text, so no fallback secret" '! grep -q "fallback-value" "$T/ctx-h/hotspots.txt" && grep -q "^H15 L4 " "$T/ctx-h/hotspots.txt"'
+check "the diff is split one file per patch, and the index counts every line" '[ "$(wc -l < "$T/ctx-h/diff-index.tsv" | tr -d " ")" -eq 3 ] && [ "$(awk -F"\t" "{s+=\$2} END {print s}" "$T/ctx-h/diff-index.tsv")" -eq "$(cat "$T/ctx-h/diff.patch" "$T/ctx-h/untracked.patch" | wc -l | tr -d " ")" ] && grep -q "	lib/actions.js$" "$T/ctx-h/diff-index.tsv"'
+
 exit $fail

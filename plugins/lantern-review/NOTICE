@@ -62,3 +62,30 @@ MIT License, Copyright (c) 2025-2026 Cloudflare, Inc. The adapted parts are:
 
 Changes: the text was rewritten for lantern-review's read-only review, its lenses and its
 report, without Cloudflare's planner, merge scripts, packets, gate or benchmark harness.
+
+Version 1.3.0 adapts material from Vercel's deepsec
+(https://github.com/vercel-labs/deepsec, commit 631c499), licensed under the Apache
+License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Its NOTICE reads:
+
+  deepsec
+  Copyright 2026 Vercel, Inc. and contributors
+
+  This product includes software developed at Vercel, Inc.
+  (https://vercel.com/).
+
+The adapted parts are:
+
+  skills/lantern-review/references/hotspots.md (the patterns) from the precise-tier
+      matchers in packages/scanner/src/matchers/
+  skills/lantern-review/references/lenses.md (the 1.3.0 additions to L1 to L4, L6, L9
+      and L11) from those matchers and packages/processor/src/prompt/slug-notes.ts
+  skills/lantern-review/references/framework-defaults.md (the sections from NestJS to
+      AWS Lambda) from packages/processor/src/prompt/highlights.ts
+
+Changes: the patterns were rewritten as POSIX extended regular expressions that report a
+line number and no text, and the notes were rewritten for lantern-review's lenses and
+checked against each framework's documentation.
+
+Version 1.3.0 also draws ideas, without adapting text, from xAI's grok-build
+(https://github.com/xai-org/grok-build, commit 2bdd1d6, Apache-2.0) and from the
+@grok/agent-sdk 0.8.4 package; evidence.md names each one.
