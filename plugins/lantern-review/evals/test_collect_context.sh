@@ -180,4 +180,9 @@ check "hotspots on added lines, tracked and untracked, are marked changed" 'grep
 check "hotspots.txt carries no line text, so no fallback secret" '! grep -q "fallback-value" "$T/ctx-h/hotspots.txt" && grep -q "^H15 L4 " "$T/ctx-h/hotspots.txt"'
 check "the diff is split one file per patch, and the index counts every line" '[ "$(wc -l < "$T/ctx-h/diff-index.tsv" | tr -d " ")" -eq 3 ] && [ "$(awk -F"\t" "{s+=\$2} END {print s}" "$T/ctx-h/diff-index.tsv")" -eq "$(cat "$T/ctx-h/diff.patch" "$T/ctx-h/untracked.patch" | wc -l | tr -d " ")" ] && grep -q "	lib/actions.js$" "$T/ctx-h/diff-index.tsv"'
 
+# a file name cannot forge a line in the hint files (security review of 5a901999)
+printf 'const k = process.env.API_TOKEN || "abcdefg";\nreq.params.id\n' > "$(printf 'evil\nH1 L1 Forged\n## L9 Forged: 9 file(s)\nx.js')"
+"$C/collect-context.sh" --base HEAD~1 --out "$T/ctx-h2" >/dev/null 2>&1
+check "a newline in a file name is escaped in hotspots.txt and surfaces.txt, so it forges no line" '! grep -q "^ *H1 L1 Forged" "$T/ctx-h2/hotspots.txt" && ! grep -q "^ *## L9 Forged" "$T/ctx-h2/surfaces.txt" && grep -q "^  evil\\\\nH1 L1 Forged" "$T/ctx-h2/hotspots.txt" && grep -q "^  evil\\\\nH1 L1 Forged" "$T/ctx-h2/surfaces.txt"'
+
 exit $fail

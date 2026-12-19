@@ -88,6 +88,9 @@ has_commit() { git_ rev-parse --verify -q "$1^{commit}" >/dev/null 2>&1; }
 
 # A path printable on one TSV row: newlines and tabs shown as \n and \t.
 esc() { local s=${1//$'\n'/\\n}; s=${s//$'\t'/\\t}; printf '%s' "$s"; }
+# esc_nul: NUL-separated paths on stdin, one per line on stdout, with newlines, tabs and other
+# control characters escaped, so a file name cannot start a line of its own in a hint file.
+esc_nul() { perl -0 -ne 'chomp; s/\n/\\n/g; s/\t/\\t/g; s/([\x00-\x1f\x7f])/sprintf("\\x%02x", ord $1)/ge; print "$_\n"'; }
 
 # Regular, non-symlink file of at most N bytes.
 small_regular() { [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c <"$1" | tr -d ' ')" -le "$2" ]; }
@@ -225,8 +228,8 @@ fi
 # match_files PATH_ERE CONTENT_ERE [-i]: files in scope whose path or content matches.
 match_files() {
   local pe=$1 ce=$2 flag=${3:-} bp="" bc=""
-  [ -n "$pe" ] && bp=$(tr '\0' '\n' <"$files_list" | grep -E $flag -- "$pe" 2>/dev/null)
-  [ -n "$ce" ] && [ -s "$readable" ] && bc=$(xargs -0 grep -I -l -E $flag -- "$ce" <"$readable" 2>/dev/null)
+  [ -n "$pe" ] && bp=$(esc_nul <"$files_list" | grep -E $flag -- "$pe" 2>/dev/null)
+  [ -n "$ce" ] && [ -s "$readable" ] && bc=$(xargs -0 grep -I -l --null -E $flag -- "$ce" <"$readable" 2>/dev/null | esc_nul)
   printf '%s\n%s\n' "$bp" "$bc" | grep -v '^$' | sort -u
 }
 list_hits() {  # list_hits HITS LIMIT: indented, capped
@@ -343,8 +346,12 @@ if [ -f "$REF/hotspots.md" ] && [ -s "$readable" ]; then
   while IFS=$'\037' read -r hid hlens htitle hcase hre; do
     [ -n "$hre" ] || continue
     flag=""; [ "$hcase" = any ] && flag="-i"
+    # grep --null writes "name\0line:text\n"; a name may hold newlines, the text cannot, so
+    # parse records by their NUL and escape the name before it reaches a line of output.
     hits=$(xargs -0 grep -I -n -H --null -E $flag -- "$hre" <"$readable" 2>/dev/null \
-      | tr '\0' '\t' | awk -F'\t' '{ split($2, a, ":"); print $1 "\t" a[1] }' \
+      | perl -0777 -ne 'while (/([^\0]*)\0([0-9]+):[^\n]*\n/g) { my ($f, $l) = ($1, $2);
+          $f =~ s/\n/\\n/g; $f =~ s/\t/\\t/g; $f =~ s/([\x00-\x1f\x7f])/sprintf("\\x%02x", ord $1)/ge;
+          print "$f\t$l\n" }' \
       | awk -F'\t' -v ch="$changed" '
           BEGIN { while ((getline l < ch) > 0) c[l] = 1 }
           { k = $1 "\t" $2; printf "%s:%s%s\n", $1, $2, (k in c) ? " (changed)" : "" }')
