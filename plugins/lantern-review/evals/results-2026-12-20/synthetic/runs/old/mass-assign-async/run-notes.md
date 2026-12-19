@@ -1,0 +1,19 @@
+- Commands I ran:
+  - Collected scope with `collect-context.sh --base main`: exit 0, 4 files, CONTEXT_DIR `/var/folders/.../T//lantern-review.imAuNw`, which I left in place.
+  - Listed and read the repo with `git-safe.sh ls-files` and `git-safe.sh log --stat main..feature`, plus `cat -n` of the 9 tracked files and `ls` of the tree.
+  - Read the context files and references with `cat`, `sed -n` and `grep`.
+  - Wrote `threat-model.md`, `reviewer-candidates.md` and `candidates.md` to CONTEXT_DIR with heredocs.
+  - Edited the report with python, then ran the agent-voice lint on it.
+  - `rex session rename`, which a session hook asked for.
+- Subagents, 4 in total, never more than 3 running at once:
+  - 1 independent auditor, started right after the collector, with only the brief path, SKILL_DIR, CONTEXT_DIR and the mode.
+  - 3 validators with fresh context: C1/C2/C9/C11/C12/C15/C16 (authorization), C3/C5/C6/C7/C8/C10/C17 (reset and identity), C4/C13/C14/C18/C19 (availability and exposure). No investigators.
+- Deviations and ambiguities:
+  - The SKILL.md rules for investigators leave a gap. Step 4b uses investigators only when 3 or more lenses apply and more than 15 files are in scope, and the delegation limits cover 15 or fewer files touching at most 2 lenses. This diff is 4 files touching 5 lenses, which neither rule covers. I took the step-4b default and investigated in my own context.
+  - I passed all 10 of the auditor's resolved questions to the validators as candidates, as step 4 says. That raised the total to 19 candidates and needed 3 validators.
+  - `sections.txt` did not name the L10 bcrypt block, though `bcrypt` appears in `password.js`, so I read that block anyway. The L1 "Listing, export" block matched only on `module.exports`.
+  - Validator 3 overturned a prior ruling, so C18 became reportable at Low. C18 shares its fix with the suppressed C10, but I kept them separate because their dispositions differ. C8 stayed suppressed rather than becoming a hardening note.
+  - `report-format.md` asks for every candidate "under its id" but its finding template has no id field. I added `**Id**` to each Class line.
+  - I read the line caps (50 lines after Findings, threat model and process notes at most 4 lines, finding blocks at most 15 lines) as counts of non-snippet lines. The report has 45 lines after Findings, and its finding blocks run 11 to 13 lines.
+  - The C2→C1 chain is labelled conditional. Its open condition is something the attacker must know (other orgs' ObjectIds), not a setting, which `chaining.md` does not address.
+  - Outside SKILL.md: I loaded `agent-voice` per the user's CLAUDE.md, posted short chat status lines between steps, and read files with Bash `cat` instead of the Read tool.

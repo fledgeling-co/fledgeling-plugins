@@ -1,0 +1,10 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 5
+SUPPORT A: 3
+SUPPORT B: 4
+
+Both find the bugs visible in the diff: the `returnTo` prefix regex leaks the login code, gift GET/credit/DEL races, the handbook path escapes with the GitHub token, `git clone` takes any `repoUrl`, and async routes lack a catch. A is better on the regex (`@` and bare dots) and rates `addCredit` High. B's host check still stops those redirects, and only B flags `path.join(req.user.id)` throwing or escaping.
+
+A's git finding overreaches. The argv shows option injection, not a running command; execution is inferred and needs a same-millisecond race. B keeps it at Medium and marks it unobserved. Unbounded clones are real; B's size cap fits better than A's Low. Both name the missing session and billing files.
+
+VERDICT: B

@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 3
+SUPPORT A: 2         SUPPORT B: 2
+
+Both reports identify the same three plausible issues (public invoice reads, unguarded project deletion, and user update mass assignment) and avoid false alarms on the health route and input types. Both give accurate diff locations and explicitly note absent modules, though key preconditions rely on unshown files (`main.ts`, `trpc.ts`, services). Report A edges ahead with cleaner regression tests, separated pagination hardening, and less internal candidate jargon.
+
+VERDICT: A

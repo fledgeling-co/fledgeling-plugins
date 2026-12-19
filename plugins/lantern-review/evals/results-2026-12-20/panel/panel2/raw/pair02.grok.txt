@@ -1,0 +1,6 @@
+ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 3
+
+Both reports catch the defects visible in the diff: `invoices.list` on `publicProcedure`, where a missing session and optional `userId` leave `findMany` unfiltered and return billing addresses; `DELETE /projects/:id` with no guard, passing only the id; and `PATCH /users/me` sending the whole body onward while the DTO allows only `displayName` and `bio`. Persistence of `role` and `orgId` is asserted from files outside the diff, with caveats in both. A splits off the remaining cross-tenant delete and notes an `orgId` filter is useless while mass assignment can set `orgId`. B's "no chain" claim is wrong. A's low mostly repeats the invoice read. Fixes and tests are concrete in both; A is stricter about inferred steps and missing files.
+
+VERDICT: A

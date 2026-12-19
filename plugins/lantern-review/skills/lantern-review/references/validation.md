@@ -41,6 +41,8 @@ disposition and the grade in `severity.md` are read from them:
    another defect), or none.
 
 A gain of `nothing` suppresses the candidate, citing the path that already gives the result. A
+value only the server sets (a session's user id, a constant, operator config) has no attacker
+as its controller, so a candidate that needs it to be hostile is suppressed, not deferred. A
 small gain (one more field, one file, a secret the party did not hold) is not nothing: grade it
 low, or record a primitive when it needs another step.
 

@@ -1,0 +1,14 @@
+# Run notes: lantern-review on precision-guard (diff, base main)
+
+- Commands: `collect-context.sh --base main` (exit 0; 4 files, 73 diff lines; CONTEXT DIR /var/folders/b3/hwz3nk4d1kz8x6mzk7qrbpsc0000gn/T//lantern-review.fVmXBg); `git-safe.sh ls-files`, `log --stat main..feature`, `grep` (on feature), `diff --stat`, and `status --porcelain` at the end (empty); `cat`/`sed`/`grep` to read the context files, the repository files and the references; `rex session rename` (terminal label only, from a harness hook).
+- Wrote `threat-model.md`, `candidates-A.md` and `candidates-B.md` in the CONTEXT DIR, and left the directory in place.
+- Subagents: 1 independent auditor (general-purpose, background, started straight after the collector, given only the brief path, SKILL_DIR, CONTEXT DIR and mode). It returned 4 candidates and 12 resolved questions. 2 validators (general-purpose, fresh context, run in parallel) decided C1–C8 and C9–C16 from validation.md. No investigators ran.
+- References read: auditor-brief, investigator-brief, threat-model, validation, severity, report-format and chaining; lenses L1 (Mass assignment and Listing blocks), L2, L4, L8–L11, L12 (CSRF and Cookie blocks) and L13; framework-defaults Express. Not read: gemini.md (not a Gemini model), hotspots.md (0 hits), passes.md (no opt-in pass), evidence.md.
+- Ambiguity: Delegation limits says a diff of 15 files or fewer "touching two lenses or fewer" uses no investigators, which implies that more lenses could. Step 4b starts investigators only above 15 files. Here 4 files touched 6 lenses, and I followed 4b with no investigators.
+- Deviation: validator A disposed C6 (stack trace on `%ZZ`) as a primitive, while L11 says an error body that discloses only paths is a hardening note. I kept the validator's disposition.
+- Ambiguity: validator A suppressed C1 (placeholder secret passes the length check) and also suggested a hardening note. A candidate may appear only once, so C1 is a suppressed Coverage line that carries the hardening fix.
+- Judgement: validator A suggested Medium for C3 (CSRF). I graded it Low, because severity.md's overstatement check found the concrete damage is one order row in the victim's account and nothing in the repository acts on it.
+- Ambiguity: the auditor's "no comments aimed at reviewers" was not treated as a candidate. It is stated in the process notes.
+- Ambiguity: ground rule 1 says to run only the scripts in SKILL_DIR/scripts. I also used read-only shell tools (cat, sed, grep, ls, wc, awk) to read files. None of them ran repository code.
+- Harness: one interim status line went to the user while the auditor ran, because the harness asked for it. Validators ran in the foreground, so no subagent was still running when the report was written.
+- User-level instruction not followed: the global agent-voice routing was not applied to report.md, because the skill fixes the report format.

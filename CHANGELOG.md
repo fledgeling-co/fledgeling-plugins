@@ -4,6 +4,12 @@ Notable changes to the plugins in this marketplace. Newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); each plugin carries its own version in its `plugin.json`, and this file records what moved and why.
 
+## 2026-12-20
+
+### lantern-review 1.3.0: deepsec's patterns, fifteen more frameworks and re-checks
+
+Adapts Vercel's deepsec (Apache-2.0): 23 hotspot patterns the collector lists by file and line without copying the line, new checks in seven lenses (development and flag switches, mass assignment, unawaited checks, query operators, argument injection, credentialed URL paths, literal secret fallbacks), and fifteen framework sections from NestJS to AWS Lambda, fact-checked against each framework's docs. It also re-checks an earlier report, matches every validator's answers to its candidates, reads large diffs file by file, and fixes a collector bug where a file name with newlines could forge lines in the reviewer's hint files. On six new seeded repositories 1.2.0 and 1.3.0 both found every planted flaw; the blind judges preferred 1.3.0 on one pair and 1.2.0 on two, which still went to 1.2.0 after three rounds of rules because 1.3.0 adds speculative extras.
+
 ## 2026-12-19
 
 ### lantern-review 1.2.0: the decision panel's changes

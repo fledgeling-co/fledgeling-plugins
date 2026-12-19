@@ -1,0 +1,8 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 3         SUPPORT B: 4
+
+Both identify the same three configuration risks in authentication, invite signing and cron authorization. Both flag invite reuse and acknowledge that CSRF depends on cookie settings. Both provide precise locations, fixes and regression tests. B additionally tests that production rejects an explicitly enabled bypass and separates the orphaned-key question from confirmed findings.
+
+Both cite production settings and repository-wide checks the supplied diff cannot substantiate. B acknowledges that deployment wiring is unknown. A overstates the evidence for a Critical production exposure and introduces a speculative CVE warning based on package versions absent from the diff.
+
+VERDICT: B

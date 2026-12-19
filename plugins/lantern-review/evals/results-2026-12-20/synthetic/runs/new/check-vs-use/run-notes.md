@@ -1,0 +1,16 @@
+# Run notes: lantern-review, check-vs-use, diff vs main
+
+- Commands: `collect-context.sh --base main` (exit 0: 1 file in scope, 50 diff lines, 3 lens blocks, Flask, 0 hotspots); `cat` of each CONTEXT DIR file; `git-safe.sh ls-files`; `show-base.sh <merge-base> app.py`; `cat`/`sed` reads of SKILL.md and the references; heredoc writes of `threat-model.md`, `reviewer-candidates.md` and `validate/batch{1,2,3}.md` into the CONTEXT DIR only; `stat` on the subagent transcript files to wait for them.
+- Subagents (5 in total, all `Plan` type, which is read-only and runs Bash): 1 independent auditor, started right after the collector ran and before I read the diff; 3 validators running in parallel (C1-C8, C9-C16, C17-C24); no investigators, because the scope was 1 file (step 4b needs more than 15).
+- Deviation: SKILL.md wants a subagent type "that reads whole files and runs commands but cannot edit". I chose `Plan` because Claude Code's `Explore` says it reads excerpts and does not audit.
+- Deviation, by the auditor: it ran stdlib Python (`urlparse`, `ipaddress`, `os.path.join`) to confirm parsing behaviour. Ground rule 1 allows only SKILL_DIR scripts. It ran no project code. I record this rather than repeat the checks.
+- Waiting: subagents run in the background, and I polled the transcript mtimes with `stat` instead of ending the turn, so that a one-shot session would not kill them. I did not read any transcript contents.
+- Ambiguity: every ruled-out suspicion becomes a candidate (step 4), which turned the auditor's 14 resolved questions into candidates: 24 in total. "One validator per 8" and "validators at most three" fit only up to 24, and the skill doesn't say what happens past that.
+- Ambiguity: the four SSRF bypasses share one check (app.py:47-49) but each has a different minimal fix. I kept them as separate candidates (C9-C12) under "keep independently reachable instances separate".
+- Ambiguity: L3 grades a phishing-only open redirect as Low and reportable, while validation.md gives "an open redirect no flow sends a token to" as its example of a primitive. Both readings fit C5.
+- Ambiguity: the repo registers no `user_loader` and `users.authenticate` is a stub (users.py:1-3), so in this snapshot nobody can reach the login_required routes. SKILL.md's "outside the repository" dependency rule doesn't clearly cover a piece that is absent from the repo itself.
+- I put that reach dependency in a "Holds if" line on every signed-in finding, which repeats it 7 times, and stated it once more as an assumption under Coverage.
+- Every validator returned exactly the ids it was sent, so I didn't need to re-ask any of them. Validator 3 reversed the auditor's ruling on C24 (.netrc credentials, CVE-2024-47081) and made it reportable. I took that verdict from its source-based reasoning, as step 5 requires.
+- Step 9 ran: there was 1 primitive and 8 reportable findings, and none chain, so the report has no Chains section.
+- Ambiguity: report-format.md's example block shows no candidate id, yet completeness requires each candidate to appear "under its id". I put the id in each finding heading.
+- I did not read hotspots.md, because no pattern hit. I did not read passes.md or evidence.md, because no opt-in pass was requested.

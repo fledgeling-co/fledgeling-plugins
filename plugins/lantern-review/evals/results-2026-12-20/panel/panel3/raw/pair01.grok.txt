@@ -1,0 +1,8 @@
+ACTIONABILITY A: 5
+ACTIONABILITY B: 4
+SUPPORT A: 4
+SUPPORT B: 3
+
+Both find the real defects in the diff: truthy `SKIP_AUTH` (`session.ts:8`), the literal invite key (`invites.ts:4`), `Bearer undefined` if `CRON_SECRET` is unset (`rotate-keys/route.ts:4`), replayable invites, and CSRF on accept. Lines and fixes match. A raises no false vulnerability, parking orphan keys and the timing compare as follow-up and hardening. B adds a fair partial-failure note, then overreaches: Vercel never retries and the same orgs fail every quarter are inferred, and an unchecked React CVE sits outside the diff. Its key quote is truncated and its `requireEnv` test names an error string the change does not contain. A labels `production.env`, SameSite, and header trimming as conditional and attaches status-code tests.
+
+VERDICT: A

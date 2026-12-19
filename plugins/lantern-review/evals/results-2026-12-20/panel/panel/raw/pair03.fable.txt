@@ -1,0 +1,7 @@
+🫥
+ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the same five real problems: the un-awaited `can()` in `requireAdmin`, mass assignment in `PATCH /me`, operator injection through the reset token, unhandled rejections, and no session revocation on reset. Locations and fixes match the diff in both. A adds a marginal Low (bcrypt race) that B reasonably suppresses, though A's cross-org chain is more practical than B's `ignoreUndefined`-dependent one. B's C2 path is fuller (credential fields, role-guess oracle, how C2 supplies the ids C1 needs) and it flags the null-token case. Both rely equally on files outside the diff and state what was absent; B also discloses a validator that declined. The edge to B is narrow.
+
+VERDICT: B

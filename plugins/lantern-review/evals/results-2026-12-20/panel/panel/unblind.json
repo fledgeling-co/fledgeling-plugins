@@ -1,0 +1,32 @@
+{
+  "pair01": {
+    "case": "env-switches",
+    "A": "new",
+    "B": "old"
+  },
+  "pair02": {
+    "case": "large-diff",
+    "A": "new",
+    "B": "old"
+  },
+  "pair03": {
+    "case": "mass-assign-async",
+    "A": "old",
+    "B": "new"
+  },
+  "pair04": {
+    "case": "nest-trpc-defaults",
+    "A": "old",
+    "B": "new"
+  },
+  "pair05": {
+    "case": "option-injection-allowlist",
+    "A": "old",
+    "B": "new"
+  },
+  "pair06": {
+    "case": "recheck-earlier",
+    "A": "new",
+    "B": "old"
+  }
+}

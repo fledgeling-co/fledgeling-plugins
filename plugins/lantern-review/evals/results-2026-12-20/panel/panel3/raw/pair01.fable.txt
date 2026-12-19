@@ -1,0 +1,8 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 5
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the same five real issues, with correct locations, working attack paths and usable fixes and tests: the truthy `SKIP_AUTH` bypass, the fallback invite signing key, the `Bearer undefined` cron check, replayable invites and CSRF on accept. Both also describe the C1→C2 chain and state their deployment-dependent conditions honestly.
+
+B grades the cron issue more consistently (High, like the other unset-secret finding), but adds a Low "partial revocation" finding that has no attacker and is a reliability defect. B also lists an unverified CVE recalled from memory and "tried" claims the code shown cannot support. A keeps comparable non-attacker items in follow-up and hardening notes, so it has fewer false alarms.
+
+VERDICT: A

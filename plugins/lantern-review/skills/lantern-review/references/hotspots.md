@@ -59,7 +59,7 @@ Pattern: \$where|\$function|\$accumulator|mapReduce\(|\.(find|findOne|findOneAnd
 Check: a JSON body, or a query string parsed by `qs`, can turn a field into an object, so `{"$ne": null}` matches every document and `$where` or `$function` runs JavaScript in the database. Look for a cast to string, a schema that refuses objects, or `sanitizeFilter` (L2, query operators).
 
 ### H11 L2 Program run with arguments from a list
-Pattern: (execFile|execFileSync|spawn|spawnSync|execa|execaSync|subprocess\.(run|call|Popen|check_output|check_call)|exec\.Command(Context)?|Command::new|ProcessBuilder)\([^)]*['"](git|curl|wget|tar|ssh|scp|rsync|ffmpeg|ffprobe|convert|magick|gs|zip|unzip|7z|find|sendmail|psql|mysql|pg_dump|mongodump|openssl|wkhtmltopdf|soffice|libreoffice)['"]
+Pattern: (execFile|execFileSync|spawn|spawnSync|execa|execaSync|subprocess\.(run|call|Popen|check_output|check_call)|exec\.Command(Context)?|Command::new|ProcessBuilder)\([^)]*['"](git|curl|wget|tar|ssh|scp|rsync|ffmpeg|ffprobe|convert|magick|gs|zip|unzip|7z|find|sendmail|psql|mysql|pg_dump|mongodump|openssl|wkhtmltopdf|soffice|libreoffice)['"]|\([[:space:]]*['"](git|curl|wget|tar|ssh|scp|rsync|ffmpeg|convert|magick|unzip|7z|openssl)['"][[:space:]]*,[[:space:]]*\[
 Check: an argument list stops the shell, not the program. A value that starts with `-` becomes an option (`--upload-pack=`, `-oProxyCommand=`, `--output=`), and git also takes `ext::` URLs. Look for `--` before positional values and a check that no value can start with `-` (L2, argument injection).
 
 ### H12 L2 Code or objects loaded from data

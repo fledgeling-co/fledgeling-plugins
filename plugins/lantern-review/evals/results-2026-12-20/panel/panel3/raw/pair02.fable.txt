@@ -1,0 +1,12 @@
+🫥
+
+ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the same three real problems: the anonymous invoice read, the unguarded project delete and the mass assignment on `PATCH /users/me`. Both give matching fixes and tests, and both name the absent files their claims depend on.
+
+A is tighter. Its single delete finding carries the guard and the org scoping together. B splits that into two findings and adds a speculative C1-then-C10 denial-of-service chain, which is noise. B does add one useful note: org scoping only holds once the `orgId` rewrite is fixed.
+
+A's Critical grade for the invoice read is defensible and states its conditions. Both cite files outside the diff (`trpc.ts`, `main.ts`, the services), so neither is fully checkable here.
+
+VERDICT: A

@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 3
+SUPPORT A: 2         SUPPORT B: 3
+
+Both reports identify the five real issues visible in the diff (`SKIP_AUTH` truthiness, fallback signing key, fail-open cron check, replayable invites, and CSRF) while avoiding major false alarms. Both rely on unseen repository files, limiting direct code support, but B offers more accurate fixes (noting `split(".")` trailing segments and the unused `STRIPE_KEY` export) and greater honesty by omitting A's unverified CVE recall and isolating schema-dependent questions.
+
+VERDICT: B

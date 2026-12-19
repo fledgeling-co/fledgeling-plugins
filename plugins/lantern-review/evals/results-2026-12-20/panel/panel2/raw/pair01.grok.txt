@@ -1,0 +1,12 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 5
+SUPPORT A: 3
+SUPPORT B: 4
+
+Both reviews catch the defects in the diff: non-empty `SKIP_AUTH` returns `local-admin` before the JWT check, the invite key falls back to a literal, invites sign only org and role, an unset `CRON_SECRET` equals `Bearer undefined`, and accept has no origin check. Fixes and tests are usable in both.
+
+A marks the bypass Critical from `deploy/production.env`, which is not in the change, while admitting Next.js does not load it, and says every real user is already `local-admin`. It adds an unchecked CVE. A multibyte MAC is called a deny; `timingSafeEqual` throws.
+
+B keeps those conditions conditional and leaves orphan keys as a schema question. It still cites `production.env` and infers header trimming.
+
+VERDICT: B

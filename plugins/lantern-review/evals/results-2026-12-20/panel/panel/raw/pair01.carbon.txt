@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 3
+SUPPORT A: 2         SUPPORT B: 3
+
+Both reports identify the five real authentication, secret-handling, replay, and CSRF flaws without false alarms. Report B is slightly more accurate and actionable, noting equal-length buffer handling and flagging the unused secret export. Report B is also more honest about evidence boundaries, explicitly gating claims that rely on unshown configuration or schema files behind conditional checks and follow-up notes.
+
+VERDICT: B

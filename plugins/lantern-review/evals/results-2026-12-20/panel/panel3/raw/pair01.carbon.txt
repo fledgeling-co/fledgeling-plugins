@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 3
+SUPPORT A: 3         SUPPORT B: 2
+
+Both reports find the five real issues (auth bypass, fallback key, fail-open cron secret, replayable invites, CSRF). Report A avoids false alarms better, separating hygiene and open questions whereas B inflates cron loop reliability into a vulnerability. Both provide accurate locations and fixes, acknowledge runtime unknowns, and cite unshown repo files, though B adds an unverified CVE note.
+
+VERDICT: A

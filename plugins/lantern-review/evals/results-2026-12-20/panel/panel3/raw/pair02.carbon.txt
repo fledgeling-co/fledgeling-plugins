@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 2
+SUPPORT A: 3         SUPPORT B: 3
+
+Both reports identify the core authentication, authorization, and mass-assignment issues while suppressing false alarms like `/health`. Report A avoids B's low-value query-chaining entry and artificial split of `DELETE /projects/:id`, providing one complete, accurate fix per route. Both rely on unshown repository files and honestly state which absent modules limit certainty.
+
+VERDICT: A

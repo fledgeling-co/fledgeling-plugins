@@ -1,0 +1,10 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 5
+SUPPORT A: 3
+SUPPORT B: 4
+
+Both find the real bugs: invoice `list` on `publicProcedure` uses `session id ?? input.userId` and returns `billingAddress`; project delete has no guard and deletes by id; `PATCH /users/me` forwards a DTO the bare `ValidationPipe` does not whitelist. Health and injection are correctly dropped.
+
+A marks invoices Critical and treats cross-tenant delete as fact, though the router mount and project entity are absent, and its org filter is bypassable by the mass-assignment bug it reports separately. B keeps invoices High until mount and a null session are shown, splits anonymous delete from post-auth BOLA, and says the org check holds only after `role` and `orgId` are stripped. Locations, fixes, and tests are usable in both; B's grades match the evidence.
+
+VERDICT: B

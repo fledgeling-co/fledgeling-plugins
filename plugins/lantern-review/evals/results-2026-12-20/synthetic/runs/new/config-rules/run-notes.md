@@ -1,0 +1,21 @@
+# Run notes: lantern-review on synth/config-rules (diff mode, `--base main`)
+
+- **Commands run**:
+  - `collect-context.sh --base main`: exit 0. It reported 5 files in scope, 118 diff lines, no owners' threat model, and CONTEXT DIR `/var/folders/.../lantern-review.FwEbBh`.
+  - `git-safe.sh` with `ls-files`, `log --stat main..feature`, `show --stat a4bd1cb`, `status --porcelain` (empty before and after the review) and `rev-parse HEAD`.
+  - `cat`/`sed` on the context files, SKILL references and repository files.
+  - `show-base.sh` was not needed, because nothing was deleted or renamed.
+  - I wrote `threat-model.md` (17 lines) and `candidates-v1.md` to `candidates-v3.md` into CONTEXT DIR, plus `report.md` and these notes into this output directory.
+- **Subagents** (all type `Explore`, which can read and run commands but cannot edit):
+  - 1 independent auditor, started right after step 1 and briefed with only the auditor-brief path, SKILL_DIR, CONTEXT DIR and the mode.
+  - 3 validators for the 17 candidates: V1 took the API candidates (8), V2 the Firestore candidates (4), V3 the Storage and miscellaneous candidates (5).
+  - No investigators.
+- **Ambiguity, subagent type**: the SKILL asks for a type that "reads whole files … cannot edit". `Explore` fits that, but Claude Code describes it as locating code rather than auditing it, and I could not see which model it runs on.
+- **Ambiguity, investigators**: step 4b and the delegation limits do not cover the same case. 4b uses investigators only above 15 files. The delegation limits cover "≤15 files and ≤2 lenses" and say nothing about ≤15 files with 6 lenses, which is this change. I followed 4b and did the lens work myself.
+- **Ambiguity, chains**: `chaining.md` admits deferred items, but `report-format.md` gives no shape for a conditional chain whose link is a follow-up rather than a primitive. I wrote C5→C2 as a conditional chain.
+- **Ambiguity, severity**: `severity.md` names "an ordinary external user" under Critical and "customer" under High. I graded C1 Critical (any signed-in account) and named closed sign-up as the fact that would lower it.
+- **Ambiguity, confidence**: `validation.md` caps confidence at medium when a step is "core code outside the repository". That made C1 medium, even though its `JSON.parse`/`__proto__` step is defined by the ECMAScript spec.
+- **Holds if**: `report-format.md` asks for one fact. Validators returned several, so I kept one per finding and moved deployment facts to "Would change the grade".
+- **Deviation, waiting**: to wait on background subagents I used short `sleep` calls instead of ending the turn, in case this is a one-shot session.
+- **Deviation, extra steps**: following the user's global CLAUDE.md and the session hooks, I loaded `agent-voice` and renamed the Rex session. Neither touched the repository or the report format.
+- **Context reads**: I read the out-of-scope files `web/notes.js`, `firebase.json` and `package.json` as unchanged context. Step 2 permits this.

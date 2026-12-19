@@ -1,0 +1,13 @@
+# Run notes: lantern-review, large-diff, base main
+
+Commands: `collect-context.sh --base main` (2 files, 4,074 diff lines, CONTEXT DIR under /var/folders/.../lantern-review.hLkyBf); `git-safe.sh` for `ls-files`, `log`, `show --stat`, `ls-tree` and `log --all -- 'src/session*'`; `cat`/`sed` reads of the context files, `diffs/0001.patch` and `0002.patch`, the five tracked files and the references; a line-shape census of `src/gen/catalog_pb.js` (`sed | sort | uniq -c`, `awk` order check, `file`, `tr` non-printable count); a template regeneration compared with `cmp` (identical; scratch file written in CONTEXT DIR, then deleted). `show-base.sh` was not needed (no deletions or renames).
+
+Subagents (2, both `general-purpose`): one independent auditor, started right after the collector and before I read anything, given only auditor-brief.md, SKILL_DIR, CONTEXT DIR and mode; one validator with fresh context for C1-C7 (7 candidates, so one validator), which returned all 7 ids. No investigators: 2 files in scope, so the step 4b threshold (more than 15 files) was not met and L1, L9 and L11 were investigated in my own context.
+
+Deviations and ambiguities:
+- No read-only subagent type that reads whole files was offered (Explore reads excerpts), so both roles ran as `general-purpose`, which can edit; their briefs restricted them to read-only.
+- I counted `src/gen/catalog_pb.js` as reviewed on the census plus byte-for-byte regeneration rather than reading 4,053 lines in a viewer. SKILL.md says a file only searched with grep is not reviewed but does not say whether a full-content census counts.
+- The validator suppressed C2 because the unchanged sibling `GET /orders/:id` already gives the same crash. validation.md's "already can" means paths the design gives, and a pre-existing defect is not obviously one. I kept its disposition and placed C2 under "Outside this change", one of the allowed single homes, so the pre-existing weakness stays visible.
+- With C1 reportable and C6 deferred, the chaining threshold was met. I read chaining.md and reported no chain: `requireUser` is absent from the repository, so no handoff can be checked in code, and the C1 fix also closes the anonymous route.
+- In the finding's first field line I added `Id: C1`, which report-format.md does not list, so the candidate accounting can be checked.
+- Outside SKILL.md: under the user's global instructions I ran `rex session rename`, loaded agent-voice, and ran its lint on report.md (hard checks clean; the format-driven bullet advisories were left as they are). The CONTEXT DIR was left in place because SKILL.md gives no cleanup step.

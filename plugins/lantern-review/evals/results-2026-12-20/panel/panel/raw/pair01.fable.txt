@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 5
+
+Both reports find the same five real issues: the `SKIP_AUTH` truthiness bypass, the hard-coded invite key fallback, `Bearer undefined` on the cron route, replayable invites and CSRF on accept. Each claim checks out against the diff, and neither raises a false alarm. A's fixes go further, adding key rotation, a membership review and atomic invite consumption. B is better calibrated: it rates the bypass High, not Critical, because `deploy/production.env` reaching the runtime is unshown, and it states a "Holds if" condition per finding. B also surfaces the multibyte-MAC 500, the stray `STRIPE_KEY` export and an orphaned-key follow-up, which A suppresses or omits. Both are honest about coverage, and the margin is narrow.
+
+VERDICT: B

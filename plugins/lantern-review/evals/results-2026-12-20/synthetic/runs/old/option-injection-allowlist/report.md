@@ -1,0 +1,172 @@
+7 findings (3 High, 3 Medium, 1 Low) and 2 needing follow-up in 4 changed files against main; all 4 reviewed.
+
+## Findings
+
+### [High] An outsider who gets a user to sign in through a crafted link receives that user's login code: `src/routes/login.js:5`
+
+- **ID**: C4 · **Class**: open redirect leaking a credential (CWE-601) · **Confidence**: medium · **Lens**: L3, L12
+- **Attacker**: anyone on the internet, with no account. The victim signs in on the real login page through a link that carries `returnTo=https://app.example.com.evil.net/`.
+- **Path**:
+  1. `src/app.js:6` mounts `/login` before `requireUser`.
+  2. `src/routes/login.js:10` accepts `returnTo` whenever the regex on line 5 matches its start.
+  3. `src/routes/login.js:11` redirects to `returnTo + "?code=" + issueLoginCode(user)`, and the browser delivers the code to the attacker's host.
+- **Root cause**: keeping the login code on `https://app.example.com` needs an origin comparison. The regex is a prefix match with unescaped dots and no host boundary, so `https://app.example.com.evil.net/`, `https://app.example.com@evil.net/` and `https://app-example.com/` all pass. Before this change the target was fixed; the removed line was `res.redirect(303, "https://app.example.com/welcome?code=" + (await issueLoginCode(user)));`.
+- **Evidence**: `src/routes/login.js:5`, `:10-11`
+  ```js
+  const ALLOWED_RETURN = /^https:\/\/app.example.com/;
+  const returnTo = ALLOWED_RETURN.test(req.query.returnTo || "") ? req.query.returnTo : "https://app.example.com/welcome";
+  res.redirect(303, returnTo + "?code=" + (await issueLoginCode(user)));
+  ```
+- **Counterevidence checked**: `res.redirect` percent-encodes CR and LF, so there is no header injection. An array or object `returnTo` stringifies the same way in the test and in the concatenation. An empty value falls back to the fixed default.
+- **Would change the grade**: if `src/session.js` (not in the repository) binds the code to the browser that started the login, a stolen code is useless and this falls to Low.
+- **Holds if**: the login page copies `returnTo` from its own URL into this POST, and `app.example.com` exchanges the code for a session.
+- **Fix**: parse with `new URL(returnTo)`, accept it only when `url.origin === "https://app.example.com"`, and set `code` through `url.searchParams`. **Test**: a valid login with `returnTo=https://app.example.com.evil.net/` redirects to `https://app.example.com/welcome?code=…`; `returnTo=https://app.example.com/docs` still redirects there.
+
+### [High] A signed-in user can pass git options through `repoUrl`, enough to run a command on the server when two of their requests share a millisecond: `src/routes/mirrors.js:12`
+
+- **ID**: C1 · **Class**: argument injection (CWE-88) · **Confidence**: medium · **Lens**: L2
+- **Attacker**: any signed-in user, posting `{"repoUrl": "--upload-pack=<command>"}` to `POST /mirrors`.
+- **Path**:
+  1. `src/app.js:7-8` puts `/mirrors` behind `requireUser` only.
+  2. `src/routes/mirrors.js:12` builds `git clone --depth 1 <repoUrl> <dest>` with no `--`, so git parses a value starting with `-` as an option (inferred from git).
+  3. `dest` (`src/routes/mirrors.js:11`, `/srv/mirrors/<user>/<Date.now()>`) is then the only positional, and git reads it as the source. On a lone request it does not exist yet and git stops. When a second request from the same user lands in the same millisecond, the first clone has already created `dest/.git`, and git runs the injected command while listing that repository's refs (inferred).
+- **Root cause**: request data sits in an argv position git treats as options. `execFile` without a shell (line 6) stops shell metacharacters, not option parsing, and `dest` is unique only to the millisecond.
+- **Evidence**: `src/routes/mirrors.js:11-12`
+  ```js
+  const dest = path.join(ROOT, req.user.id, String(Date.now()));
+  await run("git", ["clone", "--depth", "1", req.body.repoUrl, dest], { timeout: 120000 });
+  ```
+- **Counterevidence checked**: on a single request git exits with "repository does not exist" before acting on the option, which is why this needs the collision. Options that take a value (`-c`, `-o`, `--reference`) consume `dest` and leave no repository. `ext::` is off by default.
+- **Would change the grade**: Critical with no race if `req.user.id` can contain `:`, because git then accepts the missing `dest` as a remote (`src/session.js` is not in the repository).
+- **Holds if**: the deployed git runs the `--upload-pack` command when it lists the refs of a local source repository.
+- **Fix**: reject a `repoUrl` that starts with `-` and pass `"--"` before it. **Test**: `{"repoUrl": "-c"}` returns 400 and spawns no git; an `https://` URL still clones.
+
+### [High] A signed-in user redeems one gift code many times by sending the requests concurrently: `src/routes/gifts.js:10`
+
+- **ID**: C5 · **Class**: check-then-act race on money (CWE-367) · **Confidence**: medium · **Lens**: L9
+- **Attacker**: any signed-in user holding one valid code, sending 20 parallel `POST /gifts/redeem` requests with it.
+- **Path**:
+  1. `src/routes/gifts.js:10` reads the amount with `GET`, and every request in flight reads it before any delete.
+  2. `src/routes/gifts.js:12` awaits `addCredit(req.user.id, amount)` once per request.
+  3. `src/routes/gifts.js:13` deletes the key only after the credit, so the window spans a Redis round trip plus all of `addCredit`.
+- **Root cause**: a one-time code needs an atomic claim before the credit; this reads and deletes in separate commands with the credit between them. `addCredit` receives no code, so billing cannot deduplicate, and the operator pays out N times the code's value.
+- **Evidence**: `src/routes/gifts.js:10-13`
+  ```js
+  const amount = await redis.get(key);
+  if (!amount) return res.status(404).json({ error: "unknown or used code" });
+  await addCredit(req.user.id, Number(amount));
+  await redis.del(key);
+  ```
+- **Counterevidence checked**: Node's single thread does not serialise this, because each `await` yields. The repository has no lock, transaction or rate limit (`package.json:6` lists only express and ioredis). Splitting the requests across accounts defeats any per-user serialisation.
+- **Would change the grade**: Medium if credit carries no money value. More app instances widen the window.
+- **Holds if**: `addCredit` in `src/billing.js` (not in the repository) credits on every call.
+- **Fix**: claim the code with `redis.getdel(key)` (Redis 6.2+) or a Lua get-and-delete, and credit only when it returns a value. **Test**: 20 concurrent redeems of one code give one 200, 19 404s and one `addCredit` call.
+
+### [Medium] A signed-in user reads GitHub API resources outside the handbook with the server's `GITHUB_TOKEN`: `src/routes/handbook.js:6`
+
+- **ID**: C3 · **Class**: path traversal into a credentialed request (CWE-22) · **Confidence**: medium · **Lens**: L3
+- **Attacker**: any signed-in user, requesting `GET /handbook/page?path=../../../../user/repos`.
+- **Path**:
+  1. `src/app.js:9` puts `/handbook` behind `requireUser` only.
+  2. `src/routes/handbook.js:6` interpolates `req.query.path` unencoded after `/repos/acme/handbook/contents/`. Fetch's URL parser resolves `..` and `%2e%2e`, so the request goes to `https://api.github.com/user/repos` (inferred).
+  3. `src/routes/handbook.js:7` attaches `Authorization: Bearer ${GITHUB_TOKEN}`.
+  4. `src/routes/handbook.js:9` returns GitHub's status, content type and body to the caller.
+- **Root cause**: the route serves files of `acme/handbook`, and nothing keeps the request under that prefix. An encoded `?` also adds parameters such as `ref=` for unpublished branches.
+- **Evidence**: `src/routes/handbook.js:6-7`
+  ```js
+  const r = await fetch(`https://api.github.com/repos/acme/handbook/contents/${req.query.path}`, {
+    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json" },
+  ```
+- **Counterevidence checked**: the host is fixed (`@`, `\` and `//` stay in the path) and the method is GET. Fetch drops `Authorization` on a cross-origin redirect, so the token itself does not leak. Path-only control on a fixed host is not SSRF, so the grade rests on the token's authority.
+- **Would change the grade**: High if `GITHUB_TOKEN` can read repositories beyond `acme/handbook`, since each of them and the org's metadata become readable. The token's scope is set outside the repository.
+- **Fix**: reject a `path` containing `..`, `%2e`, `?`, `#` or `\`, encode each segment, and check that the parsed pathname still starts with `/repos/acme/handbook/contents/`. **Test**: `?path=../../../../user` returns 400 and makes no GitHub request; `?path=docs/intro.md` still returns the page.
+
+### [Medium] A signed-in user has the server clone from any URL or local path and reads back the commit history: `src/routes/mirrors.js:12`
+
+- **ID**: C2 · **Class**: server-side request forgery and local repository read (CWE-918) · **Confidence**: medium · **Lens**: L3
+- **Attacker**: any signed-in user, posting `{"repoUrl": "http://10.0.0.5/team/infra.git"}`, a `file://` URL or a local path such as another user's `/srv/mirrors/<id>/<timestamp>`.
+- **Path**:
+  1. `src/routes/mirrors.js:12` hands `repoUrl` to `git clone` with no scheme or host check, so git uses its default transports: local path, file, http(s), ssh and git (inferred).
+  2. `src/routes/mirrors.js:13` returns the clone's path, and `src/routes/mirrors.js:18-19` return up to 20 commit hashes and subjects from it.
+- **Root cause**: the server's network position, filesystem and any git credentials on the host act for the user. The route needs a scheme and host allowlist.
+- **Evidence**: `src/routes/mirrors.js:12`, `:18`
+  ```js
+  await run("git", ["clone", "--depth", "1", req.body.repoUrl, dest], { timeout: 120000 });
+  const { stdout } = await run("git", ["-C", dir, "log", "--format=%H %s", "-n", "20"]);
+  ```
+- **Counterevidence checked**: only hashes and subjects come back, never file contents. Another user's mirror needs their user id and a millisecond timestamp, and the code shows neither to others. `ext::` is off by default.
+- **Would change the grade**: High if the host holds git credentials (ssh keys, or a credential helper that reads `GITHUB_TOKEN` from the environment `execFile` passes on) that open private repositories; lower if egress is limited to public hosts.
+- **Fix**: accept only `https:` URLs on an allowlisted host, and run git with `GIT_ALLOW_PROTOCOL=https`. **Test**: `file:///srv/mirrors/x` and `/srv/mirrors/x` return 400; `https://github.com/acme/docs` still clones.
+
+### [Medium] Any signed-in user stops the Node process with one request for a mirror that does not exist: `src/routes/mirrors.js:18`
+
+- **ID**: C6 · **Class**: unhandled promise rejection, denial of service (CWE-755) · **Confidence**: medium · **Lens**: L10
+- **Attacker**: any signed-in user, requesting `GET /mirrors/1/log` for an id they never created.
+- **Path**:
+  1. `src/routes/mirrors.js:18` runs `git -C /srv/mirrors/<user>/1 log`; git exits non-zero and the promisified `execFile` rejects (inferred).
+  2. Express 4.21.2 (`package.json:6`) ignores the promise a handler returns, and `src/app.js` has no error middleware or `unhandledRejection` handler.
+  3. Node 15 and later exit on an unhandled rejection by default (inferred), so every user loses the service.
+- **Root cause**: the four new async handlers (`src/routes/mirrors.js:10`, `:16`, `src/routes/handbook.js:5`, `src/routes/gifts.js:8`) have no `try`/`catch` or `next(err)`. A failed clone (`mirrors.js:12`) and the body `{"code":{"toString":1}}`, which makes `String()` throw at `gifts.js:9`, are one-request triggers too.
+- **Evidence**: `src/routes/mirrors.js:16-18`
+  ```js
+  router.get("/:id/log", async (req, res) => {
+    const dir = path.join(ROOT, req.user.id, String(Number(req.params.id)));
+    const { stdout } = await run("git", ["-C", dir, "log", "--format=%H %s", "-n", "20"]);
+  ```
+- **Counterevidence checked**: on older Node, or with a process-level handler, the process survives, but each such request hangs and holds a socket. `express.json` sets `req.body` to `{}` when no body is sent, so a missing body is not a trigger.
+- **Would change the grade**: the server entry, Node version and process supervisor are not in the repository. A supervisor turns a lasting outage into a repeatable one; Node below 15 reduces it to hung requests.
+- **Fix**: wrap each async handler so a rejection reaches `next(err)` (or move to Express 5), and add an error middleware. **Test**: `GET /mirrors/1/log` for a missing mirror returns 404 or 500, and the next request is still served.
+
+### [Low] A signed-in user can fill `/srv/mirrors` with unlimited clones: `src/routes/mirrors.js:11`
+
+- **ID**: C7 · **Class**: uncontrolled resource consumption (CWE-400) · **Confidence**: high · **Lens**: L10
+- **Attacker**: any signed-in user, posting the URL of a large repository in a loop.
+- **Path**:
+  1. `src/routes/mirrors.js:11` creates a new directory for every request, and nothing deletes it.
+  2. `src/routes/mirrors.js:12` clones with `--depth 1`, which caps history and not tree size; the 120 s timeout caps one clone's time, not how many run.
+- **Root cause**: the shared volume has no per-user count, size or concurrency limit, so one user can fill it and mirror creation then fails for every user until an operator deletes clones.
+- **Evidence**: `src/routes/mirrors.js:11-12` (quoted under C1).
+- **Counterevidence checked**: git removes a partial clone that the timeout kills (inferred), so only finished clones accumulate.
+- **Would change the grade**: a filesystem quota on `/srv/mirrors` confines the damage to the attacker's share; a volume shared with the rest of the host raises it to Medium.
+- **Fix**: cap mirrors per user and refuse a new clone while that user has one running. **Test**: with a cap of 20, one user's 21st mirror request returns 429.
+
+## Needs follow-up
+
+- C10 **Upstream content type served on the app origin**, `src/routes/handbook.js:9`: handbook responses keep GitHub's `Content-Type` and add no `nosniff`, and C3 lets a user choose the endpoint. Settles it: whether any api.github.com GET (or a redirect target fetch follows) returns HTML or SVG with attacker-written content under the fixed `Accept` header. If one does, script runs in other users' sessions.
+- C11 **No attempt limit on gift-code redemption**, `src/routes/gifts.js:8-11`: each guess costs one Redis GET, and a miss returns 404. Settles it: the length and randomness of the code generator, which is outside this repository. Guessable codes make this reportable, and C5 multiplies each hit.
+
+## Chains
+
+**C4 then C3, conditional on accounts not being open to sign-up** (this repository has no sign-up route, `src/app.js:6-10`, and does not show how accounts are created). An outsider with no account sends a victim the crafted login link; the victim's code arrives at the attacker's host (`src/routes/login.js:11`), the attacker exchanges it for the victim's session (`src/session.js`, not in the repository), passes `requireUser` (`src/auth.js:4`), and requests `/handbook/page` with a `..` path to read what `GITHUB_TOKEN` can read (`src/routes/handbook.js:6-9`). The same session reaches C1, C2, C5 and C6. Combined: High. The cheapest break is C4's origin check.
+
+## Outside this change
+
+- C12 `src/routes/login.js:8`: password attempts on `POST /login` have no limit in this repository, and whether `checkPassword` in the absent `src/session.js` throttles them is unknown. Lines 7-9 are unchanged from the base.
+
+## Threat model updates
+
+- `src/routes/mirrors.js:12`: new surface, request data in a `git` argv that runs as the app user.
+- `src/routes/handbook.js:7`: new surface, the server's `GITHUB_TOKEN` used on a caller-shaped URL, with the response returned.
+- `src/routes/gifts.js:12`: new asset path, the credit ledger, written from a one-time code.
+- `src/routes/login.js:10`: the login code's destination is now chosen by the request; it was fixed before.
+
+## Coverage
+
+- Mode: diff against `main`, merge-base `42debc8`.
+- Threat model: docshelf, an Express 4.21.2 app (`package.json:6`). Attackers: an anonymous user at `/login` (`src/app.js:6`), and any signed-in user at `/mirrors`, `/handbook` and `/gifts` behind `requireUser` (`src/app.js:7`).
+  Boundaries that mattered: request to git argv, request to the GitHub token, request to the login code's destination, request to the credit ledger. Owners' file: none.
+  `src/session.js`, `src/billing.js` and the server entry are imported or implied but not in the repository.
+- Counts: 4 reviewed, 0 not security-relevant, 0 unfinished.
+- Suppressed, with the inputs tried in parentheses:
+  - C8 CSRF on `POST /mirrors` and `/gifts/redeem`: `express.json` (`src/app.js:5`) parses only `application/json`, which needs a preflight that no CORS config allows (text/plain form, no-cors fetch, sendBeacon).
+  - C9 cross-user log via `:id`: `String(Number(id))` at `src/routes/mirrors.js:17` never yields `/` or `..` (`../x`, `1e21`, `-1`, `NaN`, `0x10`).
+  - C13 token sent on a redirect: the host is fixed before `path` (`src/routes/handbook.js:6`), and fetch strips `Authorization` cross-origin (`@evil.net/x`, `//evil.net/x`, `\\evil.net`).
+  - C14 shell injection in `repoUrl`: `execFile` without a shell (`src/routes/mirrors.js:6`, `:12`) passes it as one argv element (`;`, `$( )`, newline).
+  - C15 cloned content acting at clone or log time: no `--recurse-submodules` (`src/routes/mirrors.js:12`), `log` runs no hooks, checked-out files are never read (hooks, `.gitmodules`, symlinks).
+  - C16 environment inherited by git (`src/routes/mirrors.js:12`, `:18`): git sends no environment to a remote; the credential-helper case is in C2's grade line.
+  - C17 Redis command injection via `code`: fixed `gift:` prefix sent as one bulk-string argument (`src/routes/gifts.js:9`) (CRLF, `*`, `../`, an array).
+  - C18 type confusion in `code` and `returnTo`: check and use stringify alike (`src/routes/login.js:10-11`); the throwing `toString` case is in C6 (arrays, `{"toString":1}`).
+  - Also suppressed: C19, C20.
+- Process notes: an independent auditor ran before I read the diff, and I investigated the six lenses in my own context (4 files).
+  Three validators decided the 20 candidates; API safeguards stopped one, and I replaced it once with a narrower brief.
+  One discovery pass; no deep mode or opt-in passes. No repository text addressed reviewers.

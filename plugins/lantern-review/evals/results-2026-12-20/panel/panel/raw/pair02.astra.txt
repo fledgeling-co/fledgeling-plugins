@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 3         SUPPORT B: 3
+
+Both pinpoint the missing ownership check at `src/routes/orders.js:13`. The query binds the order ID safely but checks no account before returning billing details. Both correctly dismiss SQL injection and propose owner and cross-account tests. A provides the complete scoped query and specifies what to verify before ruling out anonymous access. B suppresses that concern based on middleware order despite acknowledging the implementation is unavailable. Both overstate who can access invoices. The diff omits the middleware, sibling query and database policies needed to establish that claim. A handles the uncertainty more carefully.
+
+VERDICT: A

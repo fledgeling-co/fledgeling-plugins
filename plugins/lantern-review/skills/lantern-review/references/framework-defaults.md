@@ -239,7 +239,7 @@ Files: (^|/)supabase/(config\.toml|migrations/[^/]+\.sql|functions/.+\.ts)$
 Files: (^|/)package\.json$
 Content: "@nestjs/core"
 
-- Guards: none apply by default. A route is protected by `@UseGuards()` on its controller or method, or by a global guard (`app.useGlobalGuards()` or an `APP_GUARD` provider). A `@Public()` decorator is the application's own metadata, read only by its own global guard: without that guard it changes nothing, and with it each `@Public()` route is open.
+- Guards: none apply by default. A route is protected by `@UseGuards()` on its controller or method, or by a global guard (`app.useGlobalGuards()` or an `APP_GUARD` provider). Establish that no global guard exists from `main.ts` and the module providers; another unguarded route, such as a health check, is not evidence either way. A `@Public()` decorator is the application's own metadata, read only by its own global guard: without that guard it changes nothing, and with it each `@Public()` route is open.
 - Validation: `ValidationPipe` runs only where it is registered (globally through `useGlobalPipes` or `APP_PIPE`, or per parameter). `whitelist` defaults to false, so properties the DTO does not declare reach the handler and any `repository.update(id, dto)` or `save({ ...dto })`; `forbidNonWhitelisted` rejects them only together with `whitelist`. Nested objects are validated only with `@ValidateNested()` and `@Type(() => Dto)`, and a `@Body()` typed as an interface or `any` is never validated.
 - Hybrid apps: `useGlobalPipes`, `useGlobalGuards` and the other global enhancers set in `main.ts` reach a microservice attached with `connectMicroservice()` only when it passes `inheritAppConfig: true`. WebSocket gateways in the same application do receive them.
 - Other transports: a guard written for HTTP reads `context.switchToHttp().getRequest()`, which holds no request in a GraphQL resolver or a gateway; resolvers read it through `GqlExecutionContext`. Check what the guard returns there.
@@ -270,7 +270,7 @@ Content: "@trpc/server"
 
 - Procedures: `publicProcedure` is the bare `t.procedure` and checks nothing. Authentication exists only in a procedure built with `.use()` middleware that throws `UNAUTHORIZED` when `ctx.session` is missing, and each router file chooses per procedure. A public procedure that reads `ctx.session?.user` or falls back to an id from `input` serves anonymous callers.
 - Input and output: `.input(schema)` is the only validation, and zod objects drop unknown keys unless the schema uses `.passthrough()`. Without `.output()` the handler's return value is sent whole.
-- Batching: the HTTP adapters accept batched calls by default (`allowBatching`), so one request runs many procedures and a per-request rate limit counts one.
+- Batching: the HTTP adapters accept batched calls by default (`allowBatching`), so one request runs many procedures and a per-request rate limit counts one. That alone is a hardening note; it joins a finding only as a step in that finding's path.
 - Errors: with `isDev` true (by default when `NODE_ENV` is not `production`) error responses carry the stack trace.
 
 ## GraphQL servers

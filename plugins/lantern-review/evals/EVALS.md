@@ -1,6 +1,65 @@
 # How lantern-review was tested
 
-Three rounds of testing, newest first. Version 1.2.0 re-ran the three real-advisory pairs 1.1.0 still lost. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+Four rounds of testing, newest first. Version 1.3.0 was compared with 1.2.0 on six new seeded repositories and re-ran the original suite. Version 1.2.0 re-ran the three real-advisory pairs 1.1.0 still lost. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+
+## Version 1.3.0 against 1.2.0: deepsec's patterns, more frameworks, re-checks
+
+Version 1.3.0 took what Vercel's deepsec, the Grok agent SDK's security reviewer template and xAI's grok-build had that lantern-review lacked: 23 hotspot patterns, new checks in seven lenses, fifteen framework sections, per-file patches for large diffs, a check that every validator answers for every candidate, and re-checking an earlier report. `skills/lantern-review/references/evidence.md` traces each one to its source and lists what was left out and why.
+
+On 20 December 2026 both versions ran on six new seeded repositories built around those changes, on Claude Opus 5.5 through headless `claude -p`. An independent grader marked each report blind, and the same four judge lanes as 1.2.0 compared each pair blind. Then 1.3.0 ran the ten original synthetic cases to check nothing had slipped.
+
+### The scorecard
+
+| | 1.2.0 | 1.3.0 |
+|---|---|---|
+| Checks on the six new cases | 22 of 22 | 22 of 22 |
+| Synthetic checks from version 1.0 | 35 of 36 (1.1.0 runs) | 34 of 36, then 35 of 36 after one rule |
+| Blind panel, six pairs, round 1 | 13 verdicts | 10 verdicts, 1 tie |
+| Average time per review, six new cases | 721 seconds | 756 seconds |
+| Script tests | 22 of 22 | 27 of 27 |
+
+### What the new cases showed
+
+Both versions found every planted flaw: an environment string read as on or off, a secret with a literal fallback, a cron check that passes for `Bearer undefined`, request bodies spread into a write, a MongoDB operator in a reset token, a permission check missing its `await`, a value handed to `git` as an option, a host allowlist with unescaped dots, a credentialed GitHub API path built from input, a gift code redeemed twice, NestJS's validation pipe keeping unknown fields, a missing guard, a tRPC public procedure, an earlier report's fixed and unfixed findings, and an invoice leak at the end of a 4,000-line diff.
+
+That's the headline, and it cuts against 1.3.0: Claude Opus 5.5 running 1.2.0 already finds these. The hotspot list didn't change what either version found, which matches what Cloudflare reported when it took pattern signals out of its own benchmark. On the large diff, 1.2.0 found the flaw in the last file of a 114 KB patch without any instruction on reading a diff that size.
+
+One planted flaw was wrong. I wrote the `git clone` assertion expecting `--upload-pack` to run a command; a probe on git 2.54.0 showed it runs only when the clone destination is already a repository. A 1.3.0 re-run made it a primitive with the race that supplies that condition, which is the more accurate reading, and the assertion was corrected and all three reports re-graded together. The first grading had also failed 1.3.0 on a decoy that the re-grade passed, so one of these graders' calls was noise.
+
+### The blind judges
+
+| Pair | Round 1 | Round 2, after four rules | Round 3, after two more |
+|---|---|---|---|
+| env-switches | 1.2.0, 4 to 0 | 1.2.0, 4 to 0 | 1.2.0, 4 to 0 |
+| nest-trpc-defaults | 1.2.0, 3 to 0, 1 tie | 1.2.0, 3 to 1 | 1.2.0, 3 to 1 |
+| large-diff | **1.3.0, 4 to 0** | | |
+| mass-assign-async | split, 2 to 2 | | |
+| option-injection-allowlist | split, 2 to 2 | | |
+| recheck-earlier | split, 2 to 2 | | |
+
+The judges' reasons were consistent. On env-switches 1.3.0 graded the `SKIP_AUTH` bypass Critical on the strength of `deploy/production.env`, a file nothing shows the deployment loading; on nest-trpc it read an unguarded health route as proof there was no global guard and wrote a regression test that already passed. Those became rules (a committed env file proves a value only where the runtime loads it, and grading drops a level when it doesn't; the absence of a global guard comes from `main.ts`; a test is checked against the current code first). Round three's report graded the bypass High, as the judges wanted, and still lost: 1.3.0 also adds speculative extras that 1.2.0 leaves out, such as a partial-revocation finding with no attacker, a denial-of-service chain built on tRPC's batching default, findings split in two, and a CVE recalled from memory. The last two became rules too. Where 1.3.0 won, on the large diff, the judges preferred its complete fix and cross-account test.
+
+So 1.3.0 is broader and no better at finding things on these cases, and the judges still prefer 1.2.0's tighter reports on two of six pairs after three rounds. Version 1.3.0 ships for its coverage of stacks 1.2.0 has no notes on, the re-check, a security fix in the collector, and the rule changes above, with that preference recorded here rather than explained away.
+
+### Rules from this round
+
+Each rule came from a run note or a judge's reason, and none of them was re-measured beyond the pairs named:
+
+- Fifteen files or fewer means no investigators, however many lenses apply. Two runs found the two delegation rules left that case uncovered.
+- A validator stopped by a safety filter gets one fresh validator, briefed by control and fix rather than attack input. That happened on 2 of the 28 runs, one in each version (1.2.0 on option-injection, 1.3.0 on mass-assignment).
+- Finding blocks carry their candidate id.
+- A generated file is not security-relevant once its body is checked against the generator's pattern; both large-diff runs had asked.
+- The four rules and two further rules in the judges' paragraph above.
+- Hotspot H11 now also matches a promisified wrapper (`run("git", [...])`), which it missed on the option-injection case.
+
+### Found while building it
+
+- The automated security review of the build commit found that a file name containing newlines could add lines to `hotspots.txt`, and, since 1.1.0, to `surfaces.txt` and `sections.txt`, which the reviewer reads. The collector now parses grep's NUL separators and escapes every path; a new check fails on the old collector and passes now.
+- A docs fact-check of the fifteen new framework sections confirmed 48 of 70 bullets, corrected 10 that were partly wrong (mostly defaults that differ by version: Echo v4 and v5, Fiber v2 and v3, SvelteKit and Astro's origin checks, React Router 7.12) and left 12 unverified.
+
+### Caveats for 1.3.0
+
+One run per case and one grader per report; the re-grade above shows the grader can disagree with itself. The six cases were written by the same person who wrote the rules they test, so they measure whether the rules work, not how often the patterns occur. Judges saw the change and not the repository. Reports, run notes, gradings, judge transcripts and un-blinding maps are in `results-2026-12-20/`.
 
 ## Version 1.2.0: the decision panel's changes, on the three pairs 1.1.0 still lost
 

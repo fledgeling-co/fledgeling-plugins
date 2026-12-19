@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 2         SUPPORT B: 3
+
+Both identify the caller-controlled invoice filter, missing local project guard and potential mass assignment. Both give precise locations, fixes and regression tests. B pairs authentication and ownership checks in one fix and tests that legitimate profile edits still work. It treats pagination as hardening. A’s separate resource exhaustion finding assumes batching and a full-table read that the diff cannot establish. Both acknowledge some uncertainty about routing and Prisma settings, yet cite unseen configuration, services and entities as verified evidence. The diff alone proves neither cross-tenant deletion nor privilege escalation.
+
+VERDICT: B

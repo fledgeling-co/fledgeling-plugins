@@ -1,0 +1,10 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 3         SUPPORT B: 4
+
+Both reports find the same five real issues: the `SKIP_AUTH` truthiness bypass, the fallback invite key, `Bearer undefined` on the cron route, replayable invites and CSRF on accept. Neither raises a false alarm as a finding, and both lean on `deploy/production.env`, which the diff does not show.
+
+A grades the bypass Critical while conceding Next.js never loads that file, and adds a CVE claim from recall. B grades it High with explicit ranges, and states its conditions and unknowns more carefully.
+
+Both give usable fixes and tests. B adds a concrete CSRF form and the multibyte-MAC 500, though its finding ids dangle. A's ids are cleaner.
+
+VERDICT: B

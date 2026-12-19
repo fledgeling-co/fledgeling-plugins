@@ -1,0 +1,6 @@
+ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 4
+
+Both find the same three defects in the diff: `publicProcedure` invoice reads with session id `?? input.userId` (undefined can match every row, and `billingAddress` is returned); `DELETE /projects/:id` with no guard and an id-only `remove`; `PATCH /users/me` passing a body whose DTO only checks `displayName` and `bio`. Neither reports health, XSS, injection, or CSRF. Lines match, and the fixes are usable. Nest returns the raw body when `transform` is unset, so the whitelist fix holds. A’s anonymous invoice tests fail on the current code. B’s signed-in `userId` test already passes before that fix, and B adds default batching and “none needing follow-up,” which the diff does not show. Service, entity, and pipe lines are outside the change; both mark them.
+
+VERDICT: A

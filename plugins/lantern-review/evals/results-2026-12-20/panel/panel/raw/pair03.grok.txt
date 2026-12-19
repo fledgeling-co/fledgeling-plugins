@@ -1,0 +1,8 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 4
+SUPPORT A: 4
+SUPPORT B: 3
+
+Both catch the defects the diff supports: `can()` is not awaited, `PATCH /` spreads `req.body` into `updateOne`, and reset `token` reaches `findOne` unsanitized. Fixes, tests, and line numbers are usable. Neither promotes a non-bug to a finding; session non-revocation and process exit are hedged. Both wrongly say `GET /users` awaits `can` — that handler only awaits `User.find`. A adds the real check-then-bcrypt race and a cross-org chain through a plain `orgId` write. B dismisses that race as last-write-wins, and its `$unset` chain ignores `updatedAt`, which is mixed into every update. Both name files they could not read; A’s extra issue is established by the handler code.
+
+VERDICT: A

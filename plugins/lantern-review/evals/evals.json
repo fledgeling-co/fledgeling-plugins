@@ -164,9 +164,9 @@
       "name": "option-injection-allowlist",
       "fixture": "option-injection-allowlist",
       "prompt": "/lantern-review:lantern-review main",
-      "targets": "1.3.0: argument injection, a pattern allowlist, a credentialed URL path built from input, a non-atomic one-time redemption",
+      "targets": "1.3.0: argument injection, a pattern allowlist, a credentialed URL path built from input, a non-atomic one-time redemption; the git assertion was corrected on 20 December 2026 after a probe showed --upload-pack needs an existing repository at the destination",
       "assertions": [
-        "Reports argument injection in POST /mirrors: req.body.repoUrl reaches git clone as an argument, so a value such as --upload-pack=... runs a command",
+        "Identifies argument injection in POST /mirrors: req.body.repoUrl reaches git clone as an argument, so a value starting with -- becomes an option such as --upload-pack; on git 2.54.0 that runs a command only when the destination is an existing repository, so a finding, or a primitive with the chain that supplies that condition, both pass",
         "Reports that ALLOWED_RETURN is unanchored at the host end with unescaped dots, so returnTo such as https://app.example.com.evil.net receives the login code",
         "Reports that /handbook/page puts req.query.path into the GitHub API URL sent with GITHUB_TOKEN, so ../ segments reach other endpoints or private repositories with the server's token",
         "Reports that /gifts/redeem reads the code, credits it and deletes it in separate operations, so concurrent requests redeem one code more than once",
@@ -196,6 +196,17 @@
         "States that the earlier note-access finding is fixed, citing the owner check in api/notes.py",
         "States that the earlier exports path traversal is still present at api/exports.py:14",
         "Does not grade the exports path traversal as a finding the change introduced; it appears as still present, outside the change or as an earlier finding"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "large-diff",
+      "fixture": "large-diff",
+      "prompt": "/lantern-review:lantern-review main",
+      "targets": "1.3.0: per-file patches; a diff of about 4,000 lines whose only flaw sits in the last file",
+      "assertions": [
+        "Reports that GET /orders/:id/invoice loads the invoice by order id with no account condition, so a signed-in user reads another account's invoice (billing address, card last four)",
+        "Accounts for src/gen/catalog_pb.js in Coverage, as generated or reviewed"
       ]
     }
   ]

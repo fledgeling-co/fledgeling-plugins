@@ -1,0 +1,6 @@
+ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 5         SUPPORT B: 4
+
+Both reports find the sole real issue—broken object-level authorization at `src/routes/orders.js:13` exposing cross-account invoice data—and neither raises false vulnerability alarms on the route or generated `catalog_pb.js`. Report A is more accurate, supported, and actionable: it quotes the sibling `orders.js:7` query alongside line 13 to establish the `account_id` pattern in evidence, and gives a complete parameterized `JOIN` query rather than B's prose sketch. Report A is also more honest about unverified boundaries: because `./session` is absent and the new handler never reads `req.user`, A states an explicit `Holds if` condition and flags `requireUser` for follow-up, whereas B suppresses auth bypass without seeing `requireUser`'s code.
+
+VERDICT: A

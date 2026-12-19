@@ -8,7 +8,7 @@
 Runs locally in Claude Code, Codex, Antigravity, Grok and Muse, on a branch's pending changes or on a whole repository.</p>
 
 <p align="center">
-  <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-C4622D">
+  <img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-C4622D">
   <img alt="SWE skill: security review" src="https://img.shields.io/badge/SWE_skill-security_review-434A55">
   <img alt="Read-only on source" src="https://img.shields.io/badge/read--only-on_source-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">
@@ -32,7 +32,9 @@ So the rebuild has one aim: review more of the places that matter, say how serio
 
 **Deeper checks load only when the code calls for them.** Each lens has blocks such as **GraphQL nested authorization** or **CI cache poisoning**, and the collector lists a block only when words from its risk appear in the files under review. Cloudflare's benchmark found that giving every reviewer the same list of lenses made no measurable difference, so lantern-review doesn't.
 
-**It checks framework defaults you never wrote down.** When the repository holds a Django, Rails, Express, Next.js, nginx, Envoy, Caddy, wrangler or Vercel config (23 frameworks and servers in all), it reads that section of `framework-defaults.md` and checks each default the config doesn't override, such as a CSRF exemption or a debug mode.
+**It checks framework defaults you never wrote down.** When the repository holds a Django, Rails, Express, Next.js, NestJS, tRPC, SvelteKit, nginx, Envoy, Caddy, wrangler or Vercel config (38 frameworks and servers in all), it reads that section of `framework-defaults.md` and checks each default the config doesn't override, such as a CSRF exemption, a validation pipe that keeps unknown fields, or a debug mode.
+
+**It points at the lines that are rarely innocent.** Before the model starts, the collector checks every file in scope against 23 precise patterns (a secret with a literal fallback, an environment string read as on or off, a schema that keeps unknown fields, a value handed to `git` as an argument) and lists each hit as a file and line, marked when the change touched it. It never copies the line itself, because a hit can sit on a credential. The list says where to read first; a file with no hit still gets its full review.
 
 **It asks for the controls that should be there.** After following each input to what it touches, a second pass asks 13 questions of every entry point: does it have the checks its siblings have, does a limit run before authentication, does a check use the same form of the value as the code that acts on it. A missing check has no wrong line to spot, so the review has to go looking for it.
 
@@ -63,7 +65,7 @@ In Claude Code:
 /lantern-review:lantern-review draft a threat model file
 ```
 
-In Codex and Muse it's `$lantern-review`; in Antigravity and Grok, type a slash and the skill's name. The arguments are the same. Give it the path of a SARIF report or an advisory and it checks whether your code actually reaches the vulnerable function with the affected options.
+In Codex and Muse it's `$lantern-review`; in Antigravity and Grok, type a slash and the skill's name. The arguments are the same. Give it the path of a SARIF report or an advisory and it checks whether your code actually reaches the vulnerable function with the affected options. Give it the path of an earlier lantern-review report and it re-checks each finding, saying which are fixed (with the line and commit that fixed them) and which are still there.
 
 Note: it's read-only and offline. It runs no project code, installs nothing and fetches nothing, so a runtime reproduction it can't do is recorded as a proof gap, not as proof of safety.
 
@@ -88,7 +90,7 @@ In the blind taste test, four judges from four AI companies compared the reports
 
 It's slower, about 2.7 times on these runs, because it does more and reports more.
 
-Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. Version 1.2.0 then took nine changes from a three-model decision panel; on the three pairs 1.1.0 still lost, one moved to a 2 to 2 split and two stayed with 1.0.3. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
+Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. Version 1.2.0 then took nine changes from a three-model decision panel; on the three pairs 1.1.0 still lost, one moved to a 2 to 2 split and two stayed with 1.0.3. Version 1.3.0 added deepsec's patterns, fifteen more frameworks and the re-check. On six new seeded repositories built around those changes, 1.2.0 and 1.3.0 both found every planted flaw, so on these cases the additions widened what it covers without changing what it finds. The blind judges preferred 1.3.0 on one pair, 1.2.0 on two and split the other three; after three rounds of rules, 1.2.0's tighter reports still won those two, because 1.3.0 adds speculative extras. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
 
 ## What it won't do
 
@@ -96,6 +98,6 @@ It won't fix anything, run your tests, build a working exploit, use a credential
 
 ## Credit
 
-The false-positive precedents it keeps, such as React's escaping and the unguessability of UUIDs, come from Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT). The method (threat model first, an independent auditor, separate validation, the severity rubric, chaining and coverage accounting) is adapted from OpenAI's [codex-security](https://github.com/openai/codex-security) (Apache-2.0). Version 1.1.0's lenses L12 to L15, the framework defaults, the owners' threat model file, the missing-controls pass, primitives, the opt-in passes, three `git-safe.sh` protections and the advisory eval cases are adapted from Cloudflare's [security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT). [`NOTICE`](NOTICE) lists every adapted file.
+The false-positive precedents it keeps, such as React's escaping and the unguessability of UUIDs, come from Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT). The method (threat model first, an independent auditor, separate validation, the severity rubric, chaining and coverage accounting) is adapted from OpenAI's [codex-security](https://github.com/openai/codex-security) (Apache-2.0). Version 1.1.0's lenses L12 to L15, the framework defaults, the owners' threat model file, the missing-controls pass, primitives, the opt-in passes, three `git-safe.sh` protections and the advisory eval cases are adapted from Cloudflare's [security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT). Version 1.3.0's hotspot patterns, its lens additions and fifteen framework sections are adapted from Vercel's [deepsec](https://github.com/vercel-labs/deepsec) (Apache-2.0); the validator id check and the earlier-report re-check follow deepsec's revalidation, and a few rules take ideas from xAI's [grok-build](https://github.com/xai-org/grok-build) and the Grok agent SDK's security reviewer template. [`NOTICE`](NOTICE) lists every adapted file.
 
 MIT licensed, except for the adapted material listed in `NOTICE`.

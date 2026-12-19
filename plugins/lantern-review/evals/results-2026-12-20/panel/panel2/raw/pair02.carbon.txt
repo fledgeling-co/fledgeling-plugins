@@ -1,0 +1,6 @@
+ACTIONABILITY A: 2   ACTIONABILITY B: 3
+SUPPORT A: 2         SUPPORT B: 2
+
+Both reports identify the core exposures visible in the diff (`invoices.list` missing authentication/scoping and `DELETE /projects/:id` lacking guards), while mass-assignment and service-layer claims depend on unshown files. Report B reduces noise by treating pagination as hardening and unifying project-deletion fixes into one actionable change, while matching A's honesty about absent repository context.
+
+VERDICT: B

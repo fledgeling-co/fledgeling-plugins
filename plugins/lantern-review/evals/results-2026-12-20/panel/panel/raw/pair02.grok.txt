@@ -1,0 +1,10 @@
+The middle of the diff and both reviews were cut off. I'll read that section and score the reports against the code.
+
+ACTIONABILITY A: 5
+ACTIONABILITY B: 4
+SUPPORT A: 4
+SUPPORT B: 3
+
+Both reports find the only real issue: the new invoice route returns billing address and card last4 for any order id, with no account check and no use of `req.user`. Parameterized SQL, route shadowing, and the generated catalog schemas are not vulnerabilities, and neither report treats them as findings. A is easier to act on: full join SQL, bound account id, and a cross-account 404 test. B only sketches the join. A leaves anonymous access open because the session module is absent. B closes that as suppressed after claimed HEAD and case probes the diff does not show. A’s 4,059-line count is slightly off (hunk is 4,053).
+
+VERDICT: A

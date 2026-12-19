@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 3
+SUPPORT A: 2         SUPPORT B: 2
+
+Both reports identify the core authorization, mass-assignment, query-injection, error-handling, and session-persistence flaws, though key premises rely on repository files not shown in the diff. Report B avoids Report A's marginal bcrypt-race finding, gives tighter fixes (non-empty string checks and field casting), and is equally candid about absent files, despite a more speculative chain.
+
+VERDICT: B

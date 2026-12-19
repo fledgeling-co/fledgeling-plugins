@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 - 2026-12-20
+
+Adds what Vercel's deepsec (Apache-2.0), the Grok agent SDK's security reviewer template and xAI's grok-build had that lantern-review didn't; `NOTICE` lists the adapted files and `references/evidence.md` the ideas.
+
+- **Hotspots.** `references/hotspots.md` holds 23 precise patterns (a secret with a literal fallback, an environment string used as an on-off switch, `Bearer ${process.env.X}`, a schema that keeps unknown fields, a request body spread into a write, MongoDB operators from JSON, an argument list handed to `git`, a host allowlist written as a pattern). The collector writes each hit to `hotspots.txt` as `path:line`, marked `(changed)` when the change touched the line, and never copies the line.
+- **Lenses.** L1 gains switches for development, tests and flags, mass assignment and field allowlists, unawaited checks and the sibling-convention check; L2 query operators, argument injection and other query languages; L3 pattern allowlists, credentialed URL paths and symlink writes; L4 literal fallbacks, Secret manifests and rotating a leaked credential where it was issued; L6 Terraform module pins; L7 approval read from model-visible text; L9 atomic one-time values; L11 decrypted values, traces and error bodies.
+- **Frameworks.** Fifteen more sections, selected from package manifests: NestJS, Fastify, Hono, tRPC, GraphQL servers, Socket.IO, Remix and React Router, SvelteKit, Astro, Django REST framework, Go routers, Rust web servers, Symfony, WordPress and AWS Lambda, plus two Next.js bullets on Server Components. A fact-check confirmed 48 of 70 bullets and corrected 10.
+- **Procedure.** Large diffs are read file by file from `diffs/`; each validator's return is matched to the ids it was sent, with one re-ask or one fresh validator after a safety filter; an earlier lantern-review report can be re-checked, with each finding fixed, still present or undecided; a security test weakened beside its control counts as a weakened control; new entry points are checked against the helper the threat model names; Grok's background subagents and `explore` type are covered.
+- **Security fix.** A file name with newlines could add lines to the collector's hint files, including `surfaces.txt` and `sections.txt` since 1.1.0. Paths are now escaped; `evals/test_collect_context.sh` has 27 checks, all passing.
+- **Rules from the eval round.** No investigators at 15 files or fewer; a committed env file proves a value only where the runtime loads it, and grading drops a level when it doesn't; the absence of a global guard comes from `main.ts`; regression tests are checked against the current code; server-set values make no follow-up; tRPC batching alone is a hardening note; no CVE from recall; finding blocks carry their id; generated files are checked against their generator's pattern.
+- **Evals.** Six new seeded cases: 1.2.0 and 1.3.0 both passed 22 of 22. The original suite passes 35 of 36 after one rule, level with 1.1.0. The blind panel preferred 1.3.0 on the large diff, 1.2.0 on two pairs and split three; after three rounds of rules 1.2.0 still won those two. `evals/EVALS.md` has the tables.
+- **Gemini.** `gemini.md` covers nine quota rows and eighteen bounds.
+
 ## 1.2.0 - 2026-12-19
 
 Nine changes a three-family decision panel adopted after reviewing 1.1.0 against claude-code-security-review, codex-security and Cloudflare's security-audit-skill (record: `docs/decisions/2026-12-19-lantern-review-after-110.html` at the repository root). The panel kept 1.1.0's validation and grading, 2 to 1, and fixed discovery instead.

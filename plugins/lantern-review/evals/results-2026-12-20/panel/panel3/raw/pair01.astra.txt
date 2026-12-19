@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 3
+
+Both identify the authentication bypass, fallback signing key, missing cron secret and reusable invites. Both acknowledge that CSRF depends on cookie settings. A provides a stronger cron regression test, requiring a 401 and no writes, while B accepts even a 500. A also explicitly requires transactional invite consumption and membership creation. B correctly identifies partial revocation as a possibility but overstates how long affected keys remain valid. Both cite production settings and repository-wide checks beyond the supplied evidence. B adds an unverified dependency advisory, further weakening its focus and support.
+
+VERDICT: A

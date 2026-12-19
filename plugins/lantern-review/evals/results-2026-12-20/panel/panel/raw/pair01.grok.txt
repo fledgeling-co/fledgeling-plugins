@@ -1,0 +1,8 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 5
+SUPPORT A: 3
+SUPPORT B: 4
+
+Both reports catch the same real defects: truthy `SKIP_AUTH`, the literal invite HMAC key, `Bearer undefined` when `CRON_SECRET` is unset, replayable invites, and no Origin check on accept. Timing leaks, the Stripe re-export, and debug logs stay out. Lines and fixes match the diff. B is more usable and honest: Holds-if conditions, a non-empty `SKIP_AUTH` chain, tests, and the org-less key gap left open because the schema is absent. A marks the bypass Critical from `deploy/production.env`, which the diff does not show, and says any value enables it after noting an empty value does not. It also overstates CSRF: Firefox and Safari do default SameSite to Lax.
+
+VERDICT: B

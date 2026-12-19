@@ -48,7 +48,10 @@ Signals: NODE_ENV|RAILS_ENV|APP_ENV|FLASK_ENV|isDev|IS_DEV|isTest|IS_TEST|dev[-_
   a condition that fails open on an unset variable, a staging or preview build that runs
   with `NODE_ENV=production`, or a route that ships in the same bundle.
 - An environment value read as a boolean: `"false"`, `"0"` and `"no"` are truthy strings
-  in JavaScript and Python, so `SKIP_AUTH=false` in a committed env file turns it on.
+  in JavaScript and Python, so `SKIP_AUTH=false` turns it on. A committed env file shows the
+  value only where the deployment loads that file (Next.js loads `.env.production`, not
+  `deploy/production.env`); otherwise grade what the source establishes and put the file's
+  use under "Holds if".
 - A comparison with a secret taken from the environment (`` `Bearer ${process.env.X}` ``)
   that passes for `Bearer undefined` or `Bearer None` while the variable is unset.
 - Request headers that name a user, role or test mode (`x-user-id`, `x-test-mode`) trusted

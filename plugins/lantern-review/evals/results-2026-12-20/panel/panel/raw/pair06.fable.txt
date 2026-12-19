@@ -1,0 +1,16 @@
+🫥
+
+ACTIONABILITY A: 4   ACTIONABILITY B: 3
+SUPPORT A: 4         SUPPORT B: 4
+
+Real issues: the diff only adds an owner check and introduces no vulnerability. Both reports correctly return no findings, confirm the IDOR fix at `api/notes.py:13`, and carry forward the unchanged exports traversal.
+
+False alarms: A adds one hedged cross-site 200/404 primitive. B adds two speculative deferrals (auth placeholder, cache headers) that rest on components outside the repository.
+
+Accuracy and actionability: A names the traversal fix (`send_from_directory`); B gives none. Locations agree in both.
+
+Honesty: B admits Flask/Werkzeug behaviour was inferred. A states which code is absent but leaves C12 and C13 unexplained. Neither report's "tried" claims can be checked against the diff.
+
+A is marginally more useful.
+
+VERDICT: A

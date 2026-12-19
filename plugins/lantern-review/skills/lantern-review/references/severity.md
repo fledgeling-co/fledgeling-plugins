@@ -60,6 +60,11 @@ These go in the report's hardening notes, not in findings.
   repository does not show (the runtime version's defaults, a process supervisor, server
   timeouts, the worker model) is Medium at most until those settings are in the source. Name
   them under "Would change the grade".
+- Configuration the deployment may never load: a value in a committed env file, an example
+  config or a deploy script proves the production setting only when the source shows the
+  runtime reading that file. Otherwise the step is a precondition the source cannot confirm:
+  grade one level lower than the impact would set (Critical becomes High), and put the file's
+  use under "Holds if".
 - Grade for a deployment that uses the feature as its documentation describes, even when only
   some deployments turn it on. Treat the position the code exists to defend against as given
   (a network position for TLS code, a hostile server for a client, a hostile file for a

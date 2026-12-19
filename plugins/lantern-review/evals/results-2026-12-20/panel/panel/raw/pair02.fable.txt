@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the one real issue: the new invoice route at `src/routes/orders.js:13` filters by `order_id` alone, and their line numbers match the diff. Neither raises a false finding, and both correctly dismiss injection and the generated file. A adds a follow-up on anonymous access and a pre-existing crash note, both labelled as non-findings; B folds the same uncertainty into grade conditions, which is tidier. A's fix is a complete query, while B only describes the join. Both lean on `src/app.js`, `src/db.js` and sibling line 7, none shown in the diff, and both disclose that `./session` is absent. A wins narrowly on actionability.
+
+VERDICT: A

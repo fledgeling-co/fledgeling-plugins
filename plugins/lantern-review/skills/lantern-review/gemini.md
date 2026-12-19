@@ -84,7 +84,7 @@ instructions, and add the rows to `CONTEXT_DIR/ledger.md`.
 | threat model updates | at most 5 items | item count |
 | sections after Findings | at most 50 lines together | line count |
 | a credential in the report | location, kind and a non-secret prefix only | search the report for any character past the prefix |
-| validator returns (step 5) | exactly one entry per id sent, at most one re-ask per validator | ids sent minus ids returned, before and after the re-ask |
+| validator returns (step 5) | exactly one entry per id sent; one re-ask, or one fresh validator when a safety filter stopped it | ids sent minus ids returned, before and after |
 | earlier findings (Coverage) | at most 10 lines, then old ids | line count |
 
 A filled row looks like this: `finding block 2 | at most 15 lines | 19 lines | no: moved the

@@ -212,9 +212,11 @@ that proposed a finding is not the one that decides it. Without one, validate ea
 candidate yourself against the same file.
 
 Match each validator's return to the ids you sent it. Ask that validator once more for any id
-it left out, and discard ids you did not send; a candidate still without a disposition is
-deferred, with "no disposition returned" as its reason. Each candidate then has exactly one
-disposition before step 6.
+it left out, and discard ids you did not send. When a safety filter stopped the validator, give
+the missing ids to one fresh validator within the cap instead, described by the control at fault
+and its fix rather than by attack inputs. A candidate still without a disposition is deferred,
+with "no disposition returned" as its reason. Each candidate then has exactly one disposition
+before step 6.
 
 Suppress only with evidence that defeats that exact claim. Missing runtime reproduction is
 never a reason to suppress or defer a finding the source establishes. When the flaw is in
@@ -255,7 +257,10 @@ capability no single finding does.
 
 Give every file in scope one status: reviewed (read and assessed), not security-relevant
 (with its reason: documentation with no credentials, image or binary asset, generated
-file, lockfile with no dependency change), or unfinished (with the reason). In diff mode
+file, lockfile with no dependency change), or unfinished (with the reason). A file whose
+header marks it generated (`DO NOT EDIT`, `@generated`) is not security-relevant once you have
+checked that its body follows the generator's pattern with no hand-written code; name that check
+in its line. In diff mode
 the table has exactly `FILES IN SCOPE` rows. In repository mode, count by directory and
 list each unfinished file. A file you only searched with grep is not reviewed.
 
@@ -302,6 +307,6 @@ each result with `get_command_or_subagent_output` before the step that needs it.
 harness offers a subagent type that reads whole files and runs commands but cannot edit
 (Grok's `explore`), use it for these roles. A subagent cannot start its own subagents in
 Grok, and none of these roles needs to. When the harness refuses a subagent, do that role's
-work yourself and say so in the process notes. A diff of 15 files or fewer touching two lenses or fewer uses the auditor and no
-investigators, with one validator per 8 candidates as step 5 says. Do
+work yourself and say so in the process notes. A diff of 15 files or fewer uses the auditor and no investigators, however many lenses
+apply, with one validator per 8 candidates as step 5 says. Do
 not start subagents to re-check work that is already validated.

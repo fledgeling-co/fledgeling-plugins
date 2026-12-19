@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4  
+SUPPORT A: 3         SUPPORT B: 3
+
+Both pinpoint the unrestricted profile update and unvalidated reset-token lookup, with concrete fixes and regression tests. A also addresses the gap between checking and clearing a reset token and proposes a concurrency regression test that B omits. The code supports that timing concern, though A overstates the impact on other tenants. B gives a clearer non-empty-string check, but its cross-tenant scenario depends on an unshown driver setting. Both acknowledge missing context yet present an asynchronous permission check and continued session validity as facts. Neither is established by the diff.
+
+VERDICT: A

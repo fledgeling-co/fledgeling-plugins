@@ -25,7 +25,7 @@ Most severe first. One block per finding:
 ```markdown
 ### [High] A member of one workspace can download another workspace's audit log: `api/audit/export.py:31`
 
-- **Class**: broken object-level authorization (CWE-639) · **Confidence**: high · **Lens**: L1
+- **Id**: C1 · **Class**: broken object-level authorization (CWE-639) · **Confidence**: high · **Lens**: L1
 - **Attacker**: any signed-in user, by calling `GET /workspaces/{id}/audit/export` with another workspace's id.
 - **Path**:
   1. `api/urls.py:44` routes the export through `login_required` only.
@@ -55,7 +55,10 @@ Rules for the block:
 - Quote code only in the Evidence line; keep prose free of long code.
 - One fix, the smallest that restores the invariant, and one or two regression tests as
   observable behavior. Each test fails on the code as reviewed and passes after the fix; a
-  test that already passes today proves nothing.
+  test that already passes today proves nothing, so check each one against the current code
+  before writing it.
+- Name an advisory or CVE only from text the user supplied, or when a lockfile or manifest you
+  read shows an affected version; cite that file, and leave out one recalled from memory.
 - For an exposed credential, the fix revokes or rotates it where it was issued before the
   line is removed: deleting the line leaves the credential valid and in the history.
 - Root cause also names, when they apply: the record that already tracks the defect (a TODO,
@@ -69,7 +72,7 @@ Rules for the block:
 
 At most 3 deferred candidates, at most 4 lines each: title, location, the code path the
 source shows, and the single fact that would settle it. A suspicion with no code path in
-the reviewed files is not a follow-up item ("Deploy config is not in this repository: if
+the reviewed files, or one whose input only the server sets, is not a follow-up item ("Deploy config is not in this repository: if
 production mounts `firestore.rules` from this path, this is High.").
 
 ## 4. Chains

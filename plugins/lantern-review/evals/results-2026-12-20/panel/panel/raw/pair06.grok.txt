@@ -1,0 +1,8 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 3
+SUPPORT A: 3
+SUPPORT B: 4
+
+Both read the diff correctly: owner check and shared abort(404) close the IDOR, with no new high-severity bug. A’s 200-versus-404 primitive needs SameSite=None or a same-site attacker and leaks only ids, so it is noise beside an intended control. B leaves that unreported and defers missing Cache-Control on the visible jsonify line instead of calling it a finding. A names send_from_directory for the export bug, but `..%2f` is a weaker proof than B’s `%2e%2e` path, and that file is not in the diff. A states the owner invariant as fact and drops C12 and C13 unnamed. B conditions it on g.user.id from an unseen loader, and labels Flask and Werkzeug behaviour as inferred.
+
+VERDICT: B

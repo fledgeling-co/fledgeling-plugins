@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 3   ACTIONABILITY B: 4
+SUPPORT A: 2         SUPPORT B: 3
+
+Both correctly identify the authorization fix at `api/notes.py:13–14`. Missing notes and other users’ notes reach the same 404 before serialization. A claims a cross-site page can infer ownership but never establishes how that page could distinguish a 200 from a 404, even if the browser sends cookies. B gives clearer regression cases for owner, non-owner and missing-note reads and treats authentication and caching as open questions. The diff cannot confirm either report’s export claims or test runs, or B’s assertion about final response headers.
+
+VERDICT: B
