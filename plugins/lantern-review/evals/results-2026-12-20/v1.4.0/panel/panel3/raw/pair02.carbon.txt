@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 2
+SUPPORT A: 3         SUPPORT B: 2
+
+Both reports identify the three core flaws (public invoice reads, unguarded project deletion, and user mass assignment) without false alarms, though both rely on repository files absent from the diff shown. Report A is more actionable and accurate: it unifies project authentication and tenant scoping into one complete fix, whereas B splits them into sequential steps and miscounts `update-user.dto.ts` as a tRPC router in coverage. Both honestly note unreviewed modules.
+
+VERDICT: A

@@ -113,6 +113,17 @@ its entry id; and a line saying so when the change edits the owners' file.
 - Counts: reviewed, not security-relevant, unfinished. In diff mode the three add up to
   the files in scope; list every unfinished file with its reason, and list the
   not-security-relevant files on one line.
+- Status rules. A file whose header marks it generated (`DO NOT EDIT`, `@generated`) is not
+  security-relevant once you have checked that its body follows the generator's pattern with no
+  hand-written code; name that check in its line. Vendored libraries, built output and
+  minified bundles that ship are not generated files for this rule: search them for
+  credentials and inlined environment values, and review a vendored copy that differs from
+  the upstream version it names as source.
+- Ingress families, one line each: kind, exposure, files reviewed of files present. A public
+  family, or an HTTP, RPC, queue, cron, webhook or agent-tool family, with no reviewed file is
+  unfinished work whatever the file counts say, and the verdict line says so. In
+  repository mode, the number of `removed-controls.txt` entries read and how many became
+  candidates, and any `LENS BLIND SPOTS` language with how its files were routed.
 - Candidates an owners' entry suppressed, grouped by entry id, each with its title and
   location, so the reader can audit each call.
 - Other candidates suppressed or not applicable, one line each of at most 30 words with the

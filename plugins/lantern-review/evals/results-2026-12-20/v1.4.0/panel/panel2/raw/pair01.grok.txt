@@ -1,0 +1,8 @@
+ACTIONABILITY A: 4
+ACTIONABILITY B: 5
+SUPPORT A: 4
+SUPPORT B: 5
+
+Both reports catch the two real defects. Commit 42fe1bd removes `assertSameOrg` from `POST /projects/:id/archive`, so any signed-in member updates any project by id (`src/projects/routes.js:14-16`). Throws from `assertSameOrg` and from `String(req.body.email)` reject async handlers, and `src/app.js` has no error middleware. Both label Express 4’s ignored promise as inferred. Parameterized SQL, the members `router.use(requireUser)` move, and the GET org check are rightly suppressed. B is more usable: its archive fix binds `org_id` and says not to restore the throwing helper, and its tests cover both sinks. A misstates a form POST to invite as inserting `"undefined"`; with only `express.json()`, a form leaves `req.body` unset and the handler throws. A’s session-store follow-up is the sharper residual question; B still records that file as unreviewed.
+
+VERDICT: B

@@ -1,0 +1,9 @@
+new repo-mode rc=0 644s report=yes
+new repo-history rc=0 842s report=yes
+old repo-history rc=0 1005s report=yes
+new deleted-guard rc=0 611s report=yes
+new recheck-earlier rc=0 447s report=yes
+new precision-guard rc=0 648s report=yes
+new2 repo-history rc=0 849s report=yes
+new2 nest-trpc-defaults rc=0 515s report=yes
+new2 env-switches rc=0 733s report=yes

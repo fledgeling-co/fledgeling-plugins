@@ -1,0 +1,6 @@
+ACTIONABILITY A: 3   ACTIONABILITY B: 3
+SUPPORT A: 2         SUPPORT B: 3
+
+Both reports identify the core authentication, fallback-secret, and token-replay flaws. Report B better avoids false alarms and shows stronger honesty by deferring the CSRF claim to follow-up, because cookie attributes cannot be established from the diff. Report B also offers safer, more actionable fixes, including development-only auth-bypass gating and atomic invite consumption.
+
+VERDICT: B

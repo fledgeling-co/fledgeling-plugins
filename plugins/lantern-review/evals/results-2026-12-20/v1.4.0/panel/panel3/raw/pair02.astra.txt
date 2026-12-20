@@ -1,0 +1,8 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 3         SUPPORT B: 2
+
+Both identify the strongest issue at `invoices.ts:10`. Without a session, the caller supplies the invoice owner. An all-row read depends on Prisma’s handling of `undefined`. Both correctly dismiss the constant health response.
+
+A pairs authentication and ownership checks in one delete fix, tests both failure paths, and checks that valid bio edits still work. B acknowledges that project ownership is unknown yet counts cross-tenant deletion separately and assumes an admin-only policy for shared projects. Both cite unseen services, guards and validation settings as facts. The diff alone establishes neither unauthorized deletion nor role escalation.
+
+VERDICT: A

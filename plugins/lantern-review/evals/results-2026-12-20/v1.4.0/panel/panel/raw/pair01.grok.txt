@@ -1,0 +1,10 @@
+ACTIONABILITY A: 5
+ACTIONABILITY B: 4
+SUPPORT A: 4
+SUPPORT B: 3
+
+Both reports correctly flag the high-severity archive bug: commit 42fe1bd removed `assertSameOrg`, so `POST /projects/:id/archive` updates by id alone. The line, the `org_id` predicate, and the 404 test match the code. Both also trace the post-`await` throw in `assertSameOrg`, label Express 4’s ignored rejection as inference, and note the missing entrypoint.
+
+A leaves CSRF and a rejecting `readSession` as follow-ups, since `session-store` is absent. B grades both Medium. C3 exists only if `readSession` rejects, which this tree cannot show. C4 depends on `SameSite`, and a form invite does not store `"undefined"`: with no urlencoded parser, `req.body` is unset and `req.body.email` throws. A is the more accurate brief.
+
+VERDICT: A

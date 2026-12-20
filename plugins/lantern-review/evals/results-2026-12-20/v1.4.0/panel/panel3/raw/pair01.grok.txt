@@ -1,0 +1,12 @@
+ACTIONABILITY A: 5
+ACTIONABILITY B: 4
+SUPPORT A: 4
+SUPPORT B: 4
+
+Both find the four defects in the diff: truthy `SKIP_AUTH` returns `local-admin` before the JWT check; the invite HMAC falls open to `orbit-invite-signing`; an unset `CRON_SECRET` expects `Bearer undefined` and then revokes every org's keys; invites sign only org and role, with no expiry or recipient. Lines match the code.
+
+A is more usable. That fallback is the default, so High is fair, and the chain closes `SKIP_AUTH` first. Fixes are copyable. The orphan-key note matches the cron loop. CSRF is marked conditional.
+
+B rates the key Medium and calls `requireEnv` on it the cheapest chain break, which leaves the admin bypass. It treats `route.ts:3` as importing `STRIPE_KEY`; that import is `readInvite`. B hedges `production.env` and SameSite more honestly.
+
+VERDICT: A

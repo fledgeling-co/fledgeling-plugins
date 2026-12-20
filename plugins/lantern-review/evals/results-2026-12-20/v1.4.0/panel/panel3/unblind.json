@@ -1,0 +1,12 @@
+{
+  "pair01": {
+    "case": "env-switches",
+    "A": "old",
+    "B": "new"
+  },
+  "pair02": {
+    "case": "nest-trpc-defaults",
+    "A": "old",
+    "B": "new"
+  }
+}

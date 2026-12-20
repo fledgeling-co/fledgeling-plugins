@@ -20,6 +20,8 @@
 #   surfaces.txt   files grouped by review lens, from path and content hints
 #   sections.txt   the deeper lens blocks whose Signals match files in scope
 #   frameworks.txt the framework-defaults sections whose configuration files exist
+#   removed-controls.txt  repository mode: commits of the last 12 months that removed lines
+#                  looking like a control from a file still present (commit, date, path, count)
 #   hotspots.txt   path:line of each match for the patterns in references/hotspots.md,
 #                  "(changed)" when the change adds or edits the line; never the line itself
 #   policies.txt   every SECURITY.md in the repository, with the directory it governs
@@ -251,6 +253,7 @@ while IFS=$'\t' read -r lnum ltitle lpath lcontent; do
   fi
   hits=$(match_files "$lpath" "$lcontent")
   n=$(printf '%s' "$hits" | grep -c . || true)
+  [ "$n" -gt 0 ] && printf '%s\n' "$hits" >>"$out/.lenshits"
   { printf '## %s %s: %s file(s)\n' "$lnum" "$ltitle" "$n"; [ "$n" -gt 0 ] && list_hits "$hits" 60; echo; } >>"$out/surfaces.txt"
   [ "$n" -gt 0 ] && lenses_hit="$lenses_hit$lnum "
   lenses_seen=$((lenses_seen + 1))
@@ -264,6 +267,17 @@ done < <(awk '
   }
   END { flush() }' "$REF/lenses.md")
 [ "$lenses_seen" -gt 0 ] || echo "(references/lenses.md has no lens headings)" >>"$out/surfaces.txt"
+
+# ---- Lens blind spots: a language with many files in scope that almost no lens signal matched. ----
+# Thresholds follow deepsec's coverage policy: at least 50 files, at least a fifth of the files in
+# scope, and under 1% of them matched by any lens. Those files still need routing by reading.
+blind_spots=$(esc_nul <"$files_list" | awk -v hitsfile="$out/.lenshits" '
+  function ext(p,   b) { b = p; sub(/.*\//, "", b); if (b !~ /\./ || b ~ /^\.[^.]*$/) return "(none)"; sub(/.*\./, "", b); return "." tolower(b) }
+  BEGIN { while ((getline l < hitsfile) > 0) hit[l] = 1 }
+  { e = ext($0); tot[e]++; all++; if ($0 in hit) h[e]++ }
+  END { for (e in tot) if (e != "(none)" && tot[e] >= 50 && tot[e] >= 0.2 * all && (h[e] + 0) < 0.01 * tot[e])
+          printf "%s (%d files, %d matched a lens)\n", e, tot[e], h[e] + 0 }' 2>/dev/null | sort)
+rm -f "$out/.lenshits"
 
 # ---- Deeper lens blocks whose signals match, under lenses that have files. ----
 # Block signals are single words that also occur outside the risk ("extern", "export"), so a
@@ -368,6 +382,33 @@ fi
 rm -f "$changed"
 [ "$hotspots_hit" -gt 0 ] || echo "(no line matched a pattern in references/hotspots.md)" >"$out/hotspots.txt"
 
+# ---- Removed controls in history (repository mode). ----
+# Commits from the last 12 months (at most 300) whose removed lines look like a control: an auth
+# or permission check, a guard, CSRF, a signature or token check, a rate limit, a sanitiser or an
+# owner or tenant condition. Only commit, date, path and a count are written, never the lines.
+: >"$out/removed-controls.txt"
+removed_hit=0
+if [ "$mode" = repo ] && has_commit HEAD; then
+  CONTROL_RE='(assert|ensure|check|verify|require|enforce|guard|can)[a-z_]*(auth|user|admin|role|permission|login|session|owner|member|scope|org|tenant|access|account|team|signature|token|csrf|webhook)|login_required|permission_required|useguards|authoriz|is_?admin|has_?(role|permission|access|scope)|check_?(auth|permission|access|owner|scope)|verify[a-z_]*(signature|token|jwt|hmac|csrf|webhook)|csrf|xsrf|before_action|before_request|permission_classes|current_user|ratelimit|rate_limit|throttle|sanitiz|escape[(]|dompurify|ensure_?owner|owner_?id|tenant_?id|org_?id|account_?id|timingsafeequal|compare_digest'
+  git_ log --since=12.months --max-count=300 --date=short --format='@@COMMIT %h %ad' -p -U0 \
+      --no-ext-diff --no-textconv -- ${paths[@]+"${paths[@]}"} 2>/dev/null \
+    | awk -v re="$CONTROL_RE" '
+        /^@@COMMIT / { c = $3 "\t" $2; next }
+        /^diff --git / { f = ""; next }
+        /^--- / { next }
+        /^\+\+\+ / { f = substr($0, 5); sub(/^b\//, "", f); next }
+        /^-/ { if (f != "" && f != "/dev/null" && tolower(substr($0, 2)) ~ re) n[c "\t" f]++; next }
+        END { for (k in n) print k "\t" n[k] }' \
+    | sort -r | while IFS=$'\t' read -r d h f k; do
+        [ -f "$f" ] && printf '%s %s %s: %s removed line(s) that look like a control\n' "$h" "$d" "$(esc "$f")" "$k"
+      done >"$out/.removed"
+  removed_hit=$(grep -c . "$out/.removed" || true)
+  head -40 "$out/.removed" >"$out/removed-controls.txt"
+  [ "$removed_hit" -gt 40 ] && printf '... and %s more\n' "$((removed_hit - 40))" >>"$out/removed-controls.txt"
+  rm -f "$out/.removed"
+fi
+[ "$removed_hit" -gt 0 ] || echo "(no commit in the last 12 months removed a line that looks like a control from a file still present, or diff mode)" >"$out/removed-controls.txt"
+
 # ---- The owners' threat model file. ----
 TM_MAX_BYTES=60000
 tm_path="" tm_from="none"
@@ -430,8 +471,10 @@ in_scope=$(grep -c . "$out/files.tsv")
   echo "POLICIES: $(grep -c '^== ' "$out/policies.txt" || true) SECURITY.md file(s)"
   echo "THREAT MODEL: ${tm_path:-none} (${tm_from})"
   echo "LENS BLOCKS MATCHED: $sections_hit; FRAMEWORKS FOUND: $frameworks_hit; HOTSPOT PATTERNS HIT: $hotspots_hit"
+  echo "LENS BLIND SPOTS: ${blind_spots:-none}" | tr '\n' ';' | sed 's/;$//'; echo
+  [ "$mode" = repo ] && echo "REMOVED CONTROLS IN HISTORY: $removed_hit commit-file pair(s) in the last 12 months"
   echo "CONTEXT DIR: $out"
-  echo "  summary.txt files.tsv surfaces.txt sections.txt frameworks.txt hotspots.txt policies.txt$([ -n "$tm_path" ] && echo ' owners-threat-model.md')$([ "$mode" = diff ] && echo ' status.txt commits.txt diff.patch untracked.patch diff-index.tsv diffs/')"
+  echo "  summary.txt files.tsv surfaces.txt sections.txt frameworks.txt hotspots.txt policies.txt$([ "$mode" = repo ] && echo ' removed-controls.txt')$([ -n "$tm_path" ] && echo ' owners-threat-model.md')$([ "$mode" = diff ] && echo ' status.txt commits.txt diff.patch untracked.patch diff-index.tsv diffs/')"
 } | tee "$out/summary.txt"
 rm -f "$files_list" "$readable"
 exit 0

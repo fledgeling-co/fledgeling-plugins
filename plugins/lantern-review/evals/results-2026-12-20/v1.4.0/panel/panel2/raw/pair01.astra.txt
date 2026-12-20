@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 5
+SUPPORT A: 4         SUPPORT B: 4
+
+Both trace the cross-organisation archive vulnerability to 42fe1bd, recognise that 2a2e8be preserved authentication, and identify the async rejection paths. Both provide precise locations, fixes and regression tests, and qualify the process crash by runtime. A additionally proposes testing successful same-organisation archiving and explicitly covers session middleware in its fix. A overstates what a bare database pool proves about row-level security. Both incorrectly assume an omitted SameSite attribute establishes CSRF exposure. B compounds this by rating the speculative attack chain High. A also identifies the missing session implementation as an important unresolved trust boundary. Its more restrained findings give it a narrow edge.
+
+VERDICT: A

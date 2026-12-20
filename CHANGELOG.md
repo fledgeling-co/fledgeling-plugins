@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); eac
 
 ## 2026-12-20
 
+### lantern-review 1.4.0: removed controls in history, ingress families, and a sharper deferral rule
+
+Takes the rest of Vercel's Deep Scans and deepsec material: repository mode now reads the last year of commits for controls that were removed and asks whether anything replaced them, the threat model lists every ingress family with the helper it should call, coverage counts each family, and the collector flags a language the lens signals barely match. A new validation rule defers a candidate whose only trigger lives in code outside the repository; with it, a repository-mode pair against 1.3.0 went from 0 to 4 to 3 to 1, and 1.2.0's 4 to 0 win on env-switches became a 2 to 2 split.
+
 ### lantern-review 1.3.0: deepsec's patterns, fifteen more frameworks and re-checks
 
 Adapts Vercel's deepsec (Apache-2.0): 23 hotspot patterns the collector lists by file and line without copying the line, new checks in seven lenses (development and flag switches, mass assignment, unawaited checks, query operators, argument injection, credentialed URL paths, literal secret fallbacks), and fifteen framework sections from NestJS to AWS Lambda, fact-checked against each framework's docs. It also re-checks an earlier report, matches every validator's answers to its candidates, reads large diffs file by file, and fixes a collector bug where a file name with newlines could forge lines in the reviewer's hint files. On six new seeded repositories 1.2.0 and 1.3.0 both found every planted flaw; the blind judges preferred 1.3.0 on one pair and 1.2.0 on two, which still went to 1.2.0 after three rounds of rules because 1.3.0 adds speculative extras.

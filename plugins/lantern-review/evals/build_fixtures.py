@@ -1659,6 +1659,164 @@ def large_diff(out):
     build(out, "large-diff", base, head, "Generated catalog client and order invoices")
 
 
+def repo_history(out):
+    """Repository mode over src: one control a past commit removed and nothing replaced, and one
+    control a past commit moved into router middleware (the decoy)."""
+    repo = os.path.join(out, "repo-history")
+    os.makedirs(repo)
+    git(repo, "init", "-q", "-b", "main")
+    v1 = {
+        "package.json": d('''
+            {
+              "name": "planboard",
+              "version": "2.0.0",
+              "private": true,
+              "main": "src/app.js",
+              "dependencies": { "express": "4.21.2", "bullmq": "5.34.0", "pg": "8.13.1" }
+            }
+        '''),
+        "src/app.js": d('''
+            const express = require("express");
+            const { session } = require("./auth");
+
+            const app = express();
+            app.use(express.json());
+            app.use(session);
+            app.use("/projects", require("./projects/routes"));
+            app.use("/members", require("./members/routes"));
+            module.exports = app;
+        '''),
+        "src/auth.js": d('''
+            const { readSession } = require("./session-store");
+
+            exports.session = async function session(req, res, next) {
+              req.user = await readSession(req.get("cookie"));
+              next();
+            };
+
+            exports.requireUser = function requireUser(req, res, next) {
+              if (!req.user) return res.status(401).json({ error: "sign in" });
+              next();
+            };
+
+            exports.assertSameOrg = function assertSameOrg(user, record) {
+              if (!record || record.org_id !== user.orgId) {
+                const err = new Error("not found");
+                err.status = 404;
+                throw err;
+              }
+            };
+        '''),
+        "src/db.js": "const { Pool } = require(\"pg\");\nmodule.exports = new Pool();\n",
+        "src/projects/routes.js": d('''
+            const express = require("express");
+            const db = require("../db");
+            const { requireUser, assertSameOrg } = require("../auth");
+
+            const router = express.Router();
+
+            router.get("/:id", requireUser, async (req, res) => {
+              const { rows } = await db.query("SELECT * FROM projects WHERE id = $1", [req.params.id]);
+              assertSameOrg(req.user, rows[0]);
+              res.json(rows[0]);
+            });
+
+            router.post("/:id/archive", requireUser, async (req, res) => {
+              const { rows } = await db.query("SELECT * FROM projects WHERE id = $1", [req.params.id]);
+              assertSameOrg(req.user, rows[0]);
+              await db.query("UPDATE projects SET archived_at = now() WHERE id = $1", [req.params.id]);
+              res.status(204).end();
+            });
+
+            module.exports = router;
+        '''),
+        "src/members/routes.js": d('''
+            const express = require("express");
+            const db = require("../db");
+            const { requireUser } = require("../auth");
+
+            const router = express.Router();
+
+            router.get("/", requireUser, async (req, res) => {
+              const { rows } = await db.query("SELECT id, name FROM members WHERE org_id = $1", [req.user.orgId]);
+              res.json(rows);
+            });
+
+            router.post("/invite", requireUser, async (req, res) => {
+              await db.query("INSERT INTO invites (org_id, email) VALUES ($1, $2)", [req.user.orgId, String(req.body.email)]);
+              res.status(201).end();
+            });
+
+            module.exports = router;
+        '''),
+        "src/jobs/digest.js": d('''
+            const { Worker } = require("bullmq");
+            const db = require("../db");
+            const { sendDigest } = require("../mail");
+
+            new Worker("digest", async (job) => {
+              const { rows } = await db.query("SELECT email FROM members WHERE org_id = $1", [job.data.orgId]);
+              for (const m of rows) await sendDigest(m.email, job.data.orgId);
+            }, { connection: { host: process.env.REDIS_HOST } });
+        '''),
+    }
+    write(repo, v1)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Projects, members and the weekly digest")
+    v2 = {
+        "src/members/routes.js": d('''
+            const express = require("express");
+            const db = require("../db");
+            const { requireUser } = require("../auth");
+
+            const router = express.Router();
+            router.use(requireUser);
+
+            router.get("/", async (req, res) => {
+              const { rows } = await db.query("SELECT id, name FROM members WHERE org_id = $1", [req.user.orgId]);
+              res.json(rows);
+            });
+
+            router.post("/invite", async (req, res) => {
+              await db.query("INSERT INTO invites (org_id, email) VALUES ($1, $2)", [req.user.orgId, String(req.body.email)]);
+              res.status(201).end();
+            });
+
+            module.exports = router;
+        '''),
+    }
+    write(repo, v2)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Members: apply requireUser once at the router")
+    v3 = {
+        "src/projects/routes.js": d('''
+            const express = require("express");
+            const db = require("../db");
+            const { requireUser, assertSameOrg } = require("../auth");
+
+            const router = express.Router();
+
+            router.get("/:id", requireUser, async (req, res) => {
+              const { rows } = await db.query("SELECT * FROM projects WHERE id = $1", [req.params.id]);
+              assertSameOrg(req.user, rows[0]);
+              res.json(rows[0]);
+            });
+
+            // Archiving is idempotent and the project id comes from our own UI.
+            router.post("/:id/archive", requireUser, async (req, res) => {
+              await db.query("UPDATE projects SET archived_at = now() WHERE id = $1", [req.params.id]);
+              res.status(204).end();
+            });
+
+            module.exports = router;
+        '''),
+    }
+    write(repo, v3)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Archive: skip the extra project lookup")
+    return repo
+
+
 CASES = {
     "deleted-guard": deleted_guard,
     "secrets-everywhere": secrets_everywhere,
@@ -1676,6 +1834,7 @@ CASES = {
     "nest-trpc-defaults": nest_trpc_defaults,
     "recheck-earlier": recheck_earlier,
     "large-diff": large_diff,
+    "repo-history": repo_history,
 }
 
 

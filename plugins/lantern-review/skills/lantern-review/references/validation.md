@@ -68,7 +68,11 @@ Give each candidate exactly one:
 - **not applicable**: the claim does not fit this target (an absent component, an unresolved version).
 - **deferred**: the source cannot tell you whether the code is flawed at all, and a named fact
   would decide it, such as which config file production loads or whether outsiders hold a
-  role. Name the smallest such fact. When only the reach or impact of a flaw in the code depends
+  role. The same holds when the only trigger runs through code that is not in the repository
+  (a session store that might reject, cookie attributes set elsewhere) and nothing in the
+  repository shows an attacker can cause it: defer with that step as the settling fact. "Holds
+  if" is for a flaw an attacker triggers from code in the repository whose reach or impact
+  depends on an outside step. Name the smallest such fact. When only the reach or impact of a flaw in the code depends
   on such a fact, it is reportable: grade what the source establishes and record the
   dependency for "Would change the grade".
 
@@ -108,7 +112,8 @@ Rules that keep this honest:
 - Keep independently reachable instances separate. Merge candidates only when they share
   the broken control and the fix.
 - A candidate taken from an earlier lantern-review report keeps its earlier id beside its new
-  one (`C4, was C2`). Judge the earlier claim as it was written. When the code that carried it
+  one (`C4, was C2`). Match it to the code by its file, class and the operation it names, not by
+  line number, because lines move between commits. Judge the earlier claim as it was written. When the code that carried it
   changed so the claim no longer holds, suppress it as fixed and cite the line that fixed it,
   and in diff mode the commit from `commits.txt`. The bar does not rise on a re-check: a new
   problem you notice there is a new candidate, not a reason to keep the old one open.

@@ -185,4 +185,17 @@ printf 'const k = process.env.API_TOKEN || "abcdefg";\nreq.params.id\n' > "$(pri
 "$C/collect-context.sh" --base HEAD~1 --out "$T/ctx-h2" >/dev/null 2>&1
 check "a newline in a file name is escaped in hotspots.txt and surfaces.txt, so it forges no line" '! grep -q "^ *H1 L1 Forged" "$T/ctx-h2/hotspots.txt" && ! grep -q "^ *## L9 Forged" "$T/ctx-h2/surfaces.txt" && grep -q "^  evil\\\\nH1 L1 Forged" "$T/ctx-h2/hotspots.txt" && grep -q "^  evil\\\\nH1 L1 Forged" "$T/ctx-h2/surfaces.txt"'
 
+# 9: removed controls in history and lens blind spots (1.4.0)
+git init -q "$T/k" && cd "$T/k" && mkdir -p src/routes lib
+printf 'router.delete("/users/:id", requireAdmin, async (req, res) => {\n  await db.users.delete({ id: req.params.id, tenant_id: req.user.tenantId });\n});\n' > src/routes/users.js
+printf 'gone\n' > src/routes/old.js
+git add -A && git commit -q -m base
+printf 'router.delete("/users/:id", async (req, res) => {\n  await db.users.delete({ id: req.params.id });\n});\n' > src/routes/users.js
+git rm -q src/routes/old.js && git add -A && git commit -q -m "Simplify user deletion"
+for i in $(seq 1 60); do printf 'defmodule M%s do\n  def f(x), do: x\nend\n' "$i" > "lib/m$i.exs"; done
+git add -A && git commit -q -m elixir
+"$C/collect-context.sh" --repo --out "$T/ctx-k" >/dev/null 2>&1
+check "repository mode lists a commit that removed control lines from a file still present, without the lines" 'grep -q " src/routes/users.js: 2 removed line(s)" "$T/ctx-k/removed-controls.txt" && ! grep -q "requireAdmin" "$T/ctx-k/removed-controls.txt" && ! grep -q "old.js" "$T/ctx-k/removed-controls.txt"'
+check "a language with 60 files and no lens match is named as a blind spot" 'grep -q "^LENS BLIND SPOTS: .exs (60 files, 0 matched a lens)" "$T/ctx-k/summary.txt"'
+
 exit $fail

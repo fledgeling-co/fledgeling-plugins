@@ -1,0 +1,7 @@
+🫥
+ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the same two real issues, the cross-tenant archive from 42fe1bd and the unhandled async rejections, with matching, correct paths and fixes. Neither raises a false alarm. B adds an accurate pre-auth stack-trace note, the CSRF-into-archive chain, and warns that re-adding `assertSameOrg` would import C2. A alone flags the absent session store as a follow-up and wraps the session middleware in its fix. On honesty, B states its validators ran nothing, while A lists "inputs tried" without saying whether anything executed. B's "High once confirmed" for the crash is conditional and stated as such. B is marginally more useful.
+
+VERDICT: B

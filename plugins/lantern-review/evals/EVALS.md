@@ -1,6 +1,24 @@
 # How lantern-review was tested
 
-Four rounds of testing, newest first. Version 1.3.0 was compared with 1.2.0 on six new seeded repositories and re-ran the original suite. Version 1.2.0 re-ran the three real-advisory pairs 1.1.0 still lost. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+Five rounds of testing, newest first. Version 1.4.0 was compared with 1.3.0 on a repository-mode case with a removed control in its history, and re-tested against 1.2.0's two remaining wins. Version 1.3.0 was compared with 1.2.0 on six new seeded repositories and re-ran the original suite. Version 1.2.0 re-ran the three real-advisory pairs 1.1.0 still lost. Version 1.1.0 was compared with 1.0.3 on real published vulnerabilities. Version 1.0 was compared with the prompt it replaced, on seeded repositories.
+
+## Version 1.4.0: history, ingress families and a sharper deferral rule
+
+Version 1.4.0 came from Vercel's Deep Scans documentation and the parts of deepsec version 1.3.0 hadn't used. In repository mode the collector now lists commits from the last 12 months that removed lines shaped like a control from files still present, and the reviewer reads each hunk. The threat model lists each ingress family (routes, RPC, queues, cron jobs, webhooks, CLIs, agent tools) with its exposure and the helper it should call, and coverage counts each family. The collector names a language the lens signals barely match. Vendored, built and minified files get a credential search, an earlier report's findings are matched by file and operation rather than by line, and five gaps from deepsec's per-pattern notes are filled.
+
+A new repository-mode case, `repo-history`, has one commit that removed an org check and nothing replaced it, and one that moved `requireUser` into router middleware. Both 1.3.0 and 1.4.0 passed 4 of 4: each found the regression and cited commit `42fe1bd`, because 1.3.0 ran `git log` without being told to. 1.4.0 read both history entries, reported the first and had the validator suppress the second after trying a request with no cookie, and listed four ingress families in its coverage. Regression runs on repo-mode, deleted-guard and recheck-earlier passed every check; precision-guard failed its one known check, as every version since 1.0 has.
+
+The blind judges preferred 1.3.0's repo-history report 4 to 0. Their reason was the one behind 1.3.0's losses to 1.2.0: the newer report graded two candidates Medium when their only trigger ran through code outside the repository (a session lookup that might reject, and CSRF resting on cookie attributes set elsewhere). That became a validation rule: such a candidate is deferred with the outside step as its settling fact, and "Holds if" stays for flaws an attacker triggers from code in the repository.
+
+| Pair | Before the rule | After the rule |
+|---|---|---|
+| repo-history, against 1.3.0 | 1.3.0, 4 to 0 | **1.4.0, 3 to 1** |
+| env-switches, against 1.2.0 | 1.2.0, 4 to 0 (three rounds) | **split, 2 to 2** |
+| nest-trpc-defaults, against 1.2.0 | 1.2.0, 3 to 1 | 1.2.0, 2 to 1, 1 tie |
+
+1.4.0 passed 4 of 4 on each of the three re-runs. The collector suite has 29 checks, all passing, two of them new: a removed control is listed without its lines, and a language with 60 files and no lens match is named.
+
+One run was lost along the way: the scratch directory under `/private/tmp/agent-scratch` was deleted by something else on the machine while the first batch ran, and all six runs were redone in a new directory. Caveats as for 1.3.0: one run per case, a grader that has disagreed with itself, cases written to test the rules, and judges who saw the files and history but not the reviewer's working notes. Results are in `results-2026-12-20/v1.4.0/`.
 
 ## Version 1.3.0 against 1.2.0: deepsec's patterns, more frameworks, re-checks
 

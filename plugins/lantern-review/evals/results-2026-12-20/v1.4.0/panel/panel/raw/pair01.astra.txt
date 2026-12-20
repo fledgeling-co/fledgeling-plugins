@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 3
+
+Both trace the cross-tenant archive vulnerability to 42fe1bd, correctly recognize that 2a2e8be preserved authentication, and provide precise fixes and regression tests for the archive and async error-handling defects. A better separates findings from follow-up. B acknowledges missing evidence but still rates two conditional scenarios Medium. Nothing shown establishes that an attacker can make `readSession` reject or that browsers send the session cookie on cross-site POSTs. B’s proposed stub forces rejection, testing error handling without proving exploitability. A also overstates what a plain database pool proves about row-level security.
+
+VERDICT: A

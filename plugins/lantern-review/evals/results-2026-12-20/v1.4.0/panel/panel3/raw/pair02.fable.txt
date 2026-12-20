@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the same real problems: the anonymous invoice read through `publicProcedure` with a client-supplied `userId`, the unguarded `DELETE /projects/:id`, the missing org scope on that delete, and mass assignment on `PATCH /users/me`. A folds the org-scope gap into its delete finding and fixes both at once; B splits it into a separate Medium that survives the guard fix. Coverage and fixes are equivalent. Neither raises a false alarm, and both suppress the health endpoint correctly. Both cite files outside the diff (`main.ts`, `trpc.ts`, services), mark dependency behaviour as inferred, and list the absent files their conclusions depend on. I checked the claims against the diff only.
+
+VERDICT: TIE

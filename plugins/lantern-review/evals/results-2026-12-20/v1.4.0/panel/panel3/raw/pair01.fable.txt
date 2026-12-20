@@ -1,0 +1,13 @@
+🫥
+ACTIONABILITY A: 4   ACTIONABILITY B: 5
+SUPPORT A: 4         SUPPORT B: 4
+
+Both reports find the same four real issues: the `SKIP_AUTH` truthiness bypass, the fallback invite signing key, the cron `Bearer undefined` fail-open and the replayable invite. Their paths and line references match the diff.
+
+B holds CSRF as follow-up because the cookie's SameSite is unknown, whereas A reports it as a Low finding on the same unknown.
+
+B's fixes go slightly further: a `NODE_ENV === "development"` guard, a conditional-update consume, and a review of memberships created under the literal key.
+
+Both cite files outside the diff (`deploy/production.env`, `lib/env.ts`) that cannot be checked here, and both state their conditions honestly. B's "tried" probes are asserted, not shown.
+
+VERDICT: B

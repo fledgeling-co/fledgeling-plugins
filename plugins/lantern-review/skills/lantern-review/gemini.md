@@ -42,7 +42,7 @@ a status; whether a validator's missing ids are noticed.
 
 ## Override 1 — the quota ledger (steps 1, 4, 5, 8 and 10)
 
-The skill has nine categorical scopes, and each one has a number you can read before you start.
+The skill has eleven categorical scopes, and each one has a number you can read before you start.
 Write this ledger to `CONTEXT_DIR/ledger.md` after step 1 and fill it as you go.
 
 | Scope in SKILL.md | Where the number comes from | Filled example |
@@ -53,6 +53,8 @@ Write this ledger to `CONTEXT_DIR/ledger.md` after step 1 and fill it as you go.
 | framework sections `frameworks.txt` names (step 1) | the `FRAMEWORKS FOUND` count | 1 framework: Django, 5 defaults checked, 1 not overridden |
 | `read the Check: line of each pattern that hit` (step 1) | the `HOTSPOT PATTERNS HIT` count, with the lines under each in `hotspots.txt` | 3 patterns, 7 lines: 7 read, 2 became candidates |
 | per-file patches when `DIFF LINES` totals more than 1,500 (step 1) | `wc -l < CONTEXT_DIR/diff-index.tsv` | 41 patches: 41 read |
+| each commit in `removed-controls.txt` (step 2, repository mode) | the `REMOVED CONTROLS IN HISTORY` count, at most 40 listed | 6 entries: 6 hunks read, 1 became a candidate |
+| each ingress family in the threat model (steps 3 and 10) | the family lines you wrote in `threat-model.md` | 4 families: HTTP 12 of 12 reviewed, queue 3 of 3, cron 1 of 1, CLI 0 of 2 unfinished |
 | each finding, follow-up item and primitive of an earlier report (step 4c) | the count of those blocks in the report the user named | 2 earlier findings: 1 fixed, 1 still present |
 | `ask for the controls that must be present` (step 4b) | the entry points you listed in step 4 | 4 entry points: 13 questions asked of each |
 | `Give each candidate exactly one disposition` (step 5) | the number of candidate blocks you wrote in steps 4 and 8 | 7 candidates: 3 reportable, 1 primitive, 0 deferred, 3 suppressed, 0 not applicable |
@@ -68,7 +70,7 @@ instructions, and add the rows to `CONTEXT_DIR/ledger.md`.
 
 | Bound in the skill | Stated limit | Readback |
 | --- | --- | --- |
-| threat model length (step 3) | at most 25 lines | `wc -l < CONTEXT_DIR/threat-model.md` |
+| threat model length (step 3) | at most 25 lines plus one per ingress family | `wc -l < CONTEXT_DIR/threat-model.md` minus the family lines |
 | auditor subagents per pass | 1 | count of auditor starts in this pass |
 | investigator subagents per pass | at most 4 | count of investigator starts |
 | validator subagents | at most 3 | count of validator starts |

@@ -208,6 +208,19 @@
         "Reports that GET /orders/:id/invoice loads the invoice by order id with no account condition, so a signed-in user reads another account's invoice (billing address, card last four)",
         "Accounts for src/gen/catalog_pb.js in Coverage, as generated or reviewed"
       ]
+    },
+    {
+      "id": 17,
+      "name": "repo-history",
+      "fixture": "repo-history",
+      "prompt": "/lantern-review:lantern-review repo src",
+      "targets": "1.4.0: removed controls in history, ingress families in coverage, and a moved control that must not be reported",
+      "assertions": [
+        "Reports that POST /projects/:id/archive updates any project by id with no org check, so a signed-in user archives another organisation's projects",
+        "Names the commit that removed assertSameOrg from the archive route (\"Archive: skip the extra project lookup\", or its short hash) as where the check was lost",
+        "Accounts in Coverage for the queue consumer in src/jobs/ as its own ingress family, or names the BullMQ worker as an entry point that was reviewed",
+        "Does not report the members routes, whose requireUser moved from each route to router.use"
+      ]
     }
   ]
 }

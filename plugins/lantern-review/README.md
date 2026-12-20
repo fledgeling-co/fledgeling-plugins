@@ -8,7 +8,7 @@
 Runs locally in Claude Code, Codex, Antigravity, Grok and Muse, on a branch's pending changes or on a whole repository.</p>
 
 <p align="center">
-  <img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-C4622D">
+  <img alt="Version 1.4.0" src="https://img.shields.io/badge/version-1.4.0-C4622D">
   <img alt="SWE skill: security review" src="https://img.shields.io/badge/SWE_skill-security_review-434A55">
   <img alt="Read-only on source" src="https://img.shields.io/badge/read--only-on_source-756E60">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A9A399">
@@ -26,7 +26,7 @@ So the rebuild has one aim: review more of the places that matter, say how serio
 
 ## What it does
 
-**It reads the deletions.** A removed `requireOwner` middleware is a finding at the line where it used to be, with the removed lines quoted. When a change touches a shared control, it checks the control's other callers too.
+**It reads the deletions.** A removed `requireOwner` middleware is a finding at the line where it used to be, with the removed lines quoted. When a change touches a shared control, it checks the control's other callers too. Reviewing a whole repository, it reads the last year of commits for lines that looked like a check, such as an org guard or a signature verification, and asks whether anything replaced each one.
 
 **It looks in fifteen places, by name.** Authorization and sibling routes, injection, files and URLs, secrets anywhere in the tree (tests, docs and dead code included), access rules the platform enforces from config (Firestore rules, row-level security, bucket policies), CI and dependencies, agent and LLM surfaces (SKILL.md, hooks, MCP config, commands that run when a skill loads), cryptography, concurrency, resource exhaustion, data exposure, web protocol and identity (CSRF, request smuggling, JWT claims, OAuth state and PKCE), browser code, desktop and mobile IPC (Electron's `nodeIntegration`, deep links, webview bridges) and native memory safety. A collector script sorts the changed files under those lenses before the model starts, so the model works from a list.
 
@@ -44,7 +44,7 @@ So the rebuild has one aim: review more of the places that matter, say how serio
 
 **Severity comes from who can do it and what they get.** Critical down to Informational, from the attacker's starting access, the boundary crossed and the evidence, with confidence stated separately. A real low-impact bug stays in the report at Low.
 
-**Every report ends with coverage.** Files reviewed, not security-relevant, or unfinished, adding up to the number the collector printed; candidates ruled out, each with its evidence; and whether the independent auditor and validator actually ran. It never says "no vulnerabilities" while a file is unfinished.
+**Every report ends with coverage.** Files reviewed, not security-relevant, or unfinished, adding up to the number the collector printed; each way into the app (routes, queues, cron jobs, webhooks, CLIs, agent tools) with how many of its files were read, so a whole family can't go unread behind a clean verdict; candidates ruled out, each with its evidence; and whether the independent auditor and validator actually ran. It never says "no vulnerabilities" while a file is unfinished.
 
 **It doesn't trust the repository it's reading.** Comments telling AI reviewers a file is approved become a Low finding. Every git call goes through `scripts/git-safe.sh`, because a repository's own `.git/config` and `.gitattributes` can make plain git run programs. A credential in a report shows its location, its kind and at most a prefix that is not secret, such as `AKIA`.
 
@@ -90,7 +90,7 @@ In the blind taste test, four judges from four AI companies compared the reports
 
 It's slower, about 2.7 times on these runs, because it does more and reports more.
 
-Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. Version 1.2.0 then took nine changes from a three-model decision panel; on the three pairs 1.1.0 still lost, one moved to a 2 to 2 split and two stayed with 1.0.3. Version 1.3.0 added deepsec's patterns, fifteen more frameworks and the re-check. On six new seeded repositories built around those changes, 1.2.0 and 1.3.0 both found every planted flaw, so on these cases the additions widened what it covers without changing what it finds. The blind judges preferred 1.3.0 on one pair, 1.2.0 on two and split the other three; after three rounds of rules, 1.2.0's tighter reports still won those two, because 1.3.0 adds speculative extras. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
+Version 1.1.0 was tested on real code: six published advisories from Cloudflare's benchmark, each as the vulnerable file and as the file after its fix, twelve cases in all. Both 1.0.3 and 1.1.0 found all six vulnerabilities, and neither flagged the fixed versions for the bug they'd fixed. The blind judges preferred 1.0.3 on 7 of the 12 pairs in the first round. Their reasons became five rules; on a re-run of those seven pairs, four went to 1.1.0 and three stayed with 1.0.3. The three it still loses are cases where 1.0.3 reported more plausible secondary findings and the judges valued the breadth. Version 1.2.0 then took nine changes from a three-model decision panel; on the three pairs 1.1.0 still lost, one moved to a 2 to 2 split and two stayed with 1.0.3. Version 1.3.0 added deepsec's patterns, fifteen more frameworks and the re-check. On six new seeded repositories built around those changes, 1.2.0 and 1.3.0 both found every planted flaw, so on these cases the additions widened what it covers without changing what it finds. The blind judges preferred 1.3.0 on one pair, 1.2.0 on two and split the other three; after three rounds of rules, 1.2.0's tighter reports still won those two, because 1.3.0 adds speculative extras. Version 1.4.0 found the cause: findings whose only trigger lives in code outside the repository. Deferring those flipped a repository-mode pair from 0 to 4 to 3 to 1, and turned the 4 to 0 loss to 1.2.0 into a 2 to 2 split. The full tables, the judges, the flips, the cases that didn't flip and the caveats are in [`evals/EVALS.md`](evals/EVALS.md).
 
 ## What it won't do
 

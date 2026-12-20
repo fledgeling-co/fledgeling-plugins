@@ -1,0 +1,6 @@
+ACTIONABILITY A: 4   ACTIONABILITY B: 4
+SUPPORT A: 3         SUPPORT B: 4
+
+Both find the real bugs: the public invoice list falls back to a client `userId` and returns billing addresses; project delete has no guard and passes only an id; `PATCH /users/me` forwards the body while `UpdateUserDto` allows only `displayName` and `bio`. Neither treats the health check as a vulnerability. B separates the post-auth delete and says Project columns are unseen. A treats cross-tenant deletion as settled and prescribes an `orgId` filter. Both mark the all-rows Prisma case as inferred; B's title matches the targeted read shown. Fixes and tests are concrete in both. B's hedges (unread `role` and `orgId`; absent module, router, and context) match unproven dependencies. A quotes invariants after saying no owner threat model exists.
+
+VERDICT: B

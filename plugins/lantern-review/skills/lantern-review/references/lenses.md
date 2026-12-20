@@ -108,7 +108,8 @@ Signals: graphql|resolver|dataloader|apollo|grpc|interceptor|ServerStream|stream
 #### Webhook signatures and message envelopes
 Signals: webhook|x-hub-signature|stripe-signature|svix|constructEvent|raw_?body|rawBody|hmac|envelope|unmarshal|DiscardUnknown|additionalProperties
 - Signatures checked over a parsed and re-serialized body (`JSON.stringify(req.body)`)
-  instead of the raw bytes no longer prove that the handled message was the signed one.
+  instead of the raw bytes no longer prove that the handled message was the signed one, and a
+  signature checked after the body was parsed, stored or acted on protects nothing before it.
 - Two parsers (gateway and handler, validator and ORM) that take different copies of a
   duplicated key, or unknown fields that pass validation into a model.
 - Authorization that reads the tenant or sender from headers or the envelope while the
@@ -142,6 +143,9 @@ Check:
   that reaches `constructor`, `__proto__` or a method the caller should not invoke.
 - Other query languages built from strings: SOQL, BigQuery and Snowflake SQL, GraphQL
   documents, LDAP filters, Elasticsearch query strings and Cypher.
+- Job and pipeline templates: Airflow template fields (`{{ params.x }}`, `dag_run.conf`)
+  reaching `BashOperator` or SQL operators, and a Celery app whose serializer accepts `pickle`
+  from a broker that less-trusted producers can write to.
 
 Not findings: parameterized queries; React and Angular text interpolation; regex built
 from input unless it causes measurable slowdown on a shared path (L10); log lines that
@@ -219,7 +223,8 @@ Check:
   clients talk to the platform directly. Work out who can do what to which resource under
   the checked-in rule. Do not assume the attacker can edit the rule.
 - Rules that test authentication but not identity (`request.auth != null` on another
-  user's data), wildcards that match more than intended, `allow read: if true` on private
+  user's data), wildcards that match more than intended (in IAM, `*` in both `Action` and
+  `Resource` is the broad shape; one of them alone can be deliberate), `allow read: if true` on private
   paths, RLS disabled or a `USING (true)` policy, `security definer` functions callable by
   any role, public-read buckets holding private objects, `*` principals.
 - Framework matchers that leave new routes outside the middleware that authenticates
@@ -450,9 +455,11 @@ Signals: prom-client|prometheus_client|labelNames|labels\(|backoff|dead_?letter|
 
 ## L11 Data exposure and logging
 
-Check: passwords, tokens, keys or personal data written to logs or analytics; stack
-traces and internal errors returned to clients; debug endpoints or flags left on; API
-responses that serialize whole records including fields the caller should not see.
+Check: passwords, tokens, keys or personal data written to logs or analytics, including whole
+request headers, bodies or error objects logged to a durable destination, which carry
+`Authorization` and cookies; stack traces and internal errors returned to clients; debug
+endpoints or flags left on; API responses that serialize whole records including fields the
+caller should not see.
 
 Not findings: logging URLs and non-sensitive request metadata.
 

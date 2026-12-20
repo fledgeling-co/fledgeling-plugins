@@ -45,7 +45,7 @@ own words override the file, as they override `SECURITY.md`.
 
 ## Your own model
 
-Write a model of at most 25 lines to `CONTEXT_DIR/threat-model.md` in every review: the system
+Write a model of at most 25 lines, plus one line per ingress family, to `CONTEXT_DIR/threat-model.md` in every review: the system
 and its deployment, the attackers and their starting access (anonymous internet user, signed-in
 customer, member of another tenant, invited collaborator, fork pull-request author, a model
 reading attacker-written text), assets, entry points, trust boundaries with the line enforcing
@@ -57,6 +57,13 @@ Cite a file and line for each fact the code establishes, and label the rest as a
 Name the helper or wrapper the code uses at each boundary (`requireUser()`, a policy check, a
 rate-limit wrapper, a signature check), with the line that defines it, so that an entry point
 in scope that skips it stands out.
+
+List the ingress families in scope, one line each, in the same file: the kind (HTTP route, RPC
+handler, queue consumer, cron or scheduled job, webhook receiver, CLI command, agent tool, or
+other), the path pattern its files share, its exposure (public, authenticated, internal, mixed
+or unknown) and the helper each entry point should call. For example: `HTTP · src/routes/**/*.ts
+· authenticated · requireUser() (src/auth.ts:12)`. Step 10 accounts for each family, so a family
+the lens lists missed still gets read.
 
 Follow two or three representative inputs from their entry point to the operation they control.
 For a library, separate the protections it applies by default from those callers must turn on.

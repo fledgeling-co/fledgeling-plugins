@@ -248,7 +248,7 @@ Reviews a change and, unusually, tells you what it did not look at. Three findin
 
 ### [lantern-review](plugins/lantern-review/README.md)
 
-A security review of your branch, or your whole repository, that reads what the change took away as well as what it added. It looks in fifteen named places, from deleted auth checks and CSRF to secrets in test files and the commands a skill runs when it loads, follows the repository's own threat model, asks for the checks that should be there, points at lines matching 23 precise risk patterns, knows the defaults of 38 frameworks and servers, decides every candidate on evidence, and ends with a count of the files it read. It can also re-check an earlier report for what's been fixed. Runs locally in Claude Code, Codex, Antigravity, Grok and Muse.
+A security review of your branch, or your whole repository, that reads what the change took away as well as what it added. It looks in fifteen named places, from deleted auth checks and CSRF to secrets in test files and the commands a skill runs when it loads, follows the repository's own threat model, asks for the checks that should be there, points at lines matching 23 precise risk patterns, knows the defaults of 38 frameworks and servers, decides every candidate on evidence, and ends with a count of the files it read. It can also re-check an earlier report for what's been fixed, and on a whole repository it reads the last year of commits for checks that were removed. Runs locally in Claude Code, Codex, Antigravity, Grok and Muse.
 
 <br clear="left" />
 

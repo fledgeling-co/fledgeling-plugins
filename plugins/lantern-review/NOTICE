@@ -82,6 +82,16 @@ The adapted parts are:
   skills/lantern-review/references/framework-defaults.md (the sections from NestJS to
       AWS Lambda) from packages/processor/src/prompt/highlights.ts
 
+Version 1.4.0 adapts further deepsec material:
+
+  skills/lantern-review/references/threat-model.md (the ingress families) from the
+      surface inventory in packages/deepsec/src/setup/repository-analysis.ts
+  skills/lantern-review/scripts/collect-context.sh (the lens blind-spot thresholds) and
+      references/report-format.md (coverage per ingress family) from
+      packages/deepsec/src/setup/coverage.ts
+  skills/lantern-review/references/lenses.md (the 1.4.0 notes on webhooks, IAM, logs,
+      Airflow and Celery) from packages/processor/src/prompt/slug-notes.ts
+
 Changes: the patterns were rewritten as POSIX extended regular expressions that report a
 line number and no text, and the notes were rewritten for lantern-review's lenses and
 checked against each framework's documentation.

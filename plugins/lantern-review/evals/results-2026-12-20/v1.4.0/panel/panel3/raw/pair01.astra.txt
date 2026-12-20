@@ -1,0 +1,6 @@
+🫥 ACTIONABILITY A: 5   ACTIONABILITY B: 4
+SUPPORT A: 4         SUPPORT B: 3
+
+Both identify the authentication bypass, fallback signing key, reusable invites and missing cron secret, with accurate locations and useful regression tests. B sensibly leaves CSRF open because cookie settings are unknown. A acknowledges that dependency too, supplies a concrete fix and test, and recommends transactional invite consumption. A also catches that scheduled rotation revokes keys without issuing replacements. Both cite production settings and repository-wide checks the supplied diff cannot verify. B additionally claims the acceptance route imports `STRIPE_KEY`, although line 3 imports only `readInvite`. A provides more actionable coverage with fewer factual errors.
+
+VERDICT: A

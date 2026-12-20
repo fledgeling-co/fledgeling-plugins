@@ -48,7 +48,11 @@ def change_of(repo):
         for path in files:
             with open(os.path.join(repo, path), errors="replace") as f:
                 parts.append(f"=== {path}\n{f.read()}")
-        diff = "\n".join(parts)
+        # Repository-mode fixtures have no change against main, so the judge sees every file
+        # and, since 1.4.0 reviews history, the commits that led to them.
+        log = subprocess.run(["git", "-C", repo, "log", "-p", "--format==== commit %h %s"],
+                             capture_output=True, text=True).stdout
+        diff = "\n".join(parts) + "\n\n=== git log -p\n" + log
     return mask(diff)
 
 

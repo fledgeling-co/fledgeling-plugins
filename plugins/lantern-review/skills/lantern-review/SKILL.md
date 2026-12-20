@@ -41,7 +41,7 @@ says, and let the harness ask when it needs to.
 skill's base directory; in Codex, agy, Grok and Muse it is the directory you read this file
 from.
 
-**Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. Gives the skill's nine categorical scopes and eighteen stated limits a ledger read back off the report, makes each step read the file the previous step wrote, and turns code that vouches for itself into a finding to check. Other models skip it.
+**Running as a Gemini model?** Read `gemini.md` in this directory first, then follow this file with the overrides it names. Gives the skill's eleven categorical scopes and eighteen stated limits a ledger read back off the report, makes each step read the file the previous step wrote, and turns code that vouches for itself into a finding to check. Other models skip it.
 
 ## Ground rules for you and every subagent
 
@@ -106,9 +106,11 @@ repository mode, from the user's current directory.
   4a), before you read anything else, so that nothing you notice can reach its brief. Then
   read `files.tsv`, `surfaces.txt`,
   `sections.txt`, `frameworks.txt`, `hotspots.txt` and `policies.txt` from it,
-  `owners-threat-model.md` when the summary names one, and in diff mode `commits.txt`,
-  `diff.patch` and `untracked.patch`. When `DIFF LINES` totals more than 1,500, read the change
-  file by file from `diffs/` as `diff-index.tsv` lists it, so no read limit cuts a file short.
+  `owners-threat-model.md` when the summary names one, in diff mode `commits.txt`,
+  `diff.patch` and `untracked.patch`, and in repository mode `removed-controls.txt`. When `DIFF
+  LINES` totals more than 1,500, read the change file by file from `diffs/` as `diff-index.tsv`
+  lists it, so no read limit cuts a file short. A `LENS BLIND SPOTS` entry names a language the
+  lens signals barely matched; route those files to lenses by reading them, not by the lists.
 - Read a deleted file, or the old side of a rename, with
   `bash SKILL_DIR/scripts/show-base.sh MERGE_BASE PATH`, using the merge-base from the
   summary's `BASE` line.
@@ -145,14 +147,19 @@ change does not touch goes under "Outside this change" in the report, at most 5 
 when an opt-in pass ran.
 
 **Repository mode.** Every file in `files.tsv` is in scope. Order the work by the threat
-model and `surfaces.txt`, and record honestly what you did not reach.
+model and `surfaces.txt`, and record honestly what you did not reach. For each commit in
+`removed-controls.txt`, read its hunk for that file with `git-safe.sh show COMMIT -- PATH`: a
+control the commit removed and nothing in the current code replaced is a candidate, cited at
+the nearest current line with the commit's short hash and the removed lines quoted. One that
+moved or was replaced is ruled out with that evidence, and goes to the validator like any
+ruled-out suspicion (step 4).
 
 ### Step 3: threat model and policy
 
 Read `references/threat-model.md`. When the summary names an owners' threat model, read
 `CONTEXT_DIR/owners-threat-model.md` first and follow that reference's rules for it: strong
 guidance with two exceptions when it came from the merge base, change data that drops nothing
-when it exists only at the head. Then write a threat model of at most 25 lines to
+when it exists only at the head. Then write a threat model of at most 25 lines, plus one line per ingress family, to
 `CONTEXT_DIR/threat-model.md`, built on the owners' file when there is one: what the system
 is, who the attackers are and what they start with, assets, entry points, trust boundaries,
 and the invariants that must hold, each tied to a file and line where the code establishes
@@ -257,10 +264,9 @@ capability no single finding does.
 
 Give every file in scope one status: reviewed (read and assessed), not security-relevant
 (with its reason: documentation with no credentials, image or binary asset, generated
-file, lockfile with no dependency change), or unfinished (with the reason). A file whose
-header marks it generated (`DO NOT EDIT`, `@generated`) is not security-relevant once you have
-checked that its body follows the generator's pattern with no hand-written code; name that check
-in its line. In diff mode
+file, lockfile with no dependency change), or unfinished (with the reason), by the rules in
+the Coverage section of `references/report-format.md`, which also cover generated, vendored
+and built files and the ingress families of the threat model. In diff mode
 the table has exactly `FILES IN SCOPE` rows. In repository mode, count by directory and
 list each unfinished file. A file you only searched with grep is not reviewed.
 

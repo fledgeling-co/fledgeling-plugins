@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 - 2026-12-20
+
+From Vercel's Security Review Deep Scans documentation and the parts of deepsec 1.3.0 hadn't used; `NOTICE` and `references/evidence.md` list the sources.
+
+- **History in repository mode.** The collector writes `removed-controls.txt`: commits from the last 12 months whose removed lines look like a control (an auth, org or tenant check, a signature or token check, CSRF, a rate limit, a sanitiser) in files still present, with no line text. The reviewer reads each hunk; a control nothing replaced is a candidate citing the commit, and one that moved goes to the validator as ruled out.
+- **Ingress families.** The threat model lists each family (HTTP, RPC, queue, cron, webhook, CLI, agent tool) with its exposure and the helper it should call. Coverage counts each family, and a public or entry-point family with no reviewed file is unfinished work.
+- **Blind spots and shipped code.** The collector names a language with at least 50 files, a fifth of the scope and under 1% lens matches. Vendored, built and minified files get a credential search and are no longer treated as generated.
+- **Deferral.** A candidate whose only trigger runs through code outside the repository is deferred, not graded; "Holds if" stays for flaws triggered from code in the repository. This flipped a repository-mode pair against 1.3.0 from 0 to 4 to 3 to 1, and turned 1.2.0's 4 to 0 win on env-switches into a 2 to 2 split.
+- **Smaller changes.** Earlier findings are matched by file and operation, not line; webhook signatures must be checked before parsing; IAM wildcards in both Action and Resource; whole headers or bodies in durable logs; Airflow templates and Celery's pickle serializer.
+- **Evals.** A new repository-mode case (`repo-history`); both versions passed 4 of 4 and cited the removing commit. The judge bundles now include git history for repository-mode cases. The collector suite has 29 checks, all passing.
+
 ## 1.3.0 - 2026-12-20
 
 Adds what Vercel's deepsec (Apache-2.0), the Grok agent SDK's security reviewer template and xAI's grok-build had that lantern-review didn't; `NOTICE` lists the adapted files and `references/evidence.md` the ideas.
